@@ -13,7 +13,8 @@ class SecurityPropertiesTest {
 
     @Test
     void corsRejectsWildcardOrigins() {
-        assertThatThrownBy(() -> new SecurityProperties.Cors(List.of("*"))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new SecurityProperties.Cors(List.of("*")))
+                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new SecurityProperties.Cors(List.of("https://*.example.com")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
