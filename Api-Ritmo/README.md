@@ -3,7 +3,7 @@
 API REST do RITMO. Visão geral do projeto, segurança e lista de endpoints: [README da raiz](../README.md).
 Este arquivo é o guia de quem vai mexer no código da API.
 
-**Stack:** Spring Boot 4.2, Java 17 (alvo), PostgreSQL 17, Flyway, JPA/Hibernate, Spring Security,
+**Stack:** Spring Boot 4.2, Java 21, PostgreSQL 17, Flyway, JPA/Hibernate, Spring Security,
 Nimbus JOSE (JWT), springdoc (Swagger), Lombok.
 
 ## Rodando

@@ -8,7 +8,7 @@
 # Construir (dentro de Api-Ritmo):  docker build -t ritmo-api .
 
 # ---------- 1) build ----------
-FROM eclipse-temurin:17-jdk AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 
 # Copiamos primeiro só o que define as dependências: enquanto o pom.xml não mudar, o Docker
@@ -24,7 +24,7 @@ RUN ./mvnw -B -q -DskipTests -Djacoco.skip=true -Dcheckstyle.skip=true package \
     && java -Djarmode=tools -jar target/*.jar extract --layers --destination /workspace/extracted
 
 # ---------- 2) runtime ----------
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Usuário comum: se alguém invadir a aplicação, não é "root" dentro do container.
