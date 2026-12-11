@@ -1,0 +1,148 @@
+package br.com.pietroalves.dev.ritmo.task;
+
+import br.com.pietroalves.dev.ritmo.area.AreaRepository;
+import br.com.pietroalves.dev.ritmo.common.PageResponse;
+import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Regras das tarefas. Segurança: todo acesso (tarefa, coluna ou área) é filtrado pelo id do dono,
+ * então um usuário nunca toca nos dados de outro, nem sabendo os ids.
+ */
+@Service
+public class TaskService {
+
+    /** Espaço entre tarefas ao adicionar no fim; deixa folga para inserir entre duas sem renumerar. */
+    private static final double POSITION_STEP = 1000.0;
+
+    private static final Sort DEFAULT_SORT = Sort.by("position").ascending().and(Sort.by("createdAt").ascending());
+
+    private final TaskRepository tasks;
+    private final BoardRepository boards;
+    private final BoardColumnRepository columns;
+    private final AreaRepository areas;
+    private final Clock clock;
+
+    public TaskService(
+            TaskRepository tasks,
+            BoardRepository boards,
+            BoardColumnRepository columns,
+            AreaRepository areas,
+            Clock clock) {
+        this.tasks = tasks;
+        this.boards = boards;
+        this.columns = columns;
+        this.areas = areas;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TaskResponse> list(UUID userId, StatusCategory status, UUID areaId, int page, int size) {
+        Specification<Task> spec = TaskSpecifications.ownedBy(userId);
+        if (status != null) {
+            spec = spec.and(TaskSpecifications.hasStatus(status));
+        }
+        if (areaId != null) {
+            spec = spec.and(TaskSpecifications.inArea(areaId));
+        }
+        return PageResponse.of(tasks.findAll(spec, PageRequest.of(page, size, DEFAULT_SORT)), TaskResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public TaskResponse get(UUID userId, UUID taskId) {
+        return TaskResponse.from(require(userId, taskId));
+    }
+
+    @Transactional
+    public TaskResponse create(UUID userId, CreateTaskRequest request) {
+        requireOwnedArea(userId, request.areaId());
+        BoardColumn column = request.columnId() != null
+                ? requireColumn(userId, request.columnId())
+                : defaultTodoColumn(userId);
+        Task task = new Task(userId, request.title().strip(), column, nextPosition(column.getId()), clock.instant());
+        task.update(
+                request.title().strip(),
+                request.description(),
+                request.priority(),
+                request.areaId(),
+                request.dueDate(),
+                request.scheduledStart(),
+                request.estimateMinutes(),
+                cleanTags(request.tags()),
+                request.notes());
+        return TaskResponse.from(tasks.save(task));
+    }
+
+    @Transactional
+    public TaskResponse update(UUID userId, UUID taskId, UpdateTaskRequest request) {
+        Task task = require(userId, taskId);
+        requireOwnedArea(userId, request.areaId());
+        task.update(
+                request.title().strip(),
+                request.description(),
+                request.priority(),
+                request.areaId(),
+                request.dueDate(),
+                request.scheduledStart(),
+                request.estimateMinutes(),
+                cleanTags(request.tags()),
+                request.notes());
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public TaskResponse move(UUID userId, UUID taskId, MoveTaskRequest request) {
+        Task task = require(userId, taskId);
+        BoardColumn column = requireColumn(userId, request.columnId());
+        double position = request.position() != null ? request.position() : nextPosition(column.getId());
+        task.moveTo(column, position, clock.instant());
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public void delete(UUID userId, UUID taskId) {
+        tasks.delete(require(userId, taskId));
+    }
+
+    private Task require(UUID userId, UUID taskId) {
+        return tasks.findByIdAndUserId(taskId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarefa não encontrada."));
+    }
+
+    private BoardColumn requireColumn(UUID userId, UUID columnId) {
+        return columns.findByIdAndUserId(columnId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Coluna não encontrada."));
+    }
+
+    /** Uma área informada precisa existir e ser do usuário. */
+    private void requireOwnedArea(UUID userId, UUID areaId) {
+        if (areaId != null && areas.findByIdAndUserId(areaId, userId).isEmpty()) {
+            throw new ResourceNotFoundException("Área não encontrada.");
+        }
+    }
+
+    private BoardColumn defaultTodoColumn(UUID userId) {
+        Board board = boards.findByUserIdAndDefaultBoardTrue(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Quadro não encontrado."));
+        return columns.findFirstByBoardIdAndUserIdAndStatusCategoryOrderByPositionAsc(
+                        board.getId(), userId, StatusCategory.TODO)
+                .orElseThrow(() -> new ResourceNotFoundException("Coluna não encontrada."));
+    }
+
+    private double nextPosition(UUID columnId) {
+        Double max = tasks.maxPosition(columnId);
+        return max == null ? POSITION_STEP : max + POSITION_STEP;
+    }
+
+    /** Tira espaços, descarta vazias e repetidas, preservando a ordem. */
+    private static List<String> cleanTags(List<String> tags) {
+        return tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).distinct().toList();
+    }
+}
