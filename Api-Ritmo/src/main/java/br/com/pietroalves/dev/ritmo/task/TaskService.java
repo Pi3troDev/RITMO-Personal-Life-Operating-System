@@ -4,6 +4,7 @@ import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.PageResponse;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -58,6 +59,12 @@ public class TaskService {
     @Transactional(readOnly = true)
     public TaskResponse get(UUID userId, UUID taskId) {
         return TaskResponse.from(require(userId, taskId));
+    }
+
+    /** Tarefas do usuário com horário marcado dentro do período (entram na agenda). */
+    @Transactional(readOnly = true)
+    public List<TaskResponse> scheduledBetween(UUID userId, Instant from, Instant to) {
+        return tasks.findScheduledBetween(userId, from, to).stream().map(TaskResponse::from).toList();
     }
 
     @Transactional
