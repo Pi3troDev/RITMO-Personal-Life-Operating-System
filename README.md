@@ -10,8 +10,8 @@ Este repositório é um monorepo com:
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
-> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas e tarefas (Kanban)**.
-> Os demais módulos (Meu Dia, Agenda, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban) e agenda**.
+> Os demais módulos (Meu Dia, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -86,6 +86,7 @@ br.com.pietroalves.dev.ritmo
 ├─ user/      perfil e preferências
 ├─ area/      áreas da vida (Trabalho, Estudos, Academia…)
 ├─ task/      quadro Kanban e tarefas
+├─ agenda/    eventos, repetição e a agenda de um período
 ├─ security/  JWT, filtros, rate limit, cabeçalhos
 ├─ config/    propriedades e beans
 └─ common/    exceções, paginação, tratamento de erros
@@ -199,6 +200,9 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | POST | `/tasks` | Cria tarefa |
 | GET / PUT / DELETE | `/tasks/{id}` | Ver, editar, remover |
 | PATCH | `/tasks/{id}/move` | Move para outra coluna/posição |
+| POST | `/events` | Cria um evento (com repetição diária ou semanal, se quiser) |
+| GET / PUT / DELETE | `/events/{id}` | Ver, editar (substitui todos os campos) ou apagar o evento e toda a série |
+| GET | `/agenda?from=&to=` | Agenda de 1 a 62 dias (AAAA-MM-DD): eventos com as séries expandidas + tarefas com horário, com os conflitos marcados |
 
 Ao criar a conta, o sistema cria sozinho as configurações, as **9 áreas** padrão
 (Trabalho, Estudos, Programação, Inglês, Academia, Espiritualidade, Leitura, Pessoal, Outros)
@@ -217,8 +221,8 @@ Erros seguem o RFC 9457:
 
 ```bash
 cd Api-Ritmo
-./mvnw test                      # 82 testes unitários (rápidos, sem banco)
-./mvnw verify                    # + 43 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw test                      # 132 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 51 testes de integração (Testcontainers) + cobertura + Checkstyle
 ./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
 
 npm test                         # testes do front (Vitest)
@@ -237,8 +241,9 @@ npm run typecheck && npm run lint
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Meu Dia, Agenda, Projetos, Hábitos, Objetivos, Finanças, etc. Só Tarefas e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Módulos sem backend:** Meu Dia, Projetos, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda e Configurações usam a API Spring. No modo demonstração todos funcionam.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
+- **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas. A conexão com o Google Calendar é a próxima etapa.
 - **Tarefas ainda sem:** subtarefas (*checklist*), recorrência, projeto e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
 - **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
 - **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.

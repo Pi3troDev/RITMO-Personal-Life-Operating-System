@@ -23,12 +23,14 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ user/      UserController → UserService → UserRepository; UserRegisteredEvent (Observer)
 ├─ area/      AreaController → AreaService → AreaRepository; DefaultAreasInitializer
 ├─ task/      TaskController/BoardController → TaskService/BoardService → repositórios; TaskSpecifications
+├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
+│              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
 ├─ security/  SecurityConfig, JwtService, filtros (JWT e rate limit), handlers 401/403
 ├─ config/    SecurityProperties (validadas), AppConfig, OpenApiConfig
 └─ common/    exceções de domínio, PageResponse, GlobalExceptionHandler (RFC 9457)
 src/main/resources
 ├─ application.yaml / application-dev.yaml
-└─ db/migration/  V1 (esquema), V2 (refresh_tokens)  ← Flyway
+└─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos)  ← Flyway
 ```
 
 ## Como adicionar uma funcionalidade nova
