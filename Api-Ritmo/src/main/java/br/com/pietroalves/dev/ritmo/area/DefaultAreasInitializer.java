@@ -7,8 +7,11 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Ouvinte do {@link UserRegisteredEvent}: dá a quem acabou de se cadastrar um conjunto inicial de áreas.
- * É uma fábrica de dados padrão (padrão Factory): para mudar o conjunto, só esta classe muda.
+ * Ouvinte do {@link UserRegisteredEvent}: dá a quem acabou de se cadastrar o conjunto inicial de áreas
+ * do produto. É uma fábrica de dados padrão (padrão Factory): para mudar o conjunto, só esta classe muda.
+ *
+ * <p>As cores são nomes de tokens do design system ({@code docs/DESIGN_SYSTEM.md}) e os ícones são
+ * nomes do Lucide; quem os transforma em pixels é o front.
  */
 @Component
 class DefaultAreasInitializer {
@@ -16,11 +19,15 @@ class DefaultAreasInitializer {
     private record Template(String name, String color, String icon) {}
 
     private static final List<Template> DEFAULTS = List.of(
-            new Template("Trabalho", "blue", "briefcase"),
-            new Template("Estudos", "violet", "book-open"),
-            new Template("Saúde", "green", "heart-pulse"),
-            new Template("Finanças", "amber", "wallet"),
-            new Template("Pessoal", "rose", "user"));
+            new Template("Trabalho", "trabalho", "briefcase"),
+            new Template("Estudos", "estudos", "graduation-cap"),
+            new Template("Programação", "programacao", "code"),
+            new Template("Inglês", "ingles", "languages"),
+            new Template("Academia", "academia", "dumbbell"),
+            new Template("Espiritualidade", "espiritualidade", "book-heart"),
+            new Template("Leitura", "leitura", "book-open"),
+            new Template("Pessoal", "pessoal", "user"),
+            new Template("Outros", "outros", "shapes"));
 
     private final AreaRepository areas;
     private final UserRepository users;

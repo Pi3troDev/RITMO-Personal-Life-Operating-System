@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.user;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -8,9 +9,11 @@ import java.util.UUID;
  * @param id       id do usuário
  * @param email    e-mail
  * @param name     nome
- * @param settings preferências
+ * @param createdAt data de criação da conta
+ * @param settings  preferências
  */
-public record UserProfileResponse(UUID id, String email, String name, SettingsResponse settings) {
+public record UserProfileResponse(
+        UUID id, String email, String name, Instant createdAt, SettingsResponse settings) {
 
     /**
      * Preferências do usuário.
@@ -35,6 +38,7 @@ public record UserProfileResponse(UUID id, String email, String name, SettingsRe
                 user.getId(),
                 user.getEmail(),
                 user.getName(),
+                user.getCreatedAt(),
                 new SettingsResponse(
                         s.getTimezone(),
                         s.getLocale(),

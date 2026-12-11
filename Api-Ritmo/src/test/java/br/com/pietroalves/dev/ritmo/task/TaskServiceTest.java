@@ -72,7 +72,7 @@ class TaskServiceTest {
                         boardId, userId, StatusCategory.TODO))
                 .thenReturn(Optional.of(todo));
         when(tasks.maxPosition(todo.getId())).thenReturn(null);
-        when(tasks.save(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(tasks.saveAndFlush(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
 
         TaskResponse created = service.create(userId, create("  Estudar ", null, null));
 
@@ -86,7 +86,7 @@ class TaskServiceTest {
     void createAppendsAfterTheLastTaskOfTheColumn() {
         when(columns.findByIdAndUserId(todo.getId(), userId)).thenReturn(Optional.of(todo));
         when(tasks.maxPosition(todo.getId())).thenReturn(3000.0);
-        when(tasks.save(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(tasks.saveAndFlush(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
 
         assertThat(service.create(userId, create("X", todo.getId(), null)).position()).isEqualTo(4000.0);
     }

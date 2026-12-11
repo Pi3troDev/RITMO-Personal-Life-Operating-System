@@ -26,7 +26,7 @@ class AreaApiIT extends IntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(BODY.formatted("Hobbies")))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.position").value(5))
+                .andExpect(jsonPath("$.position").value(9))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();

@@ -48,6 +48,8 @@ class TaskApiIT extends IntegrationTest {
         assertThat((String) JsonPath.read(task, "$.title")).isEqualTo("Estudar Spring");
         assertThat((String) JsonPath.read(task, "$.status")).isEqualTo("todo");
         assertThat((String) JsonPath.read(task, "$.priority")).isEqualTo("none");
+        assertThat((String) JsonPath.read(task, "$.createdAt")).isNotBlank();
+        assertThat((String) JsonPath.read(task, "$.updatedAt")).isNotBlank();
         assertThat((List<String>) JsonPath.read(task, "$.tags")).containsExactly("java", "back");
     }
 

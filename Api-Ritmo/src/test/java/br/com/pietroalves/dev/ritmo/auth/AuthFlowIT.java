@@ -30,6 +30,7 @@ class AuthFlowIT extends IntegrationTest {
         mvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, session.bearer()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(session.email()))
+                .andExpect(jsonPath("$.createdAt").exists())
                 .andExpect(jsonPath("$.settings.timezone").value("America/Sao_Paulo"))
                 .andExpect(jsonPath("$.settings.theme").value("dark"))
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
@@ -58,7 +59,7 @@ class AuthFlowIT extends IntegrationTest {
 
         mvc.perform(get("/api/v1/areas").header(HttpHeaders.AUTHORIZATION, session.bearer()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$.length()").value(9))
                 .andExpect(jsonPath("$[0].name").value("Trabalho"));
         mvc.perform(get("/api/v1/boards/default").header(HttpHeaders.AUTHORIZATION, session.bearer()))
                 .andExpect(status().isOk())

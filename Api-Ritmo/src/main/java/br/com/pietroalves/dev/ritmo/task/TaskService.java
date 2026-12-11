@@ -77,7 +77,9 @@ public class TaskService {
                 request.estimateMinutes(),
                 cleanTags(request.tags()),
                 request.notes());
-        return TaskResponse.from(tasks.save(task));
+        // saveAndFlush: os timestamps (createdAt/updatedAt) só são preenchidos pelo Hibernate no flush;
+        // sem ele a resposta de criação sairia com esses campos nulos.
+        return TaskResponse.from(tasks.saveAndFlush(task));
     }
 
     @Transactional
