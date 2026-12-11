@@ -1,0 +1,16 @@
+# Perfil dos testes. Banco: PostgreSQL descartável via Testcontainers (ver PostgresIntegrationTest).
+ritmo:
+  security:
+    jwt:
+      secret: test-only-secret-0123456789abcdef0123456789abcdef
+    refresh:
+      cookie-secure: false
+    cors:
+      allowed-origins: http://localhost:5173
+    rate-limit:
+      auth-requests: 1000
+    bcrypt-strength: 4   # rápido nos testes; em produção é 12
+
+springdoc:
+  api-docs:
+    enabled: true
