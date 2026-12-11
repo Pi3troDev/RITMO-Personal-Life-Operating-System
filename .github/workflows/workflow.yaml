@@ -1,0 +1,71 @@
+# Verificação automática de cada Pull Request para a main.
+# Roda a API (testes + qualidade) e o front (tipos, lint, testes e build) em paralelo.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  # Permite rodar à mão pela aba "Actions" do GitHub.
+  workflow_dispatch:
+
+# Se você der push de novo na mesma PR, cancela a execução antiga (economiza minutos).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Menor permissão possível: o workflow só LÊ o código. Nada de escrever no repositório.
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (Spring Boot)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Api-Ritmo
+    steps:
+      - uses: actions/checkout@v4
+
+      # Mesma versão e distribuição do pom.xml (java.version) e do Dockerfile.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Unitários + integração (Testcontainers sobe o PostgreSQL; o runner já tem Docker)
+      # + cobertura mínima (JaCoCo) + Checkstyle.
+      - name: Build e testes
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      # Só se algo falhar: guarda os relatórios de teste para você baixar e ler.
+      - name: Relatórios de teste
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-api
+          path: |
+            Api-Ritmo/target/surefire-reports
+            Api-Ritmo/target/failsafe-reports
+          retention-days: 7
+
+  web:
+    name: Front (React)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # "ci" instala exatamente o que está no package-lock.json (reprodutível).
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
