@@ -1,9 +1,12 @@
-# Verificação automática de cada Pull Request para a main.
+# Verificação automática de cada Pull Request para a main e de cada merge nela.
 # Roda a API (testes + qualidade) e o front (tipos, lint, testes e build) em paralelo.
 name: CI
 
 on:
   pull_request:
+    branches: [main]
+  # Também valida a main depois de cada merge (pega problema que só aparece com tudo junto).
+  push:
     branches: [main]
   # Permite rodar à mão pela aba "Actions" do GitHub.
   workflow_dispatch:
