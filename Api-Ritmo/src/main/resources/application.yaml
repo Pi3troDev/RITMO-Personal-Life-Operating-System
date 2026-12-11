@@ -7,7 +7,7 @@ spring:
   # senão usam o padrão (o do desenvolvimento local). Em produção você define as variáveis.
   datasource:
     # jdbc:postgresql://<host>:<porta>/<nome-do-banco>
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/ritmo}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ritmo}
     username: ${DB_USER:ritmo}
     password: ${DB_PASSWORD:ritmo_dev}
 

@@ -1,0 +1,47 @@
+package br.com.pietroalves.dev.ritmo;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.com.pietroalves.dev.ritmo.area.Area;
+import br.com.pietroalves.dev.ritmo.area.AreaRepository;
+import br.com.pietroalves.dev.ritmo.user.User;
+import br.com.pietroalves.dev.ritmo.user.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
+@DataJpaTest // sobe só a parte de banco; cada teste é desfeito no final (rollback)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // usa o nosso PostgreSQL
+class RepositoriesTest {
+
+    @Autowired
+    UserRepository users;
+
+    @Autowired
+    AreaRepository areas;
+
+    @Test
+    void findsUserByEmailIgnoringCase() {
+        users.save(new User("repo.test@example.com", "hash", "Repo Test"));
+
+        assertThat(users.findByEmail("REPO.TEST@example.com")).isPresent();
+        assertThat(users.existsByEmail("nobody@example.com")).isFalse();
+    }
+
+    @Test
+    void listsOnlyTheAreasOfTheUserInOrder() {
+        User ana = users.save(new User("ana.test@example.com", "hash", "Ana"));
+        User bia = users.save(new User("bia.test@example.com", "hash", "Bia"));
+        areas.save(new Area(ana, "Study", "blue", "book", 2));
+        areas.save(new Area(ana, "Work", "green", "briefcase", 1));
+        Area biaArea = areas.save(new Area(bia, "Health", "red", "heart", 0));
+
+        assertThat(areas.findByUserIdAndArchivedAtIsNullOrderByPositionAsc(ana.getId()))
+                .extracting(Area::getName)
+                .containsExactly("Work", "Study");
+
+        // Ana não consegue ler a área de Bia.
+        assertThat(areas.findByIdAndUserId(biaArea.getId(), ana.getId())).isEmpty();
+    }
+}
