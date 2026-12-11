@@ -1,0 +1,66 @@
+# Api-Ritmo
+
+API REST do RITMO. Visão geral do projeto, segurança e lista de endpoints: [README da raiz](../README.md).
+Este arquivo é o guia de quem vai mexer no código da API.
+
+**Stack:** Spring Boot 4.2, Java 17 (alvo), PostgreSQL 17, Flyway, JPA/Hibernate, Spring Security,
+Nimbus JOSE (JWT), springdoc (Swagger), Lombok.
+
+## Rodando
+
+```bash
+docker compose up -d                              # PostgreSQL de desenvolvimento em localhost:5433
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run # http://localhost:8080  ·  Swagger: /swagger-ui.html
+```
+
+Sem o perfil `dev` a API exige `RITMO_JWT_SECRET` (32+ caracteres) e não sobe sem ele.
+
+## Estrutura (MVC por funcionalidade)
+
+```
+src/main/java/br/com/pietroalves/dev/ritmo
+├─ auth/      AuthController → AuthService → RefreshTokenService → RefreshTokenRepository
+├─ user/      UserController → UserService → UserRepository; UserRegisteredEvent (Observer)
+├─ area/      AreaController → AreaService → AreaRepository; DefaultAreasInitializer
+├─ task/      TaskController/BoardController → TaskService/BoardService → repositórios; TaskSpecifications
+├─ security/  SecurityConfig, JwtService, filtros (JWT e rate limit), handlers 401/403
+├─ config/    SecurityProperties (validadas), AppConfig, OpenApiConfig
+└─ common/    exceções de domínio, PageResponse, GlobalExceptionHandler (RFC 9457)
+src/main/resources
+├─ application.yaml / application-dev.yaml
+└─ db/migration/  V1 (esquema), V2 (refresh_tokens)  ← Flyway
+```
+
+## Como adicionar uma funcionalidade nova
+
+1. **Migração:** crie `V<n>__descricao.sql` em `db/migration` (nunca edite uma migração já aplicada).
+2. **Entity + Repository:** sempre com `user_id`; toda consulta filtra pelo usuário logado.
+3. **DTOs:** `record` com Bean Validation (`@NotBlank`, `@Size`…). A entidade nunca sai pela API.
+4. **Service:** regra de negócio e `@Transactional`. Recurso de outro usuário → `ResourceNotFoundException` (404).
+5. **Controller:** só HTTP. Documente com `@Operation` para aparecer no Swagger.
+6. **Testes:** unitário do service (Mockito) + integração da rota (`extends IntegrationTest`), incluindo
+   o caso "outro usuário não enxerga".
+
+O `ArchitectureTest` reprova o build se um controller usar repository direto, se um controller expuser
+entidade, se um service conhecer controller, se um repository for usado fora da camada de negócio, se
+um controller não terminar em `Controller` ou se houver injeção em campo.
+
+## Testes
+
+| Comando | O que roda |
+|---|---|
+| `./mvnw test` | Unitários (`*Test`), sem banco |
+| `./mvnw verify` | Unitários + integração (`*IT`, Testcontainers) + JaCoCo (≥ 90% de linhas) + Checkstyle |
+| `./mvnw verify -Pquality` | Tudo acima + SpotBugs + OWASP dependency-check |
+| `./mvnw verify -Pquality -Ddependency-check.skip=true` | Sem o dependency-check (não precisa de chave da NVD) |
+
+Os `*IT` precisam de Docker: sobem um `postgres:17` descartável, então **não** dependem do banco de
+desenvolvimento. O relatório de cobertura fica em `target/site/jacoco/index.html`.
+
+## Convenções
+
+- Injeção **somente por construtor** (Lombok `@RequiredArgsConstructor`).
+- Datas e horas via `Clock` injetado, nunca `Instant.now()` direto (testável).
+- Enums persistidos com valor em minúsculas (`in_progress`) via `DbEnum` + `DbEnumConverter`.
+- Mensagens de erro para o cliente nunca incluem detalhes internos; detalhes vão só para o log.
+- Segredos só por variável de ambiente. Nada de valor padrão para segredo em `application.yaml`.
