@@ -80,7 +80,8 @@ public class AuthService {
         return openSession(user);
     }
 
-    @Transactional
+    /** Sem rollback na falha: a revogação por reuso de token precisa ser gravada mesmo com o erro 401. */
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public Session refresh(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new AuthenticationFailedException(INVALID_SESSION);

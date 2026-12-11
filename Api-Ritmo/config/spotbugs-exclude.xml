@@ -5,4 +5,10 @@
     <Match>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
+    <!-- revokedAt é gravado por consultas JPQL em lote (RefreshTokenRepository), não por um setter. -->
+    <Match>
+        <Class name="br.com.pietroalves.dev.ritmo.auth.RefreshToken"/>
+        <Field name="revokedAt"/>
+        <Bug pattern="UWF_UNWRITTEN_FIELD"/>
+    </Match>
 </FindBugsFilter>

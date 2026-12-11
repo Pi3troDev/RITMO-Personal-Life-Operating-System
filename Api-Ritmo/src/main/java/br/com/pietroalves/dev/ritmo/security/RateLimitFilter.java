@@ -48,6 +48,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(rateLimiter.retryAfterSeconds()));
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(ProblemJson.of(429, "Muitas tentativas", "Aguarde um pouco antes de tentar de novo."));
+        String body = ProblemJson.of(429, "Muitas tentativas", "Aguarde um pouco antes de tentar de novo.");
+        response.getWriter().write(body);
     }
 }

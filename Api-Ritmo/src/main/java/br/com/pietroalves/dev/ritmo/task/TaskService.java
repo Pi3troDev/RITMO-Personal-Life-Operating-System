@@ -143,6 +143,9 @@ public class TaskService {
 
     /** Tira espaços, descarta vazias e repetidas, preservando a ordem. */
     private static List<String> cleanTags(List<String> tags) {
-        return tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).distinct().toList();
+        if (tags == null) {
+            return List.of();
+        }
+        return tags.stream().map(String::strip).filter(t -> !t.isEmpty()).distinct().toList();
     }
 }

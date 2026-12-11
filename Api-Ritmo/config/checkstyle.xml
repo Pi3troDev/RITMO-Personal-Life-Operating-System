@@ -9,6 +9,18 @@
     <property name="severity" value="warning"/>
     <property name="charset" value="UTF-8"/>
 
+    <!-- A classe main do Spring Boot tem só um método estático por desenho do framework. -->
+    <module name="SuppressionSingleFilter">
+        <property name="files" value=".*RitmoSystemApplication\.java"/>
+        <property name="checks" value="HideUtilityClassConstructor"/>
+    </module>
+
+    <!-- As regras do ArchUnit são campos estáticos anotados; é o formato oficial da biblioteca. -->
+    <module name="SuppressionSingleFilter">
+        <property name="files" value=".*ArchitectureTest\.java"/>
+        <property name="checks" value="HideUtilityClassConstructor|ConstantName"/>
+    </module>
+
     <!-- Testes não precisam de Javadoc em toda classe. -->
     <module name="SuppressionSingleFilter">
         <property name="files" value=".*[\\/]src[\\/]test[\\/].*"/>

@@ -24,7 +24,7 @@
 		<spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
 		<dependency-check.version>13.0.0</dependency-check.version>
 		<!-- Cobertura mínima de linhas exigida pelo "mvn verify". Sobe com o tempo. -->
-		<coverage.minimum>0.80</coverage.minimum>
+		<coverage.minimum>0.90</coverage.minimum>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -164,6 +164,23 @@
 								</path>
 							</annotationProcessorPaths>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!--
+				Testes de integração (classes *IT, que usam Docker/Testcontainers) rodam na fase "verify".
+				Os testes unitários (*Test) continuam rápidos no "./mvnw test".
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>

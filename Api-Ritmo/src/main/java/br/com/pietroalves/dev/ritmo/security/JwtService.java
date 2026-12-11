@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
  * emissor, tipo do token e validade. Qualquer problema vira simplesmente "token inválido".
  */
 @Service
-public class JwtService {
+public final class JwtService {
 
     private static final String TYPE_CLAIM = "typ";
     private static final String ACCESS_TYPE = "access";
@@ -80,13 +80,15 @@ public class JwtService {
                 return Optional.empty();
             }
             JWTClaimsSet claims = jwt.getJWTClaimsSet();
+            String subject = claims.getSubject();
             Date expiration = claims.getExpirationTime();
             boolean valid = config.issuer().equals(claims.getIssuer())
                     && ACCESS_TYPE.equals(claims.getStringClaim(TYPE_CLAIM))
+                    && subject != null
                     && expiration != null
                     && expiration.toInstant().isAfter(clock.instant());
-            return valid ? Optional.of(UUID.fromString(claims.getSubject())) : Optional.empty();
-        } catch (ParseException | JOSEException | IllegalArgumentException | NullPointerException e) {
+            return valid ? Optional.of(UUID.fromString(subject)) : Optional.empty();
+        } catch (ParseException | JOSEException | IllegalArgumentException e) {
             return Optional.empty();
         }
     }
