@@ -105,7 +105,7 @@ const RAW_SYSTEM_ITEMS: NavItem[] = [
  * Módulos que a API Spring já oferece. Os demais ficam como "em breve" até o backend ganhar os
  * endpoints deles. No modo demonstração (API simulada no navegador) todas as telas funcionam.
  */
-const BACKEND_READY_PATHS: ReadonlySet<string> = new Set(['/tarefas', '/configuracoes']);
+const BACKEND_READY_PATHS: ReadonlySet<string> = new Set(['/tarefas', '/agenda', '/configuracoes']);
 
 const availability = (item: NavItem): NavItem => ({
   ...item,

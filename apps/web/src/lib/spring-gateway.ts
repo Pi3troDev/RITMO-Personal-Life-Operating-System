@@ -152,7 +152,49 @@ function pickSupported(input: Record<string, unknown>): Record<string, unknown> 
     'tags',
     'notes',
   ];
-  return Object.fromEntries(Object.entries(input).filter(([key]) => allowed.includes(key)));
+  return pickDefined(input, allowed);
+}
+
+/** Só as chaves permitidas e com valor. `undefined` não entra: um campo ausente não pode apagar o atual. */
+function pickDefined(input: Record<string, unknown>, allowed: readonly string[]): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(input).filter(([key, value]) => allowed.includes(key) && value !== undefined),
+  );
+}
+
+interface SpringEvent {
+  id: string;
+  recurrence: string | null;
+  start: string;
+  end: string;
+}
+
+const EVENT_FIELDS = [
+  'title',
+  'description',
+  'areaId',
+  'start',
+  'end',
+  'allDay',
+  'location',
+  'recurrence',
+  'reminderMinutes',
+] as const;
+
+/** A tela conhece `goalId` (metas ainda não existem na API): devolve vazio de forma explícita. */
+function toEvent(event: SpringEvent) {
+  return { ...event, goalId: null };
+}
+
+/**
+ * Em uma série, editar uma ocorrência muda o HORÁRIO de todas, mas a série mantém o primeiro dia.
+ * (Mesma regra do modo demonstração.)
+ */
+function keepSeriesDay(currentIso: string, incomingIso: string): string {
+  const result = new Date(currentIso);
+  const time = new Date(incomingIso);
+  result.setHours(time.getHours(), time.getMinutes(), 0, 0);
+  return result.toISOString();
 }
 
 // ───────────────────────────── rotas traduzidas ─────────────────────────────
@@ -261,6 +303,39 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
         })) as typeof task;
       }
       return toTask(task);
+    },
+  },
+
+  {
+    method: 'POST',
+    pattern: /^\/events$/,
+    handler: async (ctx) => {
+      const input = (ctx.body ?? {}) as Record<string, unknown>;
+      const created = (await ctx.call('POST', '/events', {
+        body: pickDefined(input, EVENT_FIELDS),
+      })) as SpringEvent;
+      return toEvent(created);
+    },
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/events\/([^/]+)$/,
+    handler: async (ctx, [id]) => {
+      const input = (ctx.body ?? {}) as Record<string, unknown>;
+      // A API substitui o evento inteiro (PUT): mesclamos o que veio com o que já existe.
+      const current = (await ctx.call('GET', `/events/${id}`)) as SpringEvent & Record<string, unknown>;
+      const merged: Record<string, unknown> = {
+        ...current,
+        ...pickDefined(input, [...EVENT_FIELDS, 'status']),
+      };
+      if (merged.recurrence) {
+        if (typeof input.start === 'string') merged.start = keepSeriesDay(current.start, input.start);
+        if (typeof input.end === 'string') merged.end = keepSeriesDay(current.end, input.end);
+      }
+      const updated = (await ctx.call('PUT', `/events/${id}`, {
+        body: pickDefined(merged, [...EVENT_FIELDS, 'status']),
+      })) as SpringEvent;
+      return toEvent(updated);
     },
   },
 
