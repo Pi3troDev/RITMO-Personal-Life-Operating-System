@@ -16,7 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * tenta demais a mesma rota.
  *
  * <p>Usamos {@code getRemoteAddr()}. Atrás de um proxy/balanceador, configure
- * {@code server.forward-headers-strategy=framework} para o IP real chegar aqui; nunca confiamos
+ * {@code server.forward-headers-strategy=native} para o IP real chegar aqui; nunca confiamos
  * em {@code X-Forwarded-For} por conta própria, porque o cliente poderia forjá-lo.
  */
 public class RateLimitFilter extends OncePerRequestFilter {

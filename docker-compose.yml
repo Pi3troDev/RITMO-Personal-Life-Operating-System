@@ -1,0 +1,92 @@
+# RITMO completo (banco + API + front) com um comando:
+#
+#   cp .env.example .env      # e preencha os segredos (veja os comentários do arquivo)
+#   docker compose up -d --build
+#
+#   Front:    http://localhost:3000
+#   Swagger:  http://localhost:8080/swagger-ui.html   (só com RITMO_SWAGGER_ENABLED=true)
+#   Parar:    docker compose stop        Apagar tudo (inclusive dados): docker compose down -v
+#
+# Para desenvolver só com o banco no Docker e a API/front rodando no seu computador,
+# veja o README (seção "Desenvolvimento").
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ritmo
+      POSTGRES_USER: ritmo
+      # ":?" faz o compose recusar subir se a variável estiver vazia: nada de senha padrão esquecida.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - ritmo-pgdata:/var/lib/postgresql/data
+    # O banco NÃO é publicado no seu computador: só a API (mesma rede do compose) enxerga.
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ritmo -d ritmo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./Api-Ritmo
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ritmo
+      DB_USER: ritmo
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      RITMO_JWT_SECRET: ${RITMO_JWT_SECRET:?defina RITMO_JWT_SECRET no arquivo .env (32+ caracteres)}
+      # Em HTTP local o cookie "Secure" não funciona; em produção com HTTPS deixe true.
+      RITMO_COOKIE_SECURE: ${RITMO_COOKIE_SECURE:-false}
+      RITMO_ALLOWED_ORIGINS: ${RITMO_ALLOWED_ORIGINS:-http://localhost:3000}
+      RITMO_SWAGGER_ENABLED: ${RITMO_SWAGGER_ENABLED:-true}
+      # O nginx está na frente: confiamos no cabeçalho de IP que ELE define.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    # Publicada só em 127.0.0.1: acessível a você, não à rede.
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend, frontend]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # O JRE não tem curl; abrimos a porta com o bash.
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:8080"
+    networks: [frontend]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # "backend": só db <-> api. "frontend": api <-> web.
+  backend:
+    internal: true
+  frontend:
+
+volumes:
+  ritmo-pgdata:
