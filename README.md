@@ -1,0 +1,255 @@
+# RITMO — Personal Life Operating System
+
+Sistema pessoal para organizar a vida num lugar só: tarefas, áreas, rotina e metas.
+Este repositório é um monorepo com:
+
+| Pasta | O que é | Tecnologia |
+|---|---|---|
+| [`Api-Ritmo`](Api-Ritmo) | API REST (backend) | Spring Boot 4, Java 17, PostgreSQL 17, Flyway |
+| [`apps/web`](apps/web) | Interface (PWA) | React 19, Vite, TanStack Query, Zod |
+| [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
+| [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
+
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas e tarefas (Kanban)**.
+> Os demais módulos (Meu Dia, Agenda, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
+> mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
+> Veja [Limitações conhecidas](#limitações-conhecidas).
+
+---
+
+## Como rodar
+
+### Opção 1 — Tudo com Docker (recomendado)
+
+Precisa só de Docker. Sobe banco, API e front.
+
+```bash
+cp .env.example .env
+# edite o .env: defina POSTGRES_PASSWORD e RITMO_JWT_SECRET (instruções dentro do arquivo)
+docker compose up -d --build
+```
+
+| Serviço | Endereço |
+|---|---|
+| Front | http://localhost:3000 |
+| API | http://localhost:8080 |
+| Swagger (documentação) | http://localhost:8080/swagger-ui.html |
+| Saúde | http://localhost:8080/actuator/health |
+
+O compose não sobe se `POSTGRES_PASSWORD` ou `RITMO_JWT_SECRET` estiverem vazios. É de propósito:
+não existe segredo padrão. O banco **não** é publicado no seu computador; só a API o enxerga.
+Para parar: `docker compose down` (acrescente `-v` para apagar os dados).
+
+### Opção 2 — Desenvolvimento (cada parte na sua máquina)
+
+Pré-requisitos: JDK 17+ (testado com 25), Node 22+, Docker (para o banco e para os testes).
+
+```bash
+# 1) Banco de desenvolvimento (PostgreSQL na porta 5433)
+docker compose -f Api-Ritmo/docker-compose.yml up -d
+
+# 2) API com o perfil "dev" (segredo de desenvolvimento, Swagger ligado)
+cd Api-Ritmo
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run      # PowerShell: $env:SPRING_PROFILES_ACTIVE="dev"
+
+# 3) Front (outro terminal, na raiz do repositório)
+npm install
+npm run dev                                            # http://localhost:5173
+```
+
+O Vite repassa `/api` para `http://localhost:8080` (mude com `VITE_API_TARGET`).
+A porta do banco é **5433** porque a 5432 costuma estar ocupada por outros projetos
+(`RITMO_DB_PORT` troca isso).
+
+> O perfil `dev` usa um segredo JWT **público** e só serve para a sua máquina. Nunca use em produção.
+
+### Modo demonstração (sem backend)
+
+```bash
+npm run dev:demo -w @ritmo/web
+```
+
+O navegador simula a API (MSW) e **todas** as telas funcionam com dados de exemplo.
+Há um selo "Modo demonstração" na interface.
+
+---
+
+## Arquitetura
+
+### MVC por funcionalidade
+
+A API segue **MVC** com os pacotes organizados por funcionalidade (não por camada):
+
+```
+br.com.pietroalves.dev.ritmo
+├─ auth/      registro, login, refresh, logout, troca de senha
+├─ user/      perfil e preferências
+├─ area/      áreas da vida (Trabalho, Estudos, Academia…)
+├─ task/      quadro Kanban e tarefas
+├─ security/  JWT, filtros, rate limit, cabeçalhos
+├─ config/    propriedades e beans
+└─ common/    exceções, paginação, tratamento de erros
+```
+
+Dentro de cada funcionalidade o fluxo é sempre o mesmo:
+
+```
+HTTP ─► Controller ─► Service ─► Repository ─► Entity (banco)
+          │              │
+          └─ DTO (record) = a "View" JSON
+```
+
+- **Controller** só traduz HTTP (valida a entrada, chama o service, devolve o DTO).
+- **Service** guarda as regras de negócio e a transação.
+- **Repository** é a única camada que fala com o banco.
+- **Entity** é o modelo; as regras que dependem só dele ficam nele (`Task.moveTo`).
+- Entidades nunca saem pela API: só DTOs.
+
+Essas regras são **verificadas por teste** (ArchUnit): um controller que chame um repository direto
+quebra o build.
+
+### Padrões de projeto e SOLID
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **Observer** | `UserRegisteredEvent` + 3 *listeners* | Cadastro não conhece as configurações, áreas e quadro padrão: cada um reage ao evento (aberto/fechado) |
+| **Strategy / DIP** | `RateLimiter` → `FixedWindowRateLimiter` | O filtro depende da interface; dá para trocar por Redis sem mexer nele |
+| **Specification** | `TaskSpecifications` | Filtros combináveis de tarefa sem `if` espalhado |
+| **Factory** | `RefreshCookieFactory`, inicializadores padrão | Um lugar só monta o cookie e os dados iniciais |
+| **Adapter (front)** | `apps/web/src/lib/spring-gateway.ts` | Traduz o contrato antigo das telas para a API real sem mexer nas features |
+| **Rich domain model** | `Task`, `DbEnum` | Regra junto do dado |
+| **Injeção por construtor** | todo o código | Sem `@Autowired` em campo (ArchUnit garante) |
+
+### Banco de dados
+
+PostgreSQL 17, esquema versionado com **Flyway** (`db/migration`). O Hibernate roda em
+`ddl-auto: validate`: se a entidade e a tabela divergirem, a aplicação não sobe.
+
+---
+
+## Segurança
+
+Segurança foi a prioridade número um. O que está implementado:
+
+**Senhas e contas**
+- BCrypt (força 12) com comparação de *hash* falso quando o e-mail não existe, para o tempo de resposta não revelar quais e-mails têm conta.
+- Política: 10+ caracteres, no máximo 72 bytes, ao menos uma letra e um número, e não pode conter o e-mail.
+- Trocar a senha encerra todas as sessões. Excluir a conta exige a senha.
+
+**Sessão**
+- *Access token* JWT (HS256, 15 min), com algoritmo fixado, emissor e tipo conferidos. Fica só na memória do navegador.
+- *Refresh token* opaco de 256 bits; no banco guardamos **apenas o SHA-256**. Ele **rotaciona** a cada uso, e reutilizar um token antigo é tratado como roubo: toda a família de tokens é revogada.
+- O refresh vai num cookie `HttpOnly`, `SameSite=Strict`, restrito a `/api/v1/auth` (e `Secure` em produção).
+- CSRF desativado de propósito: a API é *stateless* e o cookie só vale para o endpoint de refresh, com `SameSite=Strict`.
+
+**Proteção da API**
+- Limite de tentativas em login, cadastro e refresh (HTTP 429 com `Retry-After`).
+- CORS estrito: lista de origens explícita, `*` é rejeitado na inicialização.
+- Cabeçalhos: CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` nas respostas de autenticação.
+- Dados isolados por usuário: toda consulta filtra por `userId`; acessar dado de outra pessoa devolve **404**, não 403 (não confirma que o recurso existe).
+- Erros no formato RFC 9457 (`ProblemDetail`) sem vazar detalhes internos nem *stack trace*.
+- Campos desconhecidos no JSON são rejeitados; tamanho de cabeçalho e de formulário limitados.
+- Actuator expõe só `health`, sem detalhes. Swagger vem **desligado** por padrão.
+- O segredo JWT não tem valor padrão (mínimo 32 caracteres) e nunca aparece em log (`toString` mascarado).
+
+**Contêineres**
+- Imagens multi-estágio, executando como usuário comum (não-root).
+- API com sistema de arquivos somente leitura, `cap_drop: ALL` e `no-new-privileges`.
+- Portas publicadas só em `127.0.0.1`; o banco fica numa rede interna.
+- Nginx do front com CSP e demais cabeçalhos.
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `POSTGRES_PASSWORD` | *(obrigatória no Docker)* | Senha do banco |
+| `RITMO_JWT_SECRET` | *(obrigatória, 32+ chars)* | Chave que assina os tokens |
+| `RITMO_COOKIE_SECURE` | `true` na API, `false` no compose | `true` em produção (HTTPS) |
+| `RITMO_ALLOWED_ORIGINS` | `http://localhost:5173` | Origens do front permitidas (CORS) |
+| `RITMO_SWAGGER_ENABLED` | `false` | Liga a documentação Swagger |
+| `RITMO_JWT_ACCESS_TTL` | `15m` | Vida do access token |
+| `RITMO_REFRESH_TTL` | `14d` | Vida do refresh token |
+| `RITMO_AUTH_RATE_LIMIT` / `RITMO_AUTH_RATE_WINDOW` | `10` / `1m` | Tentativas por janela, por IP |
+| `RITMO_BCRYPT_STRENGTH` | `12` | Custo do BCrypt |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5433 | Conexão com o banco (fora do Docker) |
+
+O `.env` real está no `.gitignore`. Só o `.env.example` (sem valores) vai para o Git.
+
+---
+
+## API
+
+Documentação interativa: **http://localhost:8080/swagger-ui.html** (com `RITMO_SWAGGER_ENABLED=true`).
+O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas exigem
+`Authorization: Bearer <accessToken>`.
+
+| Método | Caminho | Descrição |
+|---|---|---|
+| POST | `/auth/register` | Cria conta (devolve token + cookie de refresh) |
+| POST | `/auth/login` | Entra |
+| POST | `/auth/refresh` | Troca o refresh por novo par de tokens |
+| POST | `/auth/logout` | Encerra esta sessão |
+| POST | `/auth/logout-all` | Encerra todas as sessões |
+| POST | `/auth/change-password` | Troca a senha |
+| GET / PATCH / DELETE | `/users/me` | Ver, editar ou excluir a conta |
+| GET / POST | `/areas` | Listar / criar áreas |
+| GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
+| GET | `/boards/default` | Quadro padrão com suas colunas |
+| GET | `/tasks` | Lista paginada (`status`, `areaId`, `page`, `size` ≤ 100) |
+| POST | `/tasks` | Cria tarefa |
+| GET / PUT / DELETE | `/tasks/{id}` | Ver, editar, remover |
+| PATCH | `/tasks/{id}/move` | Move para outra coluna/posição |
+
+Ao criar a conta, o sistema cria sozinho as configurações, as **9 áreas** padrão
+(Trabalho, Estudos, Programação, Inglês, Academia, Espiritualidade, Leitura, Pessoal, Outros)
+e o quadro com 5 colunas (Backlog, A fazer, Em andamento, Em revisão, Concluído).
+
+Erros seguem o RFC 9457:
+
+```json
+{ "type": "about:blank", "title": "Dados inválidos", "status": 400,
+  "detail": "Há campos inválidos na requisição.", "errors": { "password": "must not be blank" } }
+```
+
+---
+
+## Testes e qualidade
+
+```bash
+cd Api-Ritmo
+./mvnw test                      # 82 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 43 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
+
+npm test                         # testes do front (Vitest)
+npm run typecheck && npm run lint
+```
+
+- Os testes de integração sobem um **PostgreSQL 17 de verdade** em contêiner (Testcontainers). Precisa de Docker rodando.
+- **JaCoCo** reprova o build se a cobertura de linhas ficar abaixo de **90%** (hoje ~97%).
+- **Checkstyle** (`Api-Ritmo/config/checkstyle.xml`) roda no `verify`, inclusive sobre os testes.
+- **SpotBugs** (perfil `quality`): análise estática de bugs.
+- **OWASP dependency-check** (perfil `quality`): falha com vulnerabilidade de severidade ≥ 7. Use `NVD_API_KEY` para baixar a base sem demora.
+- **ArchUnit**: as regras de arquitetura MVC viram teste.
+- Testes de segurança cobrem: cabeçalhos, rate limit, reuso de refresh token, isolamento entre usuários, política de senha e CORS.
+
+---
+
+## Limitações conhecidas
+
+- **Módulos sem backend:** Meu Dia, Agenda, Projetos, Hábitos, Objetivos, Finanças, etc. Só Tarefas e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
+- **Tarefas ainda sem:** subtarefas (*checklist*), recorrência, projeto e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
+- **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
+- **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.
+- **OWASP dependency-check** não roda no CI por padrão (precisa de chave da NVD).
+
+---
+
+## Mais documentação
+
+- [`PROJECT.md`](PROJECT.md) — visão do produto e roadmap (parte técnica anterior à migração para Spring; veja o aviso no topo)
+- [`TASKS.md`](TASKS.md) — acompanhamento do desenvolvimento
+- [`docs/DATABASE.md`](docs/DATABASE.md) — modelo de dados
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
+- [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API

@@ -1,5 +1,11 @@
 # RITMO — Acompanhamento do desenvolvimento
 
+> **⚠️ Atualização (backend):** a seção "API (`apps/api`)" abaixo refere-se à API anterior (Express/Prisma/MariaDB),
+> substituída pela **API Spring Boot** em `Api-Ritmo`. Já entregue nela: autenticação segura (JWT + refresh rotativo),
+> perfil, áreas e tarefas (Kanban), 82 testes unitários + 43 de integração, cobertura ≥ 90%, Checkstyle e SpotBugs,
+> Docker Compose com banco/API/front. **Falta no backend:** Meu Dia, Agenda, Projetos, Hábitos, Objetivos, Finanças e demais módulos.
+> Detalhes: [README](README.md).
+
 Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` concluído e verificado · `[!]` bloqueado
 
 Uma tarefa só recebe `[x]` depois de: testes passando, `tsc` sem erros, lint limpo e fluxo

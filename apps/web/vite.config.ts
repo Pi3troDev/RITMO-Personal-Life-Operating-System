@@ -13,9 +13,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // A API (apps/api) escuta aqui. Mesma origem para o navegador, então o cookie do refresh token
+      // A API Spring (Api-Ritmo) escuta aqui (mude com VITE_API_TARGET). Mesma origem para o navegador, então o cookie do refresh token
       // funciona sem CORS. Em modo demonstração o MSW responde /api antes de a requisição sair.
-      '/api': { target: 'http://localhost:3333', changeOrigin: true },
+      '/api': { target: process.env.VITE_API_TARGET ?? 'http://localhost:8080', changeOrigin: true },
     },
   },
 });

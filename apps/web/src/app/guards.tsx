@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useSession } from '@/features/auth/api';
+import { HOME_PATH } from './navigation';
 import { ErrorState } from '@/components/shared/states';
 
 function FullScreenLoading() {
@@ -28,6 +29,6 @@ export function RequireAuth() {
 export function GuestOnly() {
   const { data: user, isPending } = useSession();
   if (isPending) return <FullScreenLoading />;
-  if (user) return <Navigate to="/meu-dia" replace />;
+  if (user) return <Navigate to={HOME_PATH} replace />;
   return <Outlet />;
 }

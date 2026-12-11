@@ -1,0 +1,16 @@
+# Perfil de DESENVOLVIMENTO LOCAL. Ative com:  SPRING_PROFILES_ACTIVE=dev
+# Os valores abaixo são públicos (estão no Git): NUNCA os use fora do seu computador.
+ritmo:
+  security:
+    jwt:
+      secret: dev-only-secret-change-me-0123456789abcdef-not-for-production
+    refresh:
+      cookie-secure: false   # no localhost não há HTTPS
+    rate-limit:
+      auth-requests: 100     # folga para testar sem ser bloqueado
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

@@ -7,7 +7,7 @@ spring:
   # senão usam o padrão (o do desenvolvimento local). Em produção você define as variáveis.
   datasource:
     # jdbc:postgresql://<host>:<porta>/<nome-do-banco>
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/ritmo}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ritmo}
     username: ${DB_USER:ritmo}
     password: ${DB_PASSWORD:ritmo_dev}
 
@@ -23,5 +23,60 @@ spring:
     # Pasta (dentro de src/main/resources) com os scripts V1__..., V2__...
     locations: classpath:db/migration
 
+  jackson:
+    # Campo desconhecido no JSON de entrada vira erro 400, não é ignorado em silêncio.
+    deserialization:
+      fail-on-unknown-properties: true
+
 server:
   port: 8080
+  # Não vaza mensagem de exceção nem stack trace nas respostas de erro.
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  # Corpo e cabeçalhos com tamanho máximo (defesa contra requisições gigantes).
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 64KB
+
+ritmo:
+  security:
+    jwt:
+      # OBRIGATÓRIO: sem valor padrão de propósito. Defina RITMO_JWT_SECRET com 32+ caracteres aleatórios.
+      #   Gerar um:  openssl rand -base64 48
+      secret: ${RITMO_JWT_SECRET:}
+      issuer: ${RITMO_JWT_ISSUER:ritmo-api}
+      access-ttl: ${RITMO_JWT_ACCESS_TTL:15m}
+    refresh:
+      ttl: ${RITMO_REFRESH_TTL:14d}
+      # Em produção (HTTPS) mantenha true. Só o perfil "dev" desliga.
+      cookie-secure: ${RITMO_COOKIE_SECURE:true}
+    cors:
+      # Lista separada por vírgulas de origens EXATAS do front. Curinga (*) é proibido.
+      allowed-origins: ${RITMO_ALLOWED_ORIGINS:http://localhost:5173}
+    rate-limit:
+      auth-requests: ${RITMO_AUTH_RATE_LIMIT:10}
+      window: ${RITMO_AUTH_RATE_WINDOW:1m}
+    bcrypt-strength: ${RITMO_BCRYPT_STRENGTH:12}
+
+# Só o "health" é exposto; sem detalhes (não revela versões nem estado interno).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+# Documentação da API. Desligada por padrão (em produção não expomos o mapa da API).
+# Ligue com RITMO_SWAGGER_ENABLED=true, ou use o perfil "dev".
+springdoc:
+  api-docs:
+    enabled: ${RITMO_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${RITMO_SWAGGER_ENABLED:false}
+    path: /swagger-ui.html

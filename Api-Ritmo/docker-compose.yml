@@ -24,10 +24,10 @@ services:
       POSTGRES_PASSWORD: ritmo_dev
 
     # "porta-do-seu-PC:porta-dentro-do-container".
-    # O Postgres escuta na 5432 dentro da caixa; isto liga a 5432 do seu Windows a ela.
-    # É por esse endereço (localhost:5432) que o Spring vai conectar.
+    # O Postgres escuta na 5432 dentro da caixa; isto liga a 5433 do seu Windows (configurável com RITMO_DB_PORT; a 5432 costuma estar ocupada por outros projetos) a ela.
+    # É por esse endereço (localhost:5433) que o Spring vai conectar.
     ports:
-      - "5432:5432"
+      - "${RITMO_DB_PORT:-5433}:5432"
 
     # Sem isso, os dados morrem junto com o container.
     # "ritmo-pgdata" é um volume nomeado, gerenciado pelo Docker, montado onde o Postgres guarda os arquivos.

@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '@/lib/env';
 import {
   BookOpen,
   Bell,
@@ -47,7 +48,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const NAV_GROUPS: NavGroup[] = [
+const RAW_NAV_GROUPS: NavGroup[] = [
   {
     label: 'Execução',
     tone: 'primary',
@@ -95,12 +96,33 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export const SYSTEM_ITEMS: NavItem[] = [
+const RAW_SYSTEM_ITEMS: NavItem[] = [
   { path: '/notificacoes', label: 'Notificações', icon: Bell, phase: 6, ready: false, description: 'Lembretes, prazos e alertas que você escolhe receber.' },
   { path: '/configuracoes', label: 'Perfil', icon: UserRound, phase: 1, ready: true, description: 'Seus dados, sua semana, tema e senha.' },
 ];
 
+/**
+ * Módulos que a API Spring já oferece. Os demais ficam como "em breve" até o backend ganhar os
+ * endpoints deles. No modo demonstração (API simulada no navegador) todas as telas funcionam.
+ */
+const BACKEND_READY_PATHS: ReadonlySet<string> = new Set(['/tarefas', '/configuracoes']);
+
+const availability = (item: NavItem): NavItem => ({
+  ...item,
+  ready: item.ready && (DEMO_MODE || BACKEND_READY_PATHS.has(item.path)),
+});
+
+export const NAV_GROUPS: NavGroup[] = RAW_NAV_GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map(availability),
+}));
+
+export const SYSTEM_ITEMS: NavItem[] = RAW_SYSTEM_ITEMS.map(availability);
+
 export const ALL_NAV_ITEMS: NavItem[] = [...NAV_GROUPS.flatMap((g) => g.items), ...SYSTEM_ITEMS];
+
+/** Página inicial depois do login. */
+export const HOME_PATH = DEMO_MODE ? '/meu-dia' : '/tarefas';
 
 /** Destinations that get a slot in the mobile bottom bar; everything else lives under "Mais". */
 export const MOBILE_TAB_PATHS = ['/meu-dia', '/tarefas', '/habitos'] as const;

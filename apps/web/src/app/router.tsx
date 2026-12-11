@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AppShell } from './shell/app-shell';
-import { ALL_NAV_ITEMS } from './navigation';
+import { ALL_NAV_ITEMS, HOME_PATH } from './navigation';
 import { GuestOnly, RequireAuth } from './guards';
 import { ComingSoonPage } from './coming-soon';
 import { RouteError } from './route-error';
@@ -18,7 +18,7 @@ const pages = {
 
 const moduleRoutes = ALL_NAV_ITEMS.map((item) => {
   const lazy = (pages as Record<string, (typeof pages)[keyof typeof pages] | undefined>)[item.path];
-  return lazy
+  return lazy && item.ready
     ? { path: item.path.slice(1), lazy }
     : { path: item.path.slice(1), element: <ComingSoonPage item={item} /> };
 });
@@ -44,7 +44,7 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <Navigate to="/meu-dia" replace /> },
+          { index: true, element: <Navigate to={HOME_PATH} replace /> },
           ...moduleRoutes,
           {
             path: 'projetos/:id',
@@ -53,7 +53,7 @@ export const router = createBrowserRouter([
                 Component: m.ProjectDetailPage,
               })),
           },
-          { path: '*', element: <Navigate to="/meu-dia" replace /> },
+          { path: '*', element: <Navigate to={HOME_PATH} replace /> },
         ],
       },
     ],

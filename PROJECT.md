@@ -1,7 +1,12 @@
 # RITMO — Personal Life Operating System
 
-> Status: **API completa e documentada (Swagger); front em modo demonstração, aguardando a ligação com a API.**
-> Como rodar: [`apps/api/README.md`](apps/api/README.md) · Acompanhamento: [`TASKS.md`](TASKS.md).
+> **⚠️ Atualização (backend):** a API foi reescrita em **Spring Boot + PostgreSQL** (pasta `Api-Ritmo`).
+> As partes deste documento que citam **Express, Prisma, MariaDB, `apps/api` ou porta 3333** descrevem o
+> plano anterior e estão **desatualizadas**. A arquitetura vigente, como rodar, a segurança e a API estão no
+> [README](README.md) e em [`Api-Ritmo/README.md`](Api-Ritmo/README.md). Visão de produto, front e roadmap abaixo continuam válidos.
+
+> Status: **API Spring (autenticação, perfil, áreas, tarefas) integrada ao front; demais módulos só em modo demonstração.**
+> Como rodar: [`README.md`](README.md) · Acompanhamento: [`TASKS.md`](TASKS.md).
 > Briefing original do produto: [`docs/BRIEF.md`](docs/BRIEF.md).
 > Modelo de dados: [`docs/DATABASE.md`](docs/DATABASE.md) · Design system: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) · Acompanhamento: [`TASKS.md`](TASKS.md).
 

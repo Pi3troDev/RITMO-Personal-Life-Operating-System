@@ -1,21 +1,12 @@
 import { apiErrorSchema } from '@ritmo/shared';
 import type { z } from 'zod';
+import { ApiError } from './api-error';
+import { DEMO_MODE } from './env';
+import { matchSpringRoute } from './spring-gateway';
+
+export { ApiError };
 
 export const API_BASE = '/api/v1';
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly details?: unknown;
-
-  constructor(status: number, code: string, message: string, details?: unknown) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
-}
 
 type QueryValue = string | number | boolean | null | undefined;
 
@@ -25,6 +16,14 @@ interface RequestOptions<S extends z.ZodType | undefined> {
   /** When given, the response body is validated and typed by this schema. */
   schema?: S;
   signal?: AbortSignal;
+}
+
+/** Opções de uma chamada "crua" (sem schema). `token` troca o token de acesso só nesta chamada. */
+export interface RawOptions {
+  query?: Record<string, QueryValue>;
+  body?: unknown;
+  signal?: AbortSignal;
+  token?: string;
 }
 
 type Result<S> = S extends z.ZodType ? z.infer<S> : void;
@@ -50,24 +49,34 @@ function buildUrl(path: string, query?: Record<string, QueryValue>) {
   return url;
 }
 
+const UNEXPECTED = 'Não foi possível concluir a operação. Tente novamente.';
+
+/**
+ * Converte a resposta de erro em ApiError. Entende o formato da API Spring (RFC 9457:
+ * `{ title, detail, errors }`) e o formato do modo demonstração (`{ error: { code, message } }`).
+ */
 async function toApiError(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
-  const parsed = apiErrorSchema.safeParse(body);
-  if (parsed.success) {
-    const { code, message, details } = parsed.data.error;
+
+  const legacy = apiErrorSchema.safeParse(body);
+  if (legacy.success) {
+    const { code, message, details } = legacy.data.error;
     return new ApiError(response.status, code, message, details);
   }
-  return new ApiError(
-    response.status,
-    'UNEXPECTED',
-    'Não foi possível concluir a operação. Tente novamente.',
-  );
+
+  if (body && typeof body === 'object') {
+    const problem = body as { detail?: unknown; title?: unknown; errors?: unknown };
+    const message = typeof problem.detail === 'string' && problem.detail ? problem.detail : UNEXPECTED;
+    return new ApiError(response.status, `HTTP_${response.status}`, message, problem.errors);
+  }
+  return new ApiError(response.status, 'UNEXPECTED', UNEXPECTED);
 }
 
-async function send(method: string, path: string, options: RequestOptions<z.ZodType | undefined>) {
+async function send(method: string, path: string, options: RawOptions) {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const token = options.token ?? accessToken;
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
     return await fetch(buildUrl(path, options.query), {
@@ -102,14 +111,11 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-async function request<S extends z.ZodType | undefined = undefined>(
-  method: string,
-  path: string,
-  options: RequestOptions<S> = {},
-): Promise<Result<S>> {
+/** Faz a chamada, renova a sessão se o token expirou e devolve o JSON (ou `undefined` no 204). */
+export async function rawRequest(method: string, path: string, options: RawOptions = {}): Promise<unknown> {
   let response = await send(method, path, options);
 
-  if (response.status === 401 && !path.startsWith('/auth/')) {
+  if (response.status === 401 && !path.startsWith('/auth/') && !options.token) {
     if (await refreshSession()) {
       response = await send(method, path, options);
     } else {
@@ -119,8 +125,24 @@ async function request<S extends z.ZodType | undefined = undefined>(
   }
 
   if (!response.ok) throw await toApiError(response);
-  if (!options.schema || response.status === 204) return undefined as Result<S>;
-  return options.schema.parse(await response.json()) as Result<S>;
+  if (response.status === 204) return undefined;
+  return response.json();
+}
+
+async function request<S extends z.ZodType | undefined = undefined>(
+  method: string,
+  path: string,
+  options: RequestOptions<S> = {},
+): Promise<Result<S>> {
+  // Fora do modo demonstração, algumas rotas do front são traduzidas para a API Spring
+  // (ver spring-gateway.ts). As demais seguem direto, como sempre.
+  const route = DEMO_MODE ? null : matchSpringRoute(method, path);
+  const data = route
+    ? await route.handler({ call: rawRequest, query: options.query, body: options.body }, route.params)
+    : await rawRequest(method, path, options);
+
+  if (!options.schema || data === undefined) return undefined as Result<S>;
+  return options.schema.parse(data) as Result<S>;
 }
 
 type BodyOptions<S extends z.ZodType | undefined> = Omit<RequestOptions<S>, 'body'>;
