@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Falsos positivos conhecidos e aceitos. Cada exclusão deve ter um motivo escrito aqui. -->
+<FindBugsFilter>
+    <!-- Entidades JPA e DTOs expõem getters de objetos mutáveis por desenho do framework. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>
