@@ -28,8 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # JDK 21 porque o Checkstyle 14 exige Java 21 para RODAR. O código continua compilando
-      # para Java 17 (java.version no pom.xml), a mesma versão do Dockerfile.
+      # Mesma versão e distribuição do pom.xml (java.version) e do Dockerfile.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

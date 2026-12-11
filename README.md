@@ -5,7 +5,7 @@ Este repositório é um monorepo com:
 
 | Pasta | O que é | Tecnologia |
 |---|---|---|
-| [`Api-Ritmo`](Api-Ritmo) | API REST (backend) | Spring Boot 4, Java 17, PostgreSQL 17, Flyway |
+| [`Api-Ritmo`](Api-Ritmo) | API REST (backend) | Spring Boot 4, Java 21, PostgreSQL 17, Flyway |
 | [`apps/web`](apps/web) | Interface (PWA) | React 19, Vite, TanStack Query, Zod |
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
@@ -42,7 +42,7 @@ Para parar: `docker compose down` (acrescente `-v` para apagar os dados).
 
 ### Opção 2 — Desenvolvimento (cada parte na sua máquina)
 
-Pré-requisitos: JDK 17+ (testado com 25), Node 22+, Docker (para o banco e para os testes).
+Pré-requisitos: JDK 21+ (testado com 25), Node 22+, Docker (para o banco e para os testes).
 
 ```bash
 # 1) Banco de desenvolvimento (PostgreSQL na porta 5433)
