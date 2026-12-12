@@ -5,6 +5,7 @@ import { AreaDot } from '@/components/shared/area-dot';
 import { useAreaMap } from '@/features/areas/api';
 import { WEEKDAY_SHORT } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { GoogleCalendarIcon } from './google-calendar-icon';
 
 const MAX_CHIPS = 3;
 
@@ -66,7 +67,11 @@ export function MonthGrid({ days, anchor, weekStartsOn, items, onDayClick }: Mon
                       item.status === 'cancelled' && 'line-through opacity-50',
                     )}
                   >
-                    <AreaDot area={item.areaId ? areas.get(item.areaId) : undefined} className="size-1.5" />
+                    {item.kind === 'google' ? (
+                      <GoogleCalendarIcon className="size-2.5" />
+                    ) : (
+                      <AreaDot area={item.areaId ? areas.get(item.areaId) : undefined} className="size-1.5" />
+                    )}
                     <span className="truncate">{item.title}</span>
                   </span>
                 ))}

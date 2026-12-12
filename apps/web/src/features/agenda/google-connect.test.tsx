@@ -48,7 +48,7 @@ describe('GoogleConnect', () => {
   it('disables the button and explains why when the server has no Google credentials', () => {
     mocks.status.data = { configured: false, connected: false, email: null };
     renderAt('/agenda');
-    const button = screen.getByRole('button', { name: /conectar ao google/i });
+    const button = screen.getByRole('button', { name: /google calendar/i });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('title', expect.stringContaining('GOOGLE_CALENDAR.md'));
   });
@@ -56,14 +56,14 @@ describe('GoogleConnect', () => {
   it('starts the connection when clicked', async () => {
     mocks.status.data = { configured: true, connected: false, email: null };
     renderAt('/agenda');
-    await userEvent.click(screen.getByRole('button', { name: /conectar ao google/i }));
+    await userEvent.click(screen.getByRole('button', { name: /google calendar/i }));
     expect(mocks.connect).toHaveBeenCalledTimes(1);
   });
 
   it('shows the connected account and lets the user disconnect', async () => {
     mocks.status.data = { configured: true, connected: true, email: 'ana@gmail.com' };
     renderAt('/agenda');
-    expect(screen.getByText(/ana@gmail\.com/)).toBeInTheDocument();
+    expect(screen.getByTitle(/ana@gmail\.com/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /desconectar/i }));
     expect(mocks.disconnect).toHaveBeenCalledTimes(1);
   });

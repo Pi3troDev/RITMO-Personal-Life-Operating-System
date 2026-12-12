@@ -56,14 +56,11 @@ export function AgendaPage() {
     <>
       <PageHeader
         title="Agenda"
-        description="Compromissos têm horário marcado (blocos sólidos). Tarefas com horário são flexíveis (tracejadas)."
+        description="Compromissos têm horário marcado (blocos sólidos). Tarefas com horário são flexíveis (tracejadas). Eventos do Google Calendar aparecem em azul."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <GoogleConnect />
-            <Button onClick={() => setDialog({ mode: 'create', slot: roundedNow() })}>
-              <Plus aria-hidden /> Novo compromisso
-            </Button>
-          </div>
+          <Button onClick={() => setDialog({ mode: 'create', slot: roundedNow() })}>
+            <Plus aria-hidden /> Novo compromisso
+          </Button>
         }
       />
 
@@ -88,15 +85,18 @@ export function AgendaPage() {
             {conflicts} {conflicts === 1 ? 'bloco' : 'blocos'} com horário em conflito
           </span>
         ) : null}
-        <Tabs value={view} onValueChange={(v) => go({ view: v as AgendaView })} className="ml-auto">
-          <TabsList>
-            {(Object.keys(VIEW_LABELS) as AgendaView[]).map((v) => (
-              <TabsTrigger key={v} value={v}>
-                {VIEW_LABELS[v]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="ml-auto flex items-center gap-2">
+          <GoogleConnect />
+          <Tabs value={view} onValueChange={(v) => go({ view: v as AgendaView })}>
+            <TabsList>
+              {(Object.keys(VIEW_LABELS) as AgendaView[]).map((v) => (
+                <TabsTrigger key={v} value={v}>
+                  {VIEW_LABELS[v]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
       </div>
 
       {agenda.isPending ? <RowsSkeleton rows={6} /> : null}

@@ -7,6 +7,7 @@ import { useNow } from '@/lib/use-now';
 import { useAreaMap } from '@/features/areas/api';
 import { formatTime, WEEKDAY_SHORT } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { GOOGLE_CALENDAR_BLUE, GoogleCalendarIcon } from './google-calendar-icon';
 import {
   GRID_HEIGHT,
   HOUR_END,
@@ -32,7 +33,8 @@ function Block({
   const areas = useAreaMap();
   const { item, top, height, column, columns } = positioned;
   const area = item.areaId ? areas.get(item.areaId) : undefined;
-  const color = areaColorVar(area?.color);
+  const isGoogle = item.kind === 'google';
+  const color = isGoogle ? GOOGLE_CALENDAR_BLUE : areaColorVar(area?.color);
   const fixed = item.kind !== 'task'; // evento e Google têm horário fixo; só tarefa é flexível
   const cancelled = item.status === 'cancelled';
   const done = item.status === 'done';
@@ -68,6 +70,7 @@ function Block({
         <span className={cn('min-w-0 flex-1', height >= 56 ? 'line-clamp-3' : 'truncate')}>
           {item.title}
         </span>
+        {isGoogle ? <GoogleCalendarIcon className="mt-px size-3" /> : null}
         {item.conflict ? <TriangleAlert className="mt-px size-3 shrink-0 text-warning" aria-label="Conflito de horário" /> : null}
       </span>
       {height >= 40 ? (
