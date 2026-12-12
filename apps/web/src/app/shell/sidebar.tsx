@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NavLink } from 'react-router';
+import { RitmoSymbol } from '@/components/brand/ritmo-logo';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/features/auth/api';
 import { ProfileAvatar } from '@/features/profile/profile-page';
@@ -10,26 +11,7 @@ import { NAV_GROUPS, SYSTEM_ITEMS, TONE_VAR, type NavItem, type Tone } from '../
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className={cn('flex items-center gap-2.5', compact ? 'justify-center' : 'px-2')}>
-      <span
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/40 text-primary-foreground shadow-[0_8px_22px_-6px_var(--primary),inset_0_1px_0_rgb(255_255_255/0.5)]"
-        style={{
-          background:
-            'linear-gradient(135deg, color-mix(in oklab, var(--primary) 85%, white), var(--primary) 50%, color-mix(in oklab, var(--primary) 50%, var(--violet)))',
-        }}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M3 12h3l2.5-6 4 12 2.5-6H21" />
-        </svg>
-      </span>
+      <RitmoSymbol className="h-8 w-auto shrink-0 text-foreground" />
       {compact ? (
         <span className="sr-only">RITMO</span>
       ) : (
