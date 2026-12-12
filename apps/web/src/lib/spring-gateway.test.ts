@@ -204,4 +204,92 @@ describe('spring gateway', () => {
       ApiError,
     );
   });
+
+  describe('events', () => {
+    const springEvent = {
+      id: 'e1',
+      title: 'Reunião',
+      description: 'pauta',
+      areaId: null,
+      start: '2030-03-05T12:00:00.000Z',
+      end: '2030-03-05T13:00:00.000Z',
+      allDay: false,
+      location: 'Sala 1',
+      recurrence: null,
+      reminderMinutes: 15,
+      status: 'scheduled',
+      createdAt: '2030-03-01T10:00:00Z',
+    };
+
+    it('create drops goalId (not in the API yet) and gives it back empty', async () => {
+      const call = vi.fn<Call>(async () => springEvent);
+
+      const created = (await run('POST', '/events', call, {
+        body: { title: 'Reunião', start: springEvent.start, end: springEvent.end, goalId: 'g1', areaId: undefined },
+      })) as Record<string, unknown>;
+
+      expect(call).toHaveBeenCalledWith('POST', '/events', {
+        body: { title: 'Reunião', start: springEvent.start, end: springEvent.end },
+      });
+      expect(created.goalId).toBeNull();
+    });
+
+    it('edit merges with the current event and replaces it with PUT, keeping what was not sent', async () => {
+      const call = vi.fn<Call>(async (method) =>
+        method === 'GET' ? springEvent : { ...springEvent, title: 'Reunião 2', status: 'done' },
+      );
+
+      const updated = (await run('PATCH', '/events/e1', call, {
+        body: { title: 'Reunião 2', status: 'done', location: undefined },
+      })) as Record<string, unknown>;
+
+      const put = call.mock.calls.find(([method]) => method === 'PUT');
+      expect(put?.[1]).toBe('/events/e1');
+      expect(put?.[2]?.body).toMatchObject({
+        title: 'Reunião 2',
+        status: 'done',
+        location: 'Sala 1', // não foi enviado: continua como estava
+        description: 'pauta',
+        reminderMinutes: 15,
+      });
+      expect(put?.[2]?.body).not.toHaveProperty('id');
+      expect(put?.[2]?.body).not.toHaveProperty('createdAt');
+      expect(updated.goalId).toBeNull();
+    });
+
+    it('an explicit null clears a field', async () => {
+      const call = vi.fn<Call>(async () => springEvent);
+
+      await run('PATCH', '/events/e1', call, { body: { reminderMinutes: null } });
+
+      const put = call.mock.calls.find(([method]) => method === 'PUT');
+      expect(put?.[2]?.body).toMatchObject({ reminderMinutes: null });
+    });
+
+    it('editing one occurrence of a series changes the time for all and keeps the first day', async () => {
+      const series = { ...springEvent, recurrence: 'FREQ=DAILY' };
+      const call = vi.fn<Call>(async () => series);
+      // Ocorrência de 10 dias depois, remarcada para outro horário.
+      const moved = new Date(2030, 2, 15, 16, 45);
+
+      await run('PATCH', '/events/e1', call, { body: { start: moved.toISOString() } });
+
+      const put = call.mock.calls.find(([method]) => method === 'PUT');
+      const sentStart = new Date((put?.[2]?.body as { start: string }).start);
+      const originalStart = new Date(series.start);
+      expect(sentStart.getHours()).toBe(16);
+      expect(sentStart.getMinutes()).toBe(45);
+      expect(sentStart.getDate()).toBe(originalStart.getDate()); // continua no primeiro dia da série
+      expect(sentStart.getMonth()).toBe(originalStart.getMonth());
+    });
+  });
+
+  it('editing a task does not wipe fields that were sent as undefined', async () => {
+    const call = vi.fn<Call>(async () => task({ description: 'importante', priority: 'high' }));
+
+    await run('PATCH', '/tasks/t1', call, { body: { title: 'Novo título', description: undefined } });
+
+    const put = call.mock.calls.find(([method]) => method === 'PUT');
+    expect(put?.[2]?.body).toMatchObject({ title: 'Novo título', description: 'importante', priority: 'high' });
+  });
 });
