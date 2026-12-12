@@ -20,6 +20,20 @@ public interface TaskRepository extends JpaRepository<Task, UUID>, JpaSpecificat
     List<Task> findScheduledBetween(
             @Param("userId") UUID userId, @Param("from") Instant from, @Param("to") Instant to);
 
+    /** Quantas tarefas cada projeto do usuário tem em cada status (uma consulta só para todos). */
+    @Query("select t.projectId as projectId, t.status as status, count(t) as total from Task t "
+            + "where t.userId = :userId and t.projectId is not null group by t.projectId, t.status")
+    List<ProjectTaskCount> countByProject(@Param("userId") UUID userId);
+
+    /** Uma linha de {@link #countByProject}. */
+    interface ProjectTaskCount {
+        UUID getProjectId();
+
+        StatusCategory getStatus();
+
+        long getTotal();
+    }
+
     @Query("select max(t.position) from Task t where t.columnId = :columnId")
     Double maxPosition(@Param("columnId") UUID columnId);
 }

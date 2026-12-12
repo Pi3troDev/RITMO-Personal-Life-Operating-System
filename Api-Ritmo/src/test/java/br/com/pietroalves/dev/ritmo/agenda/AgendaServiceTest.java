@@ -70,8 +70,10 @@ class AgendaServiceTest {
     }
 
     private TaskResponse task(String start, Integer estimate, StatusCategory status) {
-        return new TaskResponse(UUID.randomUUID(), "Estudar", null, status, Priority.NONE, 0, UUID.randomUUID(),
-                UUID.randomUUID(), null, null, Instant.parse(start), estimate, 0, List.of(), null, null, null, null);
+        UUID board = UUID.randomUUID();
+        return new TaskResponse(UUID.randomUUID(), "Estudar", null, status, Priority.NONE, 0, board,
+                UUID.randomUUID(), null, null, null, Instant.parse(start), estimate, 0,
+                List.of(), null, null, null, null);
     }
 
     @Test

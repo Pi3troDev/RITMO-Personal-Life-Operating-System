@@ -23,6 +23,7 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ user/      UserController → UserService → UserRepository; UserRegisteredEvent (Observer)
 ├─ area/      AreaController → AreaService → AreaRepository; DefaultAreasInitializer
 ├─ task/      TaskController/BoardController → TaskService/BoardService → repositórios; TaskSpecifications
+├─ project/   ProjectController → ProjectService → repositórios; LogoImage (valida o arquivo), WebUrl
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
 ├─ google/    GoogleController → GoogleConnectionService/GoogleCalendarService → repositórios;
