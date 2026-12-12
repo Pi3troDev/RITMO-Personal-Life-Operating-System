@@ -10,8 +10,8 @@ Este repositório é um monorepo com:
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
-> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos**.
-> Os demais módulos (Meu Dia, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos**
+> (com Google Calendar e GitHub opcionais). Os demais módulos (Meu Dia, Hábitos, Objetivos, Finanças…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -89,6 +89,8 @@ br.com.pietroalves.dev.ritmo
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
 ├─ google/    conexão (opcional, só leitura) com o Google Calendar
+├─ github/    commits, PRs, issues e CI do repositório de cada projeto (opcional, só leitura)
+├─ crypto/    cifragem dos tokens e peças do OAuth
 ├─ security/  JWT, filtros, rate limit, cabeçalhos
 ├─ config/    propriedades e beans
 └─ common/    exceções, paginação, tratamento de erros
@@ -157,10 +159,16 @@ Segurança foi a prioridade número um. O que está implementado:
 
 **Google Calendar (opcional)**
 - OAuth 2.0 *authorization code* com **PKCE (S256)** e `state` de uso único (guardado só como *hash*, expira em 10 min, consumido de forma atômica).
+- O `state` também vai num cookie `HttpOnly`: um link de autorização enviado a outra pessoa não conecta nada.
 - Permissão mínima: `calendar.events.readonly`. O RITMO nunca escreve no seu Google.
 - O *refresh token* é cifrado com **AES-256-GCM** (chave só no ambiente, id do usuário como dado autenticado); o *access token* fica só na memória.
 - O retorno do Google redireciona sempre para um endereço fixo da configuração (sem *open redirect*) e com mensagem genérica de erro.
 - Se o Google cair ou o usuário revogar o acesso, a Agenda continua com os eventos locais.
+
+**GitHub (opcional)**
+- GitHub App só com permissões de **leitura**, restrito aos repositórios que cada usuário escolher.
+- Mesmo cuidado do Google no OAuth (PKCE, `state` de uso único e cookie) e tokens cifrados com AES-256-GCM.
+- Do link do projeto só se aproveitam `dono/nome` validados de `https://github.com/...`: não dá para fazer a API chamar outro endereço.
 
 **Contêineres**
 - Imagens multi-estágio, executando como usuário comum (não-root).
@@ -182,8 +190,10 @@ Segurança foi a prioridade número um. O que está implementado:
 | `RITMO_AUTH_RATE_LIMIT` / `RITMO_AUTH_RATE_WINDOW` | `10` / `1m` | Tentativas por janela, por IP |
 | `RITMO_BCRYPT_STRENGTH` | `12` | Custo do BCrypt |
 | `RITMO_GOOGLE_CLIENT_ID` / `RITMO_GOOGLE_CLIENT_SECRET` | *(vazio = desligado)* | Credenciais do app no Google Cloud ([guia](docs/GOOGLE_CALENDAR.md)) |
-| `RITMO_ENCRYPTION_KEY` | *(vazio = desligado)* | Base64 de 32 bytes; cifra o token do Google no banco |
+| `RITMO_ENCRYPTION_KEY` | *(exigida pelas integrações)* | Base64 de 32 bytes; cifra os tokens do Google e do GitHub no banco |
 | `RITMO_GOOGLE_REDIRECT_URI` / `RITMO_FRONTEND_URL` | `localhost:3000` | Retorno do Google e destino final no front |
+| `RITMO_GITHUB_CLIENT_ID` / `RITMO_GITHUB_CLIENT_SECRET` / `RITMO_GITHUB_APP_SLUG` | *(vazio = desligado)* | GitHub App ([guia](docs/GITHUB.md)) |
+| `RITMO_GITHUB_REDIRECT_URI` | `localhost:3000` | *Callback URL* do GitHub App |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5433 | Conexão com o banco (fora do Docker) |
 
 O `.env` real está no `.gitignore`. Só o `.env.example` (sem valores) vai para o Git.
@@ -222,6 +232,10 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | POST | `/integrations/google/authorize` | Devolve a URL da tela de consentimento do Google |
 | GET | `/integrations/google/callback` | Retorno do Google (**única rota pública** além do login; valida o `state`) |
 | DELETE | `/integrations/google` | Desconecta (revoga no Google e apaga o token) |
+| GET / DELETE | `/integrations/github` | Situação da conexão; desconectar |
+| POST | `/integrations/github/authorize` | Devolve a URL de autorização do GitHub |
+| GET | `/integrations/github/callback` | Retorno do GitHub (rota pública; confere `state` e cookie) |
+| GET | `/projects/{id}/github` | Commits, PRs, issues e CI do repositório do projeto |
 
 Ao criar a conta, o sistema cria sozinho as configurações, as **9 áreas** padrão
 (Trabalho, Estudos, Programação, Inglês, Academia, Espiritualidade, Leitura, Pessoal, Outros)
@@ -264,7 +278,7 @@ npm run typecheck && npm run lint
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
 - **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
 - **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).
-- **Projetos:** ainda sem integração com o GitHub (próxima etapa); o link do repositório é só um link. Projetos não se ligam a metas.
+- **GitHub:** só leitura; mostra os 10 itens mais recentes de cada lista e a última execução do Actions, lidos na hora (sem webhooks). A renovação de token é coordenada em memória (uma instância da API). Projetos não se ligam a metas.
 - **Tarefas ainda sem:** subtarefas (*checklist*), recorrência e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
 - **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
 - **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.
@@ -278,6 +292,7 @@ npm run typecheck && npm run lint
 - [`TASKS.md`](TASKS.md) — acompanhamento do desenvolvimento
 - [`docs/DATABASE.md`](docs/DATABASE.md) — modelo de dados
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
+- [`docs/GITHUB.md`](docs/GITHUB.md) — como criar o GitHub App (passo a passo)
 - [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
 - [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API
 

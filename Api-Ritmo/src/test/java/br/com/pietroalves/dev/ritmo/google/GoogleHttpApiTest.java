@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.pietroalves.dev.ritmo.crypto.EncryptionProperties;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleAccessToken;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleTokens;
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -324,6 +325,8 @@ class GoogleHttpApiTest {
         assertThat(google.token()).startsWith("https://oauth2.googleapis.com/");
         assertThat(google.revoke()).startsWith("https://oauth2.googleapis.com/");
         assertThat(google.events()).startsWith("https://www.googleapis.com/calendar/v3/");
-        assertThat(new GoogleConfig().googleApi(GoogleTestSupport.configured())).isInstanceOf(GoogleHttpApi.class);
+        assertThat(new GoogleConfig()
+                        .googleApi(GoogleTestSupport.configured(), new EncryptionProperties(GoogleTestSupport.KEY)))
+                .isInstanceOf(GoogleHttpApi.class);
     }
 }

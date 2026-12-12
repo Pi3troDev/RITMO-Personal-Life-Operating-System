@@ -13,6 +13,7 @@ import { useAreaMap } from '@/features/areas/api';
 import { formatShortDate, fromDateKey } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { useProjects } from './api';
+import { GitHubConnect } from './github-connect';
 import { ProjectDialog } from './project-dialog';
 import { ProjectLinks } from './project-links';
 import { ProjectLogo } from './project-logo';
@@ -76,9 +77,12 @@ export function ProjectsPage() {
         title="Projetos"
         description="Agrupe tarefas em projetos e veja o quanto cada um já avançou."
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden /> Novo projeto
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <GitHubConnect />
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden /> Novo projeto
+            </Button>
+          </div>
         }
       />
       <Tabs value={filter} onValueChange={(v) => setFilter(v as ProjectStatus | 'all')} className="mb-5">

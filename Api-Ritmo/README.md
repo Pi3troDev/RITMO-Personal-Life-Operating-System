@@ -27,14 +27,17 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
 ├─ google/    GoogleController → GoogleConnectionService/GoogleCalendarService → repositórios;
-│              GoogleApi (interface) + GoogleHttpApi (adaptador), TokenCipher (AES-GCM). Opcional;
-│              veja ../docs/GOOGLE_CALENDAR.md
+│              GoogleApi (interface) + GoogleHttpApi (adaptador). Opcional; ../docs/GOOGLE_CALENDAR.md
+├─ github/    GitHubController → GitHubConnectionService/GitHubActivityService → repositórios;
+│              GitHubApi (interface) + GitHubHttpApi (adaptador). Opcional; ../docs/GITHUB.md
+├─ crypto/    TokenCipher (AES-GCM), OAuthSecrets (state e PKCE), SafeUrls
 ├─ security/  SecurityConfig, JwtService, filtros (JWT e rate limit), handlers 401/403
 ├─ config/    SecurityProperties (validadas), AppConfig, OpenApiConfig
 └─ common/    exceções de domínio, PageResponse, GlobalExceptionHandler (RFC 9457)
 src/main/resources
 ├─ application.yaml / application-dev.yaml
-└─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos)  ← Flyway
+└─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos), V4 (Google),
+                   V5 (projetos), V6 (GitHub)  ← Flyway
 ```
 
 ## Como adicionar uma funcionalidade nova

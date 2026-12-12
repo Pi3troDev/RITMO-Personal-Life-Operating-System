@@ -17,6 +17,7 @@ import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleAccessToken;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleTokens;
 import br.com.pietroalves.dev.ritmo.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -32,12 +33,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 @TestPropertySource(properties = {
     "ritmo.google.client-id=it-client-id",
     "ritmo.google.client-secret=it-client-secret",
-    "ritmo.google.encryption-key=" + GoogleTestSupport.KEY,
+    "ritmo.encryption.key=" + GoogleTestSupport.KEY,
     "ritmo.google.frontend-url=http://localhost:3000"
 })
 class GoogleApiIT extends IntegrationTest {
 
     private static final String BASE = "/api/v1/integrations/google";
+    private static final String COOKIE = "ritmo_oauth_google";
 
     @MockitoBean
     GoogleApi google;
@@ -48,14 +50,28 @@ class GoogleApiIT extends IntegrationTest {
     private String authorize(TestSession user) throws Exception {
         String response = mvc.perform(post(BASE + "/authorize").header(HttpHeaders.AUTHORIZATION, user.bearer()))
                 .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.startsWith(COOKIE + "="),
+                        org.hamcrest.Matchers.containsString("HttpOnly"),
+                        org.hamcrest.Matchers.containsString("SameSite=Lax"))))
                 .andExpect(jsonPath("$.url").value(org.hamcrest.Matchers.startsWith("https://accounts.google.com/")))
                 .andReturn().getResponse().getContentAsString();
         String url = JsonPath.read(response, "$.url");
         return UriComponentsBuilder.fromUriString(url).build().getQueryParams().getFirst("state");
     }
 
+    /** O mesmo navegador que começou: volta com o cookie que casa com o state. */
     private String callbackRedirect(String query) throws Exception {
-        return mvc.perform(get(BASE + "/callback?" + query)) // sem Authorization: é o navegador voltando do Google
+        String state = UriComponentsBuilder.fromUriString("/x?" + query).build().getQueryParams().getFirst("state");
+        return callbackRedirect(query, state);
+    }
+
+    private String callbackRedirect(String query, String cookie) throws Exception {
+        var request = get(BASE + "/callback?" + query); // sem Authorization: é o navegador voltando do Google
+        if (cookie != null) {
+            request.cookie(new Cookie(COOKIE, cookie));
+        }
+        return mvc.perform(request)
                 .andExpect(status().isFound())
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, org.hamcrest.Matchers.containsString("no-store")))
                 .andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
@@ -135,6 +151,19 @@ class GoogleApiIT extends IntegrationTest {
         assertThat(callbackRedirect("code=the-code&state=" + state)).endsWith("google=conectado");
         // Quem interceptar a URL de volta e tentar de novo é recusado.
         assertThat(callbackRedirect("code=the-code&state=" + state)).endsWith("google=erro");
+    }
+
+    @Test
+    void aLinkSentToSomeoneElseConnectsNothing() throws Exception {
+        // Quem começa o fluxo manda o endereço a outra pessoa; o navegador dela não tem o cookie.
+        TestSession attacker = registerUser();
+        stubTokens();
+        String state = authorize(attacker);
+
+        assertThat(callbackRedirect("code=the-code&state=" + state, null)).endsWith("google=erro");
+        assertThat(callbackRedirect("code=the-code&state=" + state, "outro-valor")).endsWith("google=erro");
+        verify(google, never()).exchangeCode(anyString(), anyString());
+        assertConnected(attacker, false);
     }
 
     @Test

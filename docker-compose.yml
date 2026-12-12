@@ -48,6 +48,11 @@ services:
       RITMO_GOOGLE_CLIENT_SECRET: ${RITMO_GOOGLE_CLIENT_SECRET:-}
       RITMO_ENCRYPTION_KEY: ${RITMO_ENCRYPTION_KEY:-}
       RITMO_GOOGLE_REDIRECT_URI: ${RITMO_GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/integrations/google/callback}
+      # GitHub (OPCIONAL). Vazio = integração desligada. Guia: docs/GITHUB.md
+      RITMO_GITHUB_CLIENT_ID: ${RITMO_GITHUB_CLIENT_ID:-}
+      RITMO_GITHUB_CLIENT_SECRET: ${RITMO_GITHUB_CLIENT_SECRET:-}
+      RITMO_GITHUB_APP_SLUG: ${RITMO_GITHUB_APP_SLUG:-}
+      RITMO_GITHUB_REDIRECT_URI: ${RITMO_GITHUB_REDIRECT_URI:-http://localhost:3000/api/v1/integrations/github/callback}
       RITMO_FRONTEND_URL: ${RITMO_FRONTEND_URL:-http://localhost:3000}
       # O nginx está na frente: confiamos no cabeçalho de IP que ELE define.
       SERVER_FORWARD_HEADERS_STRATEGY: native

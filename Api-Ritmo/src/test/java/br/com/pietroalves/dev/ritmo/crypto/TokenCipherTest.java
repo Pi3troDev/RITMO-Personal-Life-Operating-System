@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.google;
+package br.com.pietroalves.dev.ritmo.crypto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,7 +8,10 @@ import org.junit.jupiter.api.Test;
 
 class TokenCipherTest {
 
-    private final TokenCipher cipher = new TokenCipher(GoogleTestSupport.configured());
+    /** Base64 de 32 bytes ("0123456789abcdef0123456789abcdef"). Só para testes. */
+    private static final String KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+
+    private final TokenCipher cipher = new TokenCipher(new EncryptionProperties(KEY));
 
     @Test
     void roundTripsAndNeverStoresPlainText() {
@@ -38,20 +41,28 @@ class TokenCipherTest {
         String tampered = Base64.getEncoder().encodeToString(raw);
 
         assertThatThrownBy(() -> cipher.decrypt(tampered, "u")).isInstanceOf(IllegalStateException.class);
-    }
-
-    @Test
-    void rejectsGarbageInput() {
         assertThatThrownBy(() -> cipher.decrypt("isto não é base64 válido!!", "u"))
                 .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void failsClearlyWhenTheIntegrationIsNotConfigured() {
-        TokenCipher unconfigured = new TokenCipher(GoogleTestSupport.notConfigured());
+    void failsClearlyWithoutAKey() {
+        TokenCipher withoutKey = new TokenCipher(new EncryptionProperties(""));
 
-        assertThatThrownBy(() -> unconfigured.encrypt("x", "u"))
+        assertThatThrownBy(() -> withoutKey.encrypt("x", "u"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("não configurada");
+    }
+
+    @Test
+    void theKeyMustBe32BytesOfBase64() {
+        assertThatThrownBy(() -> new EncryptionProperties("curta")).isInstanceOf(IllegalArgumentException.class);
+        // 16 bytes em Base64 válido, mas pequeno demais para AES-256.
+        assertThatThrownBy(() -> new EncryptionProperties("MDEyMzQ1Njc4OWFiY2RlZg=="))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("32 bytes");
+        assertThatThrownBy(() -> new EncryptionProperties("").requireFor("o GitHub"))
+                .hasMessageContaining("RITMO_ENCRYPTION_KEY");
+        assertThat(new EncryptionProperties(KEY).toString()).doesNotContain(KEY);
     }
 }

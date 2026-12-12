@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import br.com.pietroalves.dev.ritmo.common.ConflictException;
+import br.com.pietroalves.dev.ritmo.crypto.TokenCipher;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleAccessToken;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleTokens;
 import br.com.pietroalves.dev.ritmo.google.GoogleConnectionService.GoogleStatus;
@@ -45,7 +46,7 @@ class GoogleConnectionServiceTest {
     @Mock
     GoogleOAuthStateRepository states;
 
-    private final TokenCipher cipher = new TokenCipher(GoogleTestSupport.configured());
+    private final TokenCipher cipher = GoogleTestSupport.cipher();
     private final MutableClock clock = new MutableClock(NOW);
     private final UUID userId = UUID.randomUUID();
     private GoogleConnectionService service;
@@ -59,7 +60,7 @@ class GoogleConnectionServiceTest {
     private GoogleConnectionService unconfiguredService() {
         return new GoogleConnectionService(
                 GoogleTestSupport.notConfigured(), google, connections, states,
-                new TokenCipher(GoogleTestSupport.notConfigured()), clock);
+                GoogleTestSupport.cipher(), clock);
     }
 
     /** Lê os parâmetros da URL de consentimento. */
@@ -78,7 +79,7 @@ class GoogleConnectionServiceTest {
     private record Started(Map<String, String> params, GoogleOAuthState saved) {}
 
     private Started start() {
-        String url = service.authorizationUrl(userId);
+        String url = service.authorizationUrl(userId).url();
         ArgumentCaptor<GoogleOAuthState> captor = ArgumentCaptor.forClass(GoogleOAuthState.class);
         verify(states).save(captor.capture());
         return new Started(params(url), captor.getValue());
@@ -123,8 +124,8 @@ class GoogleConnectionServiceTest {
 
     @Test
     void everyAttemptGetsAFreshStateAndVerifier() {
-        String first = params(service.authorizationUrl(userId)).get("state");
-        String second = params(service.authorizationUrl(userId)).get("state");
+        String first = params(service.authorizationUrl(userId).url()).get("state");
+        String second = params(service.authorizationUrl(userId).url()).get("state");
 
         assertThat(first).isNotEqualTo(second);
     }
