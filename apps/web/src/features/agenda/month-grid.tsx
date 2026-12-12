@@ -62,7 +62,7 @@ export function MonthGrid({ days, anchor, weekStartsOn, items, onDayClick }: Mon
                     key={item.id}
                     className={cn(
                       'flex items-center gap-1 truncate rounded px-1 py-px text-[10.5px] leading-snug',
-                      item.kind === 'event' ? 'bg-muted/70' : 'border border-dashed border-border',
+                      item.kind === 'task' ? 'border border-dashed border-border' : 'bg-muted/70',
                       item.status === 'cancelled' && 'line-through opacity-50',
                     )}
                   >

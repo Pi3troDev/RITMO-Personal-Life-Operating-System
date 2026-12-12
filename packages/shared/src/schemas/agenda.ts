@@ -2,13 +2,14 @@ import { z } from 'zod';
 import { dateSchema, dateTimeSchema, idSchema } from './common';
 
 /**
- * One block on the agenda: an occurrence of an event (fixed time) or a task that was given a
+ * One block on the agenda: an occurrence of an event (fixed time), a Google Calendar event, or a task given a
  * time block (flexible). Recurring events are expanded by the server for the requested range.
  */
 export const agendaItemSchema = z.object({
   /** `${kind}:${refId}:${start}` — unique per occurrence. */
   id: z.string(),
-  kind: z.enum(['event', 'task']),
+  /** `google`: evento do Google Calendar, só para ver (quem edita é o Google). */
+  kind: z.enum(['event', 'task', 'google']),
   refId: idSchema,
   title: z.string(),
   areaId: idSchema.nullable(),
@@ -50,3 +51,17 @@ export const RECURRENCE_LABELS: Record<RecurrencePreset, string> = {
   weekdays: 'Dias úteis',
   weekly: 'Toda semana',
 };
+
+/** Situação da conexão com o Google Calendar (somente leitura). */
+export const googleStatusSchema = z.object({
+  /** O servidor tem as credenciais do Google. Sem elas o botão fica desativado. */
+  configured: z.boolean(),
+  /** Este usuário já conectou a conta dele. */
+  connected: z.boolean(),
+  /** Conta Google conectada (para exibir "Conectado como…"). */
+  email: z.string().nullable(),
+});
+export type GoogleStatus = z.infer<typeof googleStatusSchema>;
+
+/** Resposta de `POST /integrations/google/authorize`: para onde mandar o navegador. */
+export const googleAuthorizeSchema = z.object({ url: z.string().url() });

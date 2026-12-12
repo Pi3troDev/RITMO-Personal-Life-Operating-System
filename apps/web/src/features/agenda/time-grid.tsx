@@ -33,7 +33,7 @@ function Block({
   const { item, top, height, column, columns } = positioned;
   const area = item.areaId ? areas.get(item.areaId) : undefined;
   const color = areaColorVar(area?.color);
-  const fixed = item.kind === 'event';
+  const fixed = item.kind !== 'task'; // evento e Google têm horário fixo; só tarefa é flexível
   const cancelled = item.status === 'cancelled';
   const done = item.status === 'done';
 
