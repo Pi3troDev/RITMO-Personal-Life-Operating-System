@@ -25,6 +25,9 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ task/      TaskController/BoardController → TaskService/BoardService → repositórios; TaskSpecifications
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
+├─ google/    GoogleController → GoogleConnectionService/GoogleCalendarService → repositórios;
+│              GoogleApi (interface) + GoogleHttpApi (adaptador), TokenCipher (AES-GCM). Opcional;
+│              veja ../docs/GOOGLE_CALENDAR.md
 ├─ security/  SecurityConfig, JwtService, filtros (JWT e rate limit), handlers 401/403
 ├─ config/    SecurityProperties (validadas), AppConfig, OpenApiConfig
 └─ common/    exceções de domínio, PageResponse, GlobalExceptionHandler (RFC 9457)

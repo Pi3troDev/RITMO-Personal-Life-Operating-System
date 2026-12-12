@@ -87,6 +87,7 @@ br.com.pietroalves.dev.ritmo
 ├─ area/      áreas da vida (Trabalho, Estudos, Academia…)
 ├─ task/      quadro Kanban e tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
+├─ google/    conexão (opcional, só leitura) com o Google Calendar
 ├─ security/  JWT, filtros, rate limit, cabeçalhos
 ├─ config/    propriedades e beans
 └─ common/    exceções, paginação, tratamento de erros
@@ -153,6 +154,13 @@ Segurança foi a prioridade número um. O que está implementado:
 - Actuator expõe só `health`, sem detalhes. Swagger vem **desligado** por padrão.
 - O segredo JWT não tem valor padrão (mínimo 32 caracteres) e nunca aparece em log (`toString` mascarado).
 
+**Google Calendar (opcional)**
+- OAuth 2.0 *authorization code* com **PKCE (S256)** e `state` de uso único (guardado só como *hash*, expira em 10 min, consumido de forma atômica).
+- Permissão mínima: `calendar.events.readonly`. O RITMO nunca escreve no seu Google.
+- O *refresh token* é cifrado com **AES-256-GCM** (chave só no ambiente, id do usuário como dado autenticado); o *access token* fica só na memória.
+- O retorno do Google redireciona sempre para um endereço fixo da configuração (sem *open redirect*) e com mensagem genérica de erro.
+- Se o Google cair ou o usuário revogar o acesso, a Agenda continua com os eventos locais.
+
 **Contêineres**
 - Imagens multi-estágio, executando como usuário comum (não-root).
 - API com sistema de arquivos somente leitura, `cap_drop: ALL` e `no-new-privileges`.
@@ -172,6 +180,9 @@ Segurança foi a prioridade número um. O que está implementado:
 | `RITMO_REFRESH_TTL` | `14d` | Vida do refresh token |
 | `RITMO_AUTH_RATE_LIMIT` / `RITMO_AUTH_RATE_WINDOW` | `10` / `1m` | Tentativas por janela, por IP |
 | `RITMO_BCRYPT_STRENGTH` | `12` | Custo do BCrypt |
+| `RITMO_GOOGLE_CLIENT_ID` / `RITMO_GOOGLE_CLIENT_SECRET` | *(vazio = desligado)* | Credenciais do app no Google Cloud ([guia](docs/GOOGLE_CALENDAR.md)) |
+| `RITMO_ENCRYPTION_KEY` | *(vazio = desligado)* | Base64 de 32 bytes; cifra o token do Google no banco |
+| `RITMO_GOOGLE_REDIRECT_URI` / `RITMO_FRONTEND_URL` | `localhost:3000` | Retorno do Google e destino final no front |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5433 | Conexão com o banco (fora do Docker) |
 
 O `.env` real está no `.gitignore`. Só o `.env.example` (sem valores) vai para o Git.
@@ -202,7 +213,11 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | PATCH | `/tasks/{id}/move` | Move para outra coluna/posição |
 | POST | `/events` | Cria um evento (com repetição diária ou semanal, se quiser) |
 | GET / PUT / DELETE | `/events/{id}` | Ver, editar (substitui todos os campos) ou apagar o evento e toda a série |
-| GET | `/agenda?from=&to=` | Agenda de 1 a 62 dias (AAAA-MM-DD): eventos com as séries expandidas + tarefas com horário, com os conflitos marcados |
+| GET | `/agenda?from=&to=` | Agenda de 1 a 62 dias (AAAA-MM-DD): eventos com as séries expandidas + tarefas com horário + eventos do Google (se conectado), com os conflitos marcados |
+| GET | `/integrations/google` | Situação: servidor configurado? usuário conectado? qual conta? |
+| POST | `/integrations/google/authorize` | Devolve a URL da tela de consentimento do Google |
+| GET | `/integrations/google/callback` | Retorno do Google (**única rota pública** além do login; valida o `state`) |
+| DELETE | `/integrations/google` | Desconecta (revoga no Google e apaga o token) |
 
 Ao criar a conta, o sistema cria sozinho as configurações, as **9 áreas** padrão
 (Trabalho, Estudos, Programação, Inglês, Academia, Espiritualidade, Leitura, Pessoal, Outros)
@@ -243,7 +258,8 @@ npm run typecheck && npm run lint
 
 - **Módulos sem backend:** Meu Dia, Projetos, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda e Configurações usam a API Spring. No modo demonstração todos funcionam.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
-- **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas. A conexão com o Google Calendar é a próxima etapa.
+- **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
+- **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).
 - **Tarefas ainda sem:** subtarefas (*checklist*), recorrência, projeto e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
 - **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
 - **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.
@@ -256,5 +272,6 @@ npm run typecheck && npm run lint
 - [`PROJECT.md`](PROJECT.md) — visão do produto e roadmap (parte técnica anterior à migração para Spring; veja o aviso no topo)
 - [`TASKS.md`](TASKS.md) — acompanhamento do desenvolvimento
 - [`docs/DATABASE.md`](docs/DATABASE.md) — modelo de dados
+- [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
 - [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API
