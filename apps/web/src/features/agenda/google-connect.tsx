@@ -1,10 +1,11 @@
-import { CalendarSync, Unplug } from 'lucide-react';
+import { Unplug } from 'lucide-react';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DEMO_MODE } from '@/lib/env';
+import { GoogleCalendarIcon } from './google-calendar-icon';
 import { googleKey, useConnectGoogle, useDisconnectGoogle, useGoogleStatus } from './google-api';
 
 /**
@@ -23,14 +24,18 @@ export function GoogleConnect() {
 
   if (connected) {
     return (
-      <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs">
-        <CalendarSync className="size-3.5 text-success" aria-hidden />
-        <span>
-          Google conectado{email ? <span className="text-muted-foreground"> · {email}</span> : null}
-        </span>
+      <div
+        className="flex items-center gap-1.5 rounded-md border border-border py-0.5 pl-2 pr-0.5 text-xs"
+        title={email ? `Google Calendar conectado como ${email}` : 'Google Calendar conectado'}
+      >
+        <GoogleCalendarIcon />
+        <span className="text-muted-foreground">Conectado</span>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="size-6"
+          aria-label="Desconectar do Google Calendar"
+          title="Desconectar"
           disabled={disconnect.isPending}
           onClick={() =>
             disconnect.mutate(undefined, {
@@ -39,7 +44,7 @@ export function GoogleConnect() {
             })
           }
         >
-          <Unplug aria-hidden /> Desconectar
+          <Unplug aria-hidden />
         </Button>
       </div>
     );
@@ -48,6 +53,7 @@ export function GoogleConnect() {
   return (
     <Button
       variant="outline"
+      size="sm"
       disabled={!configured || connect.isPending}
       title={configured ? undefined : 'Configure as credenciais do Google no servidor (veja docs/GOOGLE_CALENDAR.md).'}
       onClick={() =>
@@ -56,7 +62,7 @@ export function GoogleConnect() {
         })
       }
     >
-      <CalendarSync aria-hidden /> Conectar ao Google
+      <GoogleCalendarIcon /> Google Calendar
     </Button>
   );
 }
