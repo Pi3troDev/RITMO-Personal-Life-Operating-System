@@ -19,6 +19,7 @@ import { areaColorVar } from '@/lib/area-color';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDeleteProject, useProject, useProjectTasks, useUpdateProject } from './api';
+import { GitHubPanel } from './github-panel';
 import { ProjectDialog } from './project-dialog';
 import { ProjectLinks } from './project-links';
 import { ProjectLogo } from './project-logo';
@@ -181,6 +182,8 @@ export function ProjectDetailPage() {
           )
         ) : null}
       </section>
+
+      <GitHubPanel project={p} />
 
       {editing ? <ProjectDialog project={p} onClose={() => setEditing(false)} /> : null}
       {deleting ? <DeleteProjectDialog id={p.id} name={p.name} onClose={() => setDeleting(false)} /> : null}

@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.google;
+package br.com.pietroalves.dev.ritmo.crypto;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * Cifra segredos antes de ir para o banco (AES-256-GCM).
  *
- * <p>Por quê: o refresh token do Google dá acesso à agenda da pessoa. Se alguém copiar o banco, sem a
+ * <p>Por quê: o token de uma integração dá acesso à conta da pessoa em outro serviço. Se alguém copiar o banco, sem a
  * chave (que vive só em variável de ambiente) o token não serve para nada.
  *
  * <p>GCM também detecta adulteração. Cada valor usa um IV aleatório novo, e o "AAD" (aqui, o id do
@@ -29,9 +29,9 @@ public class TokenCipher {
 
     private final SecretKey key;
 
-    public TokenCipher(GoogleProperties properties) {
+    public TokenCipher(EncryptionProperties properties) {
         this.key = properties.configured()
-                ? new SecretKeySpec(Base64.getDecoder().decode(properties.encryptionKey()), "AES")
+                ? new SecretKeySpec(Base64.getDecoder().decode(properties.key()), "AES")
                 : null;
     }
 
@@ -72,7 +72,7 @@ public class TokenCipher {
 
     private SecretKey requireKey() {
         if (key == null) {
-            throw new IllegalStateException("Integração com o Google não configurada.");
+            throw new IllegalStateException("Chave de cifragem não configurada.");
         }
         return key;
     }

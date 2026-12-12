@@ -47,6 +47,10 @@ server:
     max-http-form-post-size: 64KB
 
 ritmo:
+  encryption:
+    # Chave que cifra, no banco, os tokens das integrações (Google, GitHub). Base64 de 32 bytes.
+    # Gerar:  openssl rand -base64 32
+    key: ${RITMO_ENCRYPTION_KEY:}
   security:
     jwt:
       # OBRIGATÓRIO: sem valor padrão de propósito. Defina RITMO_JWT_SECRET com 32+ caracteres aleatórios.
@@ -70,10 +74,17 @@ ritmo:
     # Guia completo: docs/GOOGLE_CALENDAR.md
     client-id: ${RITMO_GOOGLE_CLIENT_ID:}
     client-secret: ${RITMO_GOOGLE_CLIENT_SECRET:}
-    # Chave que cifra os tokens no banco (Base64 de 32 bytes).  Gerar:  openssl rand -base64 32
-    encryption-key: ${RITMO_ENCRYPTION_KEY:}
     # Precisa ser IGUAL ao "URI de redirecionamento" cadastrado no Google Cloud.
     redirect-uri: ${RITMO_GOOGLE_REDIRECT_URI:http://localhost:3000/api/v1/integrations/google/callback}
+    frontend-url: ${RITMO_FRONTEND_URL:http://localhost:3000}
+  github:
+    # Integração OPCIONAL com o GitHub (GitHub App, só leitura). Sem as três primeiras, o app funciona sem ela.
+    # Guia completo: docs/GITHUB.md
+    client-id: ${RITMO_GITHUB_CLIENT_ID:}
+    client-secret: ${RITMO_GITHUB_CLIENT_SECRET:}
+    app-slug: ${RITMO_GITHUB_APP_SLUG:}
+    # Precisa ser IGUAL à "Callback URL" cadastrada no GitHub App.
+    redirect-uri: ${RITMO_GITHUB_REDIRECT_URI:http://localhost:3000/api/v1/integrations/github/callback}
     frontend-url: ${RITMO_FRONTEND_URL:http://localhost:3000}
 
 # Só o "health" é exposto; sem detalhes (não revela versões nem estado interno).

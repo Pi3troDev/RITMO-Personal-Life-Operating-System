@@ -1,5 +1,8 @@
 package br.com.pietroalves.dev.ritmo.google;
 
+import br.com.pietroalves.dev.ritmo.crypto.EncryptionProperties;
+import br.com.pietroalves.dev.ritmo.crypto.TokenCipher;
+
 /** Valores de teste da integração com o Google. */
 final class GoogleTestSupport {
 
@@ -8,13 +11,17 @@ final class GoogleTestSupport {
 
     private GoogleTestSupport() {}
 
+    static TokenCipher cipher() {
+        return new TokenCipher(new EncryptionProperties(KEY));
+    }
+
     static GoogleProperties configured() {
         return new GoogleProperties(
-                "test-client-id", "test-client-secret", KEY,
+                "test-client-id", "test-client-secret",
                 "http://localhost:3000/api/v1/integrations/google/callback", "http://localhost:3000");
     }
 
     static GoogleProperties notConfigured() {
-        return new GoogleProperties("", "", "", "http://localhost:3000/cb", "http://localhost:3000");
+        return new GoogleProperties("", "", "http://localhost:3000/cb", "http://localhost:3000");
     }
 }

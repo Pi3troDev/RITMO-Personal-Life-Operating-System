@@ -1,17 +1,13 @@
 package br.com.pietroalves.dev.ritmo.google;
 
 import br.com.pietroalves.dev.ritmo.common.ConflictException;
+import br.com.pietroalves.dev.ritmo.crypto.OAuthSecrets;
+import br.com.pietroalves.dev.ritmo.crypto.TokenCipher;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleAccessToken;
 import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleTokens;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,7 +41,6 @@ public class GoogleConnectionService {
     static final String SCOPE = "openid email https://www.googleapis.com/auth/calendar.events.readonly";
     private static final Duration STATE_TTL = Duration.ofMinutes(10);
     private static final Duration TOKEN_SAFETY_MARGIN = Duration.ofSeconds(60);
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final GoogleProperties properties;
     private final GoogleApi google;
@@ -82,26 +77,26 @@ public class GoogleConnectionService {
     }
 
     /** Monta o endereço da tela de consentimento do Google para este usuário. */
-    public String authorizationUrl(UUID userId) {
+    public Authorization authorizationUrl(UUID userId) {
         if (!properties.configured()) {
             throw new ConflictException("A integração com o Google não está configurada neste servidor.");
         }
-        String state = randomToken(32);
-        String verifier = randomToken(64); // PKCE: 43 a 128 caracteres
+        String state = OAuthSecrets.randomToken(32);
+        String verifier = OAuthSecrets.randomToken(64); // PKCE: 43 a 128 caracteres
         states.deleteByUser(userId); // no máximo uma tentativa pendente por usuário
         states.save(new GoogleOAuthState(
-                sha256Hex(state),
+                OAuthSecrets.sha256Hex(state),
                 userId,
                 cipher.encrypt(verifier, userId.toString()),
                 clock.instant().plus(STATE_TTL)));
 
-        return UriComponentsBuilder.fromUriString(AUTH_URL)
+        String url = UriComponentsBuilder.fromUriString(AUTH_URL)
                 .queryParam("client_id", properties.clientId())
                 .queryParam("redirect_uri", properties.redirectUri())
                 .queryParam("response_type", "code")
                 .queryParam("scope", SCOPE)
                 .queryParam("state", state)
-                .queryParam("code_challenge", sha256Base64Url(verifier))
+                .queryParam("code_challenge", OAuthSecrets.pkceChallenge(verifier))
                 .queryParam("code_challenge_method", "S256")
                 // offline + consent: garante que o Google devolva um refresh token.
                 .queryParam("access_type", "offline")
@@ -109,6 +104,7 @@ public class GoogleConnectionService {
                 .build()
                 .encode()
                 .toUriString();
+        return new Authorization(url, state);
     }
 
     /**
@@ -121,7 +117,7 @@ public class GoogleConnectionService {
         if (!properties.configured() || isBlank(code) || isBlank(state)) {
             return false;
         }
-        String hash = sha256Hex(state);
+        String hash = OAuthSecrets.sha256Hex(state);
         GoogleOAuthState pending = states.findById(hash).orElse(null);
         // consume() é atômico: se duas requisições chegarem juntas com o mesmo state, só uma passa.
         if (pending == null || states.consume(hash) != 1) {
@@ -210,29 +206,13 @@ public class GoogleConnectionService {
         return value == null || value.isBlank();
     }
 
-    private static String randomToken(int bytes) {
-        byte[] raw = new byte[bytes];
-        RANDOM.nextBytes(raw);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-    }
-
-    private static String sha256Hex(String value) {
-        return HexFormat.of().formatHex(sha256(value));
-    }
-
-    private static String sha256Base64Url(String value) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(sha256(value));
-    }
-
-    private static byte[] sha256(String value) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 indisponível", e);
-        }
-    }
-
     private record CachedToken(String value, Instant expiresAt) {}
+
+    /**
+     * @param url   tela de consentimento do Google
+     * @param state valor de uso único, que o controller também guarda num cookie
+     */
+    public record Authorization(String url, String state) {}
 
     /**
      * Situação da integração.

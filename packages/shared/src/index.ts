@@ -17,3 +17,4 @@ export * from './schemas/insight';
 export * from './schemas/report';
 export * from './schemas/notification';
 export * from './schemas/learning';
+export * from './schemas/github';

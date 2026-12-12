@@ -3,6 +3,7 @@ package br.com.pietroalves.dev.ritmo.google;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.pietroalves.dev.ritmo.crypto.EncryptionProperties;
 import org.junit.jupiter.api.Test;
 
 class GooglePropertiesTest {
@@ -17,40 +18,34 @@ class GooglePropertiesTest {
 
     @Test
     void configuringOnlyPartOfItIsAnErrorSoItFailsAtStartup() {
-        assertThatThrownBy(() -> new GoogleProperties("id", "", "", LOCAL, LOCAL))
+        assertThatThrownBy(() -> new GoogleProperties("id", "", LOCAL, LOCAL))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("incompleta");
-        assertThatThrownBy(() -> new GoogleProperties("id", "secret", "", LOCAL, LOCAL))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new GoogleProperties("", "", GoogleTestSupport.KEY, LOCAL, LOCAL))
+        assertThatThrownBy(() -> new GoogleProperties("", "secret", LOCAL, LOCAL))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void theEncryptionKeyMustBe32BytesOfBase64() {
-        assertThatThrownBy(() -> new GoogleProperties("id", "secret", "curta", LOCAL, LOCAL))
-                .isInstanceOf(IllegalArgumentException.class);
-        // 16 bytes em Base64 válido, mas pequeno demais para AES-256.
-        assertThatThrownBy(() -> new GoogleProperties("id", "secret", "MDEyMzQ1Njc4OWFiY2RlZg==", LOCAL, LOCAL))
+    void credentialsWithoutAnEncryptionKeyFailAtStartup() {
+        assertThatThrownBy(() -> new GoogleConfig()
+                        .googleApi(GoogleTestSupport.configured(), new EncryptionProperties("")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("32 bytes");
+                .hasMessageContaining("RITMO_ENCRYPTION_KEY");
     }
 
     @Test
     void urlsMustBeHttpsExceptOnLocalhost() {
-        assertThat(new GoogleProperties("", "", "", "https://ritmo.example.com/cb", "https://ritmo.example.com"))
+        assertThat(new GoogleProperties("", "", "https://ritmo.example.com/cb", "https://ritmo.example.com"))
                 .isNotNull();
-        assertThat(new GoogleProperties("", "", "", "http://127.0.0.1:8080/cb", LOCAL)).isNotNull();
-        assertThatThrownBy(() -> new GoogleProperties("", "", "", "http://ritmo.example.com/cb", LOCAL))
+        assertThat(new GoogleProperties("", "", "http://127.0.0.1:8080/cb", LOCAL)).isNotNull();
+        assertThatThrownBy(() -> new GoogleProperties("", "", "http://ritmo.example.com/cb", LOCAL))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new GoogleProperties("", "", "", "http://localhost/cb", "ftp://x.com"))
+        assertThatThrownBy(() -> new GoogleProperties("", "", "http://localhost/cb", "ftp://x.com"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void toStringNeverRevealsSecrets() {
-        String text = GoogleTestSupport.configured().toString();
-
-        assertThat(text).doesNotContain("test-client-secret").doesNotContain(GoogleTestSupport.KEY);
+        assertThat(GoogleTestSupport.configured().toString()).doesNotContain("test-client-secret");
     }
 }
