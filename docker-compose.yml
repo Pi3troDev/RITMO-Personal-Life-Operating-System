@@ -43,6 +43,12 @@ services:
       RITMO_COOKIE_SECURE: ${RITMO_COOKIE_SECURE:-false}
       RITMO_ALLOWED_ORIGINS: ${RITMO_ALLOWED_ORIGINS:-http://localhost:3000}
       RITMO_SWAGGER_ENABLED: ${RITMO_SWAGGER_ENABLED:-true}
+      # Google Calendar (OPCIONAL). Vazio = integração desligada. Guia: docs/GOOGLE_CALENDAR.md
+      RITMO_GOOGLE_CLIENT_ID: ${RITMO_GOOGLE_CLIENT_ID:-}
+      RITMO_GOOGLE_CLIENT_SECRET: ${RITMO_GOOGLE_CLIENT_SECRET:-}
+      RITMO_ENCRYPTION_KEY: ${RITMO_ENCRYPTION_KEY:-}
+      RITMO_GOOGLE_REDIRECT_URI: ${RITMO_GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/integrations/google/callback}
+      RITMO_FRONTEND_URL: ${RITMO_FRONTEND_URL:-http://localhost:3000}
       # O nginx está na frente: confiamos no cabeçalho de IP que ELE define.
       SERVER_FORWARD_HEADERS_STRATEGY: native
     # Publicada só em 127.0.0.1: acessível a você, não à rede.

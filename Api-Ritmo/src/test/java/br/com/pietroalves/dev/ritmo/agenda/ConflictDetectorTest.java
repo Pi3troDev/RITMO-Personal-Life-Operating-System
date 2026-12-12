@@ -13,7 +13,7 @@ class ConflictDetectorTest {
 
     private static AgendaItem item(String title, int startMinute, int endMinute, EventStatus status, boolean allDay) {
         return new AgendaItem(
-                title, AgendaKind.EVENT, UUID.randomUUID(), title, null, NINE.plusSeconds(startMinute * 60L),
+                title, AgendaKind.EVENT, UUID.randomUUID().toString(), title, null, NINE.plusSeconds(startMinute * 60L),
                 NINE.plusSeconds(endMinute * 60L), allDay, status, false, false, null, null, null);
     }
 

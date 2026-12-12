@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { useSession } from '@/features/auth/api';
 import { fromDateKey, toDateKey, todayKey } from '@/lib/dates';
 import { useAgenda } from './api';
 import { EventDialog, type EventDialogState } from './event-dialog';
+import { GoogleConnect } from './google-connect';
 import { MonthGrid } from './month-grid';
 import {
   isAgendaView,
@@ -56,9 +58,12 @@ export function AgendaPage() {
         title="Agenda"
         description="Compromissos têm horário marcado (blocos sólidos). Tarefas com horário são flexíveis (tracejadas)."
         actions={
-          <Button onClick={() => setDialog({ mode: 'create', slot: roundedNow() })}>
-            <Plus aria-hidden /> Novo compromisso
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <GoogleConnect />
+            <Button onClick={() => setDialog({ mode: 'create', slot: roundedNow() })}>
+              <Plus aria-hidden /> Novo compromisso
+            </Button>
+          </div>
         }
       />
 
@@ -111,9 +116,11 @@ export function AgendaPage() {
             days={days}
             items={items}
             onSlotClick={(slot) => setDialog({ mode: 'create', slot })}
-            onItemClick={(item) =>
-              item.kind === 'event' ? setDialog({ mode: 'edit', item }) : navigate('/tarefas')
-            }
+            onItemClick={(item) => {
+              if (item.kind === 'event') setDialog({ mode: 'edit', item });
+              else if (item.kind === 'task') navigate('/tarefas');
+              else toast.info('Evento do Google Calendar: para editar, abra o Google.');
+            }}
           />
         )
       ) : null}

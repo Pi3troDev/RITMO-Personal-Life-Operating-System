@@ -1,6 +1,8 @@
 package br.com.pietroalves.dev.ritmo.agenda;
 
 import br.com.pietroalves.dev.ritmo.common.InvalidRequestException;
+import br.com.pietroalves.dev.ritmo.google.GoogleCalendarService;
+import br.com.pietroalves.dev.ritmo.google.GoogleEvent;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
 import br.com.pietroalves.dev.ritmo.task.TaskService;
 import br.com.pietroalves.dev.ritmo.user.UserSettings;
@@ -19,11 +21,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Monta a agenda de um período: eventos (com as séries já expandidas) mais as tarefas que ganharam
- * horário, ordenados pelo início e com os conflitos marcados.
+ * Monta a agenda de um período: eventos (com as séries já expandidas), as tarefas que ganharam horário e,
+ * se o usuário conectou, os eventos do Google Calendar; tudo ordenado pelo início e com os conflitos marcados.
  *
  * <p>O período é contado em dias no fuso horário do usuário, e os limites abaixo protegem o servidor de
  * pedidos que gerariam trabalho demais.
@@ -40,11 +41,14 @@ public class AgendaService {
     private final EventRepository events;
     private final TaskService tasks;
     private final UserSettingsRepository settings;
+    private final GoogleCalendarService google;
 
-    public AgendaService(EventRepository events, TaskService tasks, UserSettingsRepository settings) {
+    public AgendaService(
+            EventRepository events, TaskService tasks, UserSettingsRepository settings, GoogleCalendarService google) {
         this.events = events;
         this.tasks = tasks;
         this.settings = settings;
+        this.google = google;
     }
 
     /**
@@ -52,7 +56,8 @@ public class AgendaService {
      * @param from   primeiro dia (inclusive)
      * @param to     último dia (inclusive)
      */
-    @Transactional(readOnly = true)
+    // Sem @Transactional de propósito: a chamada ao Google é de rede e não deve segurar uma conexão do banco.
+    // Cada leitura abaixo já abre a sua própria transação curta.
     public List<AgendaItem> between(UUID userId, LocalDate from, LocalDate to) {
         if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) >= MAX_RANGE_DAYS) {
             throw new InvalidRequestException("Período inválido: use de 1 a " + MAX_RANGE_DAYS + " dias.");
@@ -67,6 +72,9 @@ public class AgendaService {
         }
         for (TaskResponse task : tasks.scheduledBetween(userId, rangeStart, rangeEnd)) {
             items.add(AgendaItem.ofTask(task));
+        }
+        for (GoogleEvent googleEvent : google.eventsBetween(userId, rangeStart, rangeEnd, zone)) {
+            items.add(AgendaItem.ofGoogle(googleEvent));
         }
         if (items.size() > MAX_ITEMS) {
             throw new InvalidRequestException("Há eventos demais neste período. Escolha um período menor.");
