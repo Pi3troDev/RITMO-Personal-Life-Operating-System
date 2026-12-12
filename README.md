@@ -280,3 +280,9 @@ npm run typecheck && npm run lint
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
 - [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API
+
+---
+
+## Licença
+
+Código aberto sob a [licença MIT](LICENSE): você pode usar, modificar e distribuir, mantendo o aviso de autoria.
