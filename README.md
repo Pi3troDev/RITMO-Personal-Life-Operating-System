@@ -10,7 +10,7 @@ Este repositório é um monorepo com:
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
-> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos (API; a tela vem a seguir)**.
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos**.
 > Os demais módulos (Meu Dia, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
@@ -260,11 +260,11 @@ npm run typecheck && npm run lint
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Meu Dia, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Módulos sem backend:** Meu Dia, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda, Projetos e Configurações usam a API Spring. No modo demonstração todos funcionam.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
 - **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
 - **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).
-- **Projetos:** a API está pronta, mas a tela ainda não foi ligada a ela (próxima etapa); a integração com o GitHub vem depois.
+- **Projetos:** ainda sem integração com o GitHub (próxima etapa); o link do repositório é só um link. Projetos não se ligam a metas.
 - **Tarefas ainda sem:** subtarefas (*checklist*), recorrência e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
 - **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
 - **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.

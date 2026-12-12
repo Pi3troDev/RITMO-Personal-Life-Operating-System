@@ -13,7 +13,9 @@ import { useAreaMap } from '@/features/areas/api';
 import { formatShortDate, fromDateKey } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { useProjects } from './api';
-import { NewProjectDialog } from './new-project-dialog';
+import { ProjectDialog } from './project-dialog';
+import { ProjectLinks } from './project-links';
+import { ProjectLogo } from './project-logo';
 
 const FILTERS: { value: ProjectStatus | 'all'; label: string }[] = [
   { value: 'active', label: 'Ativos' },
@@ -27,14 +29,17 @@ function ProjectCard({ project }: { project: Project }) {
   const area = project.areaId ? areas.get(project.areaId) : undefined;
   const total = project.openTaskCount + project.doneTaskCount;
   return (
-    <Link
-      to={`/projetos/${project.id}`}
-      className="surface group relative flex flex-col gap-4 overflow-hidden p-5 transition-shadow hover:shadow-[var(--elevation-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    // O cartão inteiro abre o projeto (link esticado no título); os links externos ficam por cima.
+    <article className="surface group relative flex flex-col gap-4 overflow-hidden p-5 transition-shadow hover:shadow-[var(--elevation-2)] focus-within:ring-2 focus-within:ring-ring">
       <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: areaColorVar(area?.color) }} />
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold leading-snug">{project.name}</h2>
+        <ProjectLogo project={project} color={areaColorVar(area?.color)} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-semibold leading-snug">
+            <Link to={`/projetos/${project.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {project.name}
+            </Link>
+          </h2>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <AreaLabel area={area} />
             {project.dueDate ? (
@@ -47,6 +52,7 @@ function ProjectCard({ project }: { project: Project }) {
         </span>
       </div>
       {project.description ? <p className="line-clamp-2 text-sm text-muted-foreground">{project.description}</p> : null}
+      <ProjectLinks project={project} className="relative z-10 w-fit" />
       <div className="mt-auto">
         <div className="mb-1.5 flex items-baseline justify-between text-xs text-muted-foreground tabular">
           <span>{total === 0 ? 'Sem tarefas ainda' : `${project.doneTaskCount} de ${total} tarefas`}</span>
@@ -54,7 +60,7 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
         <ProgressBar value={project.progress} label={`Progresso de ${project.name}`} />
       </div>
-    </Link>
+    </article>
   );
 }
 
@@ -98,7 +104,7 @@ export function ProjectsPage() {
           </div>
         )
       ) : null}
-      <NewProjectDialog open={creating} onOpenChange={setCreating} />
+      {creating ? <ProjectDialog onClose={() => setCreating(false)} /> : null}
     </>
   );
 }

@@ -306,3 +306,64 @@ describe('spring gateway', () => {
     expect(put?.[2]?.body).toMatchObject({ title: 'Novo título', description: 'importante', priority: 'high' });
   });
 });
+
+describe('projects', () => {
+  const current = {
+    id: 'p1',
+    name: 'RITMO',
+    description: 'd',
+    areaId: null,
+    status: 'active',
+    dueDate: null,
+    siteUrl: 'https://ritmo.dev',
+    repositoryUrl: null,
+    progress: 0,
+  };
+
+  it('fills the missing goal field', async () => {
+    const call = vi.fn<Call>(async () => [current]);
+
+    expect(await run('GET', '/projects', call)).toEqual([{ ...current, goalId: null }]);
+  });
+
+  it('create sends only what the API accepts, never a status', async () => {
+    const call = vi.fn<Call>(async () => current);
+
+    await run('POST', '/projects', call, { body: { name: 'RITMO', goalId: 'g', status: 'paused' } });
+
+    expect(call).toHaveBeenCalledWith('POST', '/projects', { body: { name: 'RITMO' } });
+  });
+
+  it('a partial edit keeps the other fields, because the API replaces the whole project', async () => {
+    const call = vi.fn<Call>(async () => current);
+
+    await run('PATCH', '/projects/p1', call, { body: { status: 'paused' } });
+
+    expect(call).toHaveBeenLastCalledWith('PUT', '/projects/p1', {
+      body: {
+        name: 'RITMO',
+        description: 'd',
+        areaId: null,
+        status: 'paused',
+        dueDate: null,
+        siteUrl: 'https://ritmo.dev',
+        repositoryUrl: null,
+      },
+    });
+  });
+
+  it('clearing a link sends null, which the API understands as "remove"', async () => {
+    const call = vi.fn<Call>(async () => current);
+
+    await run('PATCH', '/projects/p1', call, { body: { siteUrl: null } });
+
+    expect(call).toHaveBeenLastCalledWith('PUT', '/projects/p1', {
+      body: expect.objectContaining({ siteUrl: null }),
+    });
+  });
+
+  it('the logo route is not translated: it goes straight to the API', () => {
+    expect(matchSpringRoute('PUT', '/projects/p1/logo')).toBeNull();
+    expect(matchSpringRoute('DELETE', '/projects/p1')).toBeNull();
+  });
+});

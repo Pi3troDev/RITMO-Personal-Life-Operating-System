@@ -45,3 +45,54 @@ export function useUpdateProject() {
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['projects'] }),
   });
 }
+
+/** Limite do logo (igual ao da API). */
+export const MAX_LOGO_BYTES = 1024 * 1024;
+export const LOGO_TYPES = 'image/png,image/jpeg,image/webp';
+
+export function useDeleteProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/projects/${id}`),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['projects'] });
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    },
+  });
+}
+
+/** Envia um logo novo, ou remove o atual quando `file` é `null`. */
+export function useSaveLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, file }: { id: string; file: File | null }) => {
+      if (!file) return void (await api.delete(`/projects/${id}/logo`));
+      const form = new FormData();
+      form.append('file', file);
+      await api.put(`/projects/${id}/logo`, form);
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['projects'] }),
+  });
+}
+
+/**
+ * O logo como "data URL". A rota exige login, então a imagem é baixada com o token e só depois
+ * mostrada. `version` muda quando um logo novo é enviado, o que força baixar de novo.
+ */
+export function useProjectLogo(id: string, version: string | null) {
+  return useQuery({
+    queryKey: ['project-logo', id, version],
+    queryFn: async () => toDataUrl(await api.blob(`/projects/${id}/logo`)),
+    enabled: version !== null,
+    staleTime: Infinity,
+  });
+}
+
+function toDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error ?? new Error('Falha ao ler a imagem'));
+    reader.readAsDataURL(blob);
+  });
+}

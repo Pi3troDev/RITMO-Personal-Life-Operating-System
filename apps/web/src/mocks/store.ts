@@ -61,6 +61,8 @@ export interface ProjectRecord {
   goalId: string | null;
   status: 'active' | 'paused' | 'completed' | 'archived';
   dueDate: string | null;
+  siteUrl?: string | null;
+  repositoryUrl?: string | null;
   createdAt: string;
 }
 

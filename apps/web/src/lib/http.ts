@@ -72,9 +72,16 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, 'UNEXPECTED', UNEXPECTED);
 }
 
+function serialize(body: unknown): BodyInit | undefined {
+  if (body === undefined) return undefined;
+  return body instanceof FormData ? body : JSON.stringify(body);
+}
+
 async function send(method: string, path: string, options: RawOptions) {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  // Arquivo (FormData): o navegador define o Content-Type sozinho, com o separador do multipart.
+  const isForm = options.body instanceof FormData;
+  if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   const token = options.token ?? accessToken;
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -83,7 +90,7 @@ async function send(method: string, path: string, options: RawOptions) {
       method,
       headers,
       credentials: 'include',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: serialize(options.body),
       signal: options.signal,
     });
   } catch (cause) {
@@ -111,8 +118,8 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-/** Faz a chamada, renova a sessão se o token expirou e devolve o JSON (ou `undefined` no 204). */
-export async function rawRequest(method: string, path: string, options: RawOptions = {}): Promise<unknown> {
+/** Faz a chamada e renova a sessão se o token expirou. Erros viram `ApiError`. */
+async function authorized(method: string, path: string, options: RawOptions): Promise<Response> {
   let response = await send(method, path, options);
 
   if (response.status === 401 && !path.startsWith('/auth/') && !options.token) {
@@ -125,6 +132,12 @@ export async function rawRequest(method: string, path: string, options: RawOptio
   }
 
   if (!response.ok) throw await toApiError(response);
+  return response;
+}
+
+/** Como {@link authorized}, devolvendo o JSON (ou `undefined` no 204). */
+export async function rawRequest(method: string, path: string, options: RawOptions = {}): Promise<unknown> {
+  const response = await authorized(method, path, options);
   if (response.status === 204) return undefined;
   return response.json();
 }
@@ -166,6 +179,8 @@ export const api = {
     options?: BodyOptions<S>,
   ) => request<S>('PATCH', path, { ...options, body }),
   delete: (path: string, options?: BodyOptions<undefined>) => request('DELETE', path, options),
+  /** Baixa um arquivo que exige login (uma tag `<img src>` não enviaria o token). */
+  blob: async (path: string) => (await authorized('GET', path, {})).blob(),
 };
 
 /** Message safe to show to the user for any thrown value. */

@@ -1,22 +1,27 @@
 import { createTaskInputSchema, PROJECT_STATUS_LABELS, PROJECT_STATUSES, type ProjectStatus, type Task } from '@ritmo/shared';
-import { ArrowLeft, ListTodo } from 'lucide-react';
+import { ArrowLeft, ListTodo, Pencil, Trash2, Unlink } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { AreaLabel } from '@/components/shared/area-dot';
 import { ProgressBar } from '@/components/shared/progress';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAreaMap } from '@/features/areas/api';
-import { useCreateTask, useUpdateTask } from '@/features/tasks/api';
+import { useCreateTask, useTasks, useUpdateTask } from '@/features/tasks/api';
 import { TaskMeta } from '@/features/tasks/task-meta';
 import { formatShortDate, fromDateKey } from '@/lib/dates';
+import { areaColorVar } from '@/lib/area-color';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
-import { useProject, useProjectTasks, useUpdateProject } from './api';
+import { useDeleteProject, useProject, useProjectTasks, useUpdateProject } from './api';
+import { ProjectDialog } from './project-dialog';
+import { ProjectLinks } from './project-links';
+import { ProjectLogo } from './project-logo';
 
 function TaskRow({ task }: { task: Task }) {
   const update = useUpdateTask();
@@ -33,8 +38,20 @@ function TaskRow({ task }: { task: Task }) {
       />
       <div className="min-w-0 flex-1">
         <p className={cn('text-sm font-medium leading-snug', done && 'text-muted-foreground line-through')}>{task.title}</p>
-        <TaskMeta task={task} className="mt-1" />
+        <TaskMeta task={task} className="mt-1" hideProject />
       </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-7 text-muted-foreground"
+        aria-label={`Tirar do projeto: ${task.title}`}
+        title="Tirar do projeto"
+        onClick={() =>
+          update.mutate({ id: task.id, projectId: null }, { onError: (e) => toast.error(errorMessage(e)) })
+        }
+      >
+        <Unlink aria-hidden />
+      </Button>
     </li>
   );
 }
@@ -48,6 +65,8 @@ export function ProjectDetailPage() {
   const createTask = useCreateTask();
   const [title, setTitle] = useState('');
   const [titleError, setTitleError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   function addTask(event: React.FormEvent) {
     event.preventDefault();
@@ -86,11 +105,16 @@ export function ProjectDetailPage() {
       <BackLink />
       <header className="surface-hero p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <AreaLabel area={area} />
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight">{p.name}</h1>
-            {p.description ? <p className="mt-2 max-w-xl text-sm text-muted-foreground">{p.description}</p> : null}
+          <div className="flex min-w-0 items-start gap-4">
+            <ProjectLogo project={p} color={areaColorVar(area?.color)} className="size-16 rounded-2xl" />
+            <div className="min-w-0">
+              <AreaLabel area={area} />
+              <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight">{p.name}</h1>
+              {p.description ? <p className="mt-2 max-w-xl text-sm text-muted-foreground">{p.description}</p> : null}
+              <ProjectLinks project={p} className="mt-3" />
+            </div>
           </div>
+          <div className="flex items-center gap-1">
           <Select
             value={p.status}
             onValueChange={(status) =>
@@ -102,6 +126,13 @@ export function ProjectDetailPage() {
               {PROJECT_STATUSES.map((s) => <SelectItem key={s} value={s}>{PROJECT_STATUS_LABELS[s]}</SelectItem>)}
             </SelectContent>
           </Select>
+            <Button variant="ghost" size="icon" aria-label="Editar projeto" title="Editar" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="Apagar projeto" title="Apagar" onClick={() => setDeleting(true)}>
+              <Trash2 aria-hidden />
+            </Button>
+          </div>
         </div>
         <div className="mt-6 max-w-lg">
           <div className="mb-1.5 flex items-baseline justify-between text-sm tabular">
@@ -130,6 +161,7 @@ export function ProjectDetailPage() {
           </div>
           <Button type="submit" className="h-10" disabled={createTask.isPending}>Adicionar</Button>
         </form>
+        <LinkExistingTask projectId={p.id} />
 
         {tasks.isPending ? <RowsSkeleton rows={3} /> : null}
         {tasks.isError ? <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} /> : null}
@@ -149,7 +181,79 @@ export function ProjectDetailPage() {
           )
         ) : null}
       </section>
+
+      {editing ? <ProjectDialog project={p} onClose={() => setEditing(false)} /> : null}
+      {deleting ? <DeleteProjectDialog id={p.id} name={p.name} onClose={() => setDeleting(false)} /> : null}
     </>
+  );
+}
+
+/** Escolhe uma tarefa aberta que ainda não tem projeto e a traz para este. */
+function LinkExistingTask({ projectId }: { projectId: string }) {
+  const all = useTasks('all');
+  const update = useUpdateTask();
+  const free = all.data?.filter((t) => !t.projectId && t.status !== 'done') ?? [];
+
+  if (free.length === 0) return null;
+  return (
+    <Select
+      value=""
+      onValueChange={(id) =>
+        update.mutate(
+          { id, projectId },
+          { onSuccess: () => toast.success('Tarefa vinculada'), onError: (e) => toast.error(errorMessage(e)) },
+        )
+      }
+    >
+      <SelectTrigger className="mb-4 w-full sm:w-80" aria-label="Vincular uma tarefa que já existe">
+        <SelectValue placeholder="Ou vincule uma tarefa que já existe…" />
+      </SelectTrigger>
+      <SelectContent>
+        {free.map((t) => (
+          <SelectItem key={t.id} value={t.id}>
+            {t.title}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function DeleteProjectDialog({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
+  const remove = useDeleteProject();
+  const navigate = useNavigate();
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Apagar “{name}”?</DialogTitle>
+          <DialogDescription>
+            O projeto e o logo são apagados de vez. As tarefas continuam existindo, só perdem o vínculo.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={remove.isPending}
+            onClick={() =>
+              remove.mutate(id, {
+                onSuccess: () => {
+                  toast.success('Projeto apagado');
+                  navigate('/projetos');
+                },
+                onError: (e) => toast.error(errorMessage(e)),
+              })
+            }
+          >
+            Apagar projeto
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
