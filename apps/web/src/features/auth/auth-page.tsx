@@ -12,7 +12,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Logo } from '@/app/shell/sidebar';
+import { RitmoSymbol, RitmoWordmark } from '@/components/brand/ritmo-logo';
 import { DEMO_MODE } from '@/lib/env';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
@@ -20,9 +20,9 @@ import { useLogin, useRegister } from './api';
 
 const RINGS = [
   { r: 46, w: 5, len: 190, color: 'var(--primary)', speed: '26s', turn: '360deg', delay: '0.1s' },
-  { r: 36, w: 5, len: 120, color: 'var(--violet)', speed: '34s', turn: '-360deg', delay: '0.25s' },
-  { r: 26, w: 5, len: 95, color: 'var(--sky)', speed: '22s', turn: '360deg', delay: '0.4s' },
-  { r: 16, w: 5, len: 44, color: 'var(--coral)', speed: '18s', turn: '-360deg', delay: '0.55s' },
+  { r: 38, w: 5, len: 127, color: 'var(--violet)', speed: '34s', turn: '-360deg', delay: '0.25s' },
+  { r: 30, w: 5, len: 110, color: 'var(--sky)', speed: '22s', turn: '360deg', delay: '0.4s' },
+  { r: 22, w: 5, len: 60, color: 'var(--coral)', speed: '18s', turn: '-360deg', delay: '0.55s' },
 ] as const;
 
 const CHIPS = [
@@ -32,7 +32,7 @@ const CHIPS = [
   { label: 'Finanças', color: 'var(--coral)', pos: 'left-2 bottom-[6%]' },
 ] as const;
 
-/** Anéis do dia girando em volta do pulso do RITMO. */
+/** Anéis do dia girando em volta do símbolo do RITMO. */
 function Rings({ size }: { size?: string }) {
   return (
     <div
@@ -65,25 +65,7 @@ function Rings({ size }: { size?: string }) {
         ))}
       </svg>
       <div className="auth-core absolute inset-0 flex items-center justify-center">
-        <span
-          className="flex size-[19%] items-center justify-center rounded-[28%] border border-white/40 text-primary-foreground shadow-[0_0_40px_-4px_var(--primary),inset_0_1px_0_rgb(255_255_255/0.5)]"
-          style={{
-            background:
-              'linear-gradient(135deg, color-mix(in oklab, var(--primary) 85%, white), var(--primary) 50%, color-mix(in oklab, var(--primary) 50%, var(--violet)))',
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-[58%]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path className="auth-pulse" pathLength={60} d="M3 12h3l2.5-6 4 12 2.5-6H21" />
-          </svg>
-        </span>
+        <RitmoSymbol className="h-auto w-[24%] text-foreground" />
       </div>
       {size
         ? null
@@ -133,8 +115,12 @@ function AuthLayout({
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-10 px-5 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-10">
         {/* Vitrine (desktop) */}
         <section className="hidden lg:block">
-          <div className="rise" style={{ '--i': 0 } as React.CSSProperties}>
-            <Logo />
+          <div
+            className="rise flex items-center gap-4 text-foreground"
+            style={{ '--i': 0 } as React.CSSProperties}
+          >
+            <RitmoSymbol className="h-12 w-auto shrink-0" />
+            <RitmoWordmark className="h-[1.375rem] w-auto shrink-0" />
           </div>
           <h2
             className="rise mt-10 font-serif text-5xl leading-[1.1] tracking-tight xl:text-6xl"
@@ -172,6 +158,7 @@ function AuthLayout({
         <section className="mx-auto w-full max-w-md">
           <div className="mb-6 flex flex-col items-center gap-5 lg:hidden">
             <Rings size="9.5rem" />
+            <RitmoWordmark className="h-5 w-auto text-foreground" />
             <p className="text-center font-serif text-2xl tracking-tight">
               Seu dia, no seu <span className="auth-gradient-text">ritmo.</span>
             </p>
