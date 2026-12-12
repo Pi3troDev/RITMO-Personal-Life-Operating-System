@@ -392,6 +392,9 @@ export function projectView(db: DemoDb, project: ProjectRecord): Project {
   const done = tasks.filter((t) => t.status === 'done').length;
   return {
     ...project,
+    siteUrl: project.siteUrl ?? null,
+    repositoryUrl: project.repositoryUrl ?? null,
+    logoUpdatedAt: null, // o modo demonstração não guarda arquivos
     openTaskCount: tasks.length - done,
     doneTaskCount: done,
     progress: tasks.length === 0 ? 0 : Math.round((done / tasks.length) * 100),

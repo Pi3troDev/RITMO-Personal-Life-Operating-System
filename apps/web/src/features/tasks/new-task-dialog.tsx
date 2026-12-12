@@ -7,24 +7,30 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAreas } from '@/features/areas/api';
+import { useProjects } from '@/features/projects/api';
 import { errorMessage } from '@/lib/http';
 import { useCreateTask } from './api';
 
 const NO_AREA = '__none__';
+const NO_PROJECT = '__none__';
 
 export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [title, setTitle] = useState('');
   const [areaId, setAreaId] = useState(NO_AREA);
+  const [projectId, setProjectId] = useState(NO_PROJECT);
   const [priority, setPriority] = useState<TaskPriority>('none');
   const [dueDate, setDueDate] = useState('');
   const [titleError, setTitleError] = useState<string | null>(null);
   const { data: areas } = useAreas();
+  const { data: projects } = useProjects();
+  const openProjects = projects?.filter((p) => p.status === 'active' || p.status === 'paused') ?? [];
   const create = useCreateTask();
 
   function close(next: boolean) {
     if (!next) {
       setTitle('');
       setAreaId(NO_AREA);
+      setProjectId(NO_PROJECT);
       setPriority('none');
       setDueDate('');
       setTitleError(null);
@@ -37,6 +43,7 @@ export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenCha
     const parsed = createTaskInputSchema.safeParse({
       title,
       areaId: areaId === NO_AREA ? null : areaId,
+      projectId: projectId === NO_PROJECT ? null : projectId,
       priority,
       dueDate: dueDate || null,
     });
@@ -97,6 +104,24 @@ export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenCha
               </Select>
             </div>
           </div>
+          {openProjects.length > 0 ? (
+            <div className="space-y-1.5">
+              <Label>Projeto</Label>
+              <Select value={projectId} onValueChange={setProjectId}>
+                <SelectTrigger className="w-full" aria-label="Projeto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_PROJECT}>Sem projeto</SelectItem>
+                  {openProjects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="task-due">Prazo</Label>
             <Input id="task-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />

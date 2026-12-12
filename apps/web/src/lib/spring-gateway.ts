@@ -203,6 +203,21 @@ function keepSeriesDay(currentIso: string, incomingIso: string): string {
   return result.toISOString();
 }
 
+const PROJECT_FIELDS = [
+  'name',
+  'description',
+  'areaId',
+  'status',
+  'dueDate',
+  'siteUrl',
+  'repositoryUrl',
+] as const;
+
+/** Metas ainda não existem na API: `goalId` volta vazio de forma explícita. */
+function toProject(project: Record<string, unknown>) {
+  return { ...project, goalId: null };
+}
+
 // ───────────────────────────── rotas traduzidas ─────────────────────────────
 
 const authSession = (path: string): Handler => async (ctx) => {
@@ -352,6 +367,42 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
         body: pickDefined(merged, [...EVENT_FIELDS, 'status']),
       })) as SpringEvent;
       return toEvent(updated);
+    },
+  },
+
+  {
+    method: 'GET',
+    pattern: /^\/projects$/,
+    handler: async (ctx) => {
+      const projects = (await ctx.call('GET', '/projects')) as Record<string, unknown>[];
+      return projects.map(toProject);
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/projects\/([^/]+)$/,
+    handler: async (ctx, [id]) =>
+      toProject((await ctx.call('GET', `/projects/${id}`)) as Record<string, unknown>),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/projects$/,
+    handler: async (ctx) => {
+      const input = (ctx.body ?? {}) as Record<string, unknown>;
+      // Um projeto novo sempre começa "ativo": a criação não aceita `status`.
+      const body = pickDefined(input, PROJECT_FIELDS.filter((field) => field !== 'status'));
+      return toProject((await ctx.call('POST', '/projects', { body })) as Record<string, unknown>);
+    },
+  },
+  {
+    method: 'PATCH',
+    pattern: /^\/projects\/([^/]+)$/,
+    handler: async (ctx, [id]) => {
+      // A API substitui o projeto inteiro (PUT): mesclamos o que mudou com o atual.
+      const current = (await ctx.call('GET', `/projects/${id}`)) as Record<string, unknown>;
+      const changes = pickDefined((ctx.body ?? {}) as Record<string, unknown>, PROJECT_FIELDS);
+      const body = pickDefined({ ...current, ...changes }, PROJECT_FIELDS);
+      return toProject((await ctx.call('PUT', `/projects/${id}`, { body })) as Record<string, unknown>);
     },
   },
 

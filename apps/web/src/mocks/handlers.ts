@@ -450,6 +450,8 @@ export const handlers = [
         goalId: input.goalId ?? null,
         status: 'active',
         dueDate: input.dueDate ?? null,
+        siteUrl: input.siteUrl ?? null,
+        repositoryUrl: input.repositoryUrl ?? null,
         createdAt: new Date().toISOString(),
       };
       db.projects.push(project);
