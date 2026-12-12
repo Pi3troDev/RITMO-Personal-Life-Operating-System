@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.agenda;
 
+import br.com.pietroalves.dev.ritmo.google.GoogleEvent;
 import br.com.pietroalves.dev.ritmo.task.StatusCategory;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
 import java.time.Duration;
@@ -11,7 +12,7 @@ import java.util.UUID;
  *
  * @param id              único por ocorrência: {@code tipo:id:início}
  * @param kind            evento ou tarefa
- * @param refId           id do evento ou da tarefa
+ * @param refId           id do evento, da tarefa ou do evento no Google
  * @param title           título
  * @param areaId          área da vida
  * @param start           início
@@ -27,7 +28,7 @@ import java.util.UUID;
 public record AgendaItem(
         String id,
         AgendaKind kind,
-        UUID refId,
+        String refId,
         String title,
         UUID areaId,
         Instant start,
@@ -47,7 +48,7 @@ public record AgendaItem(
         return new AgendaItem(
                 "event:" + event.getId() + ":" + start,
                 AgendaKind.EVENT,
-                event.getId(),
+                String.valueOf(event.getId()),
                 event.getTitle(),
                 event.getAreaId(),
                 start,
@@ -68,7 +69,7 @@ public record AgendaItem(
         return new AgendaItem(
                 "task:" + task.id() + ":" + task.scheduledStart(),
                 AgendaKind.TASK,
-                task.id(),
+                String.valueOf(task.id()),
                 task.title(),
                 task.areaId(),
                 task.scheduledStart(),
@@ -79,6 +80,25 @@ public record AgendaItem(
                 false,
                 null,
                 null,
+                null);
+    }
+
+    /** Evento do Google: horário fixo, sem área, e só para ver (quem edita é o Google). */
+    static AgendaItem ofGoogle(GoogleEvent event) {
+        return new AgendaItem(
+                "google:" + event.id() + ":" + event.start(),
+                AgendaKind.GOOGLE,
+                event.id(),
+                event.title(),
+                null,
+                event.start(),
+                event.end(),
+                event.allDay(),
+                EventStatus.SCHEDULED,
+                false,
+                false,
+                null,
+                event.location(),
                 null);
     }
 

@@ -80,6 +80,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        // Volta do Google: é uma navegação do navegador, sem token. A prova de quem é vem do state.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/integrations/google/callback").permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(

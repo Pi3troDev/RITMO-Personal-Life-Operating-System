@@ -5,6 +5,7 @@ import static br.com.pietroalves.dev.ritmo.support.TestFixtures.clockAt;
 import static br.com.pietroalves.dev.ritmo.support.TestFixtures.securityProperties;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.com.pietroalves.dev.ritmo.support.MutableClock;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 

@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import br.com.pietroalves.dev.ritmo.common.InvalidRequestException;
+import br.com.pietroalves.dev.ritmo.google.GoogleCalendarService;
+import br.com.pietroalves.dev.ritmo.google.GoogleEvent;
 import br.com.pietroalves.dev.ritmo.task.Priority;
 import br.com.pietroalves.dev.ritmo.task.StatusCategory;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
@@ -36,6 +38,9 @@ class AgendaServiceTest {
 
     @Mock
     UserSettingsRepository settings;
+
+    @Mock
+    GoogleCalendarService google; // sem stub: devolve lista vazia, como um usuário que não conectou
 
     @InjectMocks
     AgendaService service;
@@ -155,6 +160,29 @@ class AgendaServiceTest {
 
         assertThat(items).extracting(AgendaItem::title).containsExactly("Manhã A", "Manhã B", "Tarde");
         assertThat(items).extracting(AgendaItem::conflict).containsExactly(true, true, false);
+    }
+
+    @Test
+    void googleEventsAppearAsReadOnlyBlocksAndCanConflictWithLocalOnes() {
+        givenEvents(event("Aula", "2026-12-11T12:00:00Z", "2026-12-11T13:00:00Z", null));
+        when(google.eventsBetween(any(), any(), any(), any())).thenReturn(List.of(
+                new GoogleEvent("g-1", "Dentista", Instant.parse("2026-12-11T12:30:00Z"),
+                        Instant.parse("2026-12-11T13:30:00Z"), false, "Clínica"),
+                new GoogleEvent("g-2", "Feriado", Instant.parse("2026-12-11T03:00:00Z"),
+                        Instant.parse("2026-12-12T03:00:00Z"), true, null)));
+
+        List<AgendaItem> items = service.between(userId, LocalDate.of(2026, 12, 11), LocalDate.of(2026, 12, 11));
+
+        assertThat(items).extracting(AgendaItem::kind)
+                .containsExactly(AgendaKind.GOOGLE, AgendaKind.EVENT, AgendaKind.GOOGLE);
+        AgendaItem dentist = items.get(2);
+        assertThat(dentist.title()).isEqualTo("Dentista");
+        assertThat(dentist.refId()).isEqualTo("g-1");
+        assertThat(dentist.location()).isEqualTo("Clínica");
+        assertThat(dentist.areaId()).isNull();
+        assertThat(dentist.recurring()).isFalse();
+        // O evento do Google cruza com o evento local: os dois são marcados. O de dia inteiro não conta.
+        assertThat(items).extracting(AgendaItem::conflict).containsExactly(false, true, true);
     }
 
     @Test
