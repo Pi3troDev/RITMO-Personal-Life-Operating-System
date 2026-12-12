@@ -2,6 +2,12 @@ spring:
   application:
     name: RITMO-System
 
+  # Upload (só o logo dos projetos usa): 1 MB por arquivo.
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1100KB
+
   # Conexão com o PostgreSQL que sobe pelo docker-compose.yml.
   # Os valores com ${VAR:padrão} usam a variável de ambiente VAR se existir;
   # senão usam o padrão (o do desenvolvimento local). Em produção você define as variáveis.

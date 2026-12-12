@@ -20,6 +20,10 @@ final class TaskSpecifications {
         return (root, query, cb) -> cb.equal(root.get("status"), status);
     }
 
+    static Specification<Task> inProject(UUID projectId) {
+        return (root, query, cb) -> cb.equal(root.get("projectId"), projectId);
+    }
+
     static Specification<Task> inArea(UUID areaId) {
         return (root, query, cb) -> cb.equal(root.get("areaId"), areaId);
     }

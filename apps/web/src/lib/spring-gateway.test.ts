@@ -135,6 +135,17 @@ describe('spring gateway', () => {
     });
   });
 
+  it('keeps the project link when another field of the task is edited', async () => {
+    const call = vi.fn<Call>(async () => task({ projectId: 'p1' }));
+
+    const result = await run('PATCH', '/tasks/t1', call, { body: { title: 'Outro' } });
+
+    expect(call).toHaveBeenCalledWith('PUT', '/tasks/t1', {
+      body: expect.objectContaining({ title: 'Outro', projectId: 'p1' }),
+    });
+    expect(result).toMatchObject({ projectId: 'p1' });
+  });
+
   it('reads every page of tasks', async () => {
     const call = vi.fn<Call>(async (_m, _p, options) => {
       const page = Number(options?.query?.page);
@@ -152,7 +163,9 @@ describe('spring gateway', () => {
     await run('POST', '/tasks', call, {
       body: { title: 'Nova', priority: 'high', projectId: 'p1', goalId: 'g1', checklist: [{ title: 'x' }], recurrence: 'FREQ=DAILY' },
     });
-    expect(call).toHaveBeenCalledWith('POST', '/tasks', { body: { title: 'Nova', priority: 'high' } });
+    expect(call).toHaveBeenCalledWith('POST', '/tasks', {
+      body: { title: 'Nova', priority: 'high', projectId: 'p1' },
+    });
   });
 
   it('moving by status finds the first column of that category and calls the move endpoint', async () => {

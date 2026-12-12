@@ -72,6 +72,7 @@ interface SpringTask {
   notes: string | null;
   position: number;
   columnId: string;
+  projectId?: string | null;
 }
 
 interface SpringPage<T> {
@@ -96,7 +97,7 @@ function toUser(profile: SpringProfile) {
 
 /** Campos que a tela conhece mas a API ainda não tem entram vazios, de forma explícita. */
 function toTask(task: SpringTask) {
-  return { ...task, projectId: null, goalId: null, checklist: [], recurrence: null };
+  return { ...task, projectId: task.projectId ?? null, goalId: null, checklist: [], recurrence: null };
 }
 
 async function fetchProfile(ctx: GatewayContext, token?: string) {
@@ -108,11 +109,15 @@ async function fetchBoard(ctx: GatewayContext) {
 }
 
 /** Busca todas as páginas (limite de segurança: 20 páginas de 100 tarefas). */
-async function fetchAllTasks(ctx: GatewayContext, areaId?: QueryValue): Promise<SpringTask[]> {
+async function fetchAllTasks(
+  ctx: GatewayContext,
+  areaId?: QueryValue,
+  projectId?: QueryValue,
+): Promise<SpringTask[]> {
   const all: SpringTask[] = [];
   for (let page = 0; page < 20; page += 1) {
     const result = (await ctx.call('GET', '/tasks', {
-      query: { size: 100, page, areaId },
+      query: { size: 100, page, areaId, projectId },
     })) as SpringPage<SpringTask>;
     all.push(...result.items);
     if (page + 1 >= result.totalPages) break;
@@ -145,6 +150,7 @@ function pickSupported(input: Record<string, unknown>): Record<string, unknown> 
     'description',
     'columnId',
     'areaId',
+    'projectId',
     'priority',
     'dueDate',
     'scheduledStart',
@@ -251,9 +257,9 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
     method: 'GET',
     pattern: /^\/tasks$/,
     handler: async (ctx) => {
-      const { view, areaId, q } = ctx.query ?? {};
+      const { view, areaId, projectId, q } = ctx.query ?? {};
       const search = typeof q === 'string' ? q.trim().toLowerCase() : '';
-      const tasks = await fetchAllTasks(ctx, areaId);
+      const tasks = await fetchAllTasks(ctx, areaId, projectId);
       return tasks
         .filter((task) => matchesView(task, view))
         .filter((task) => !search || task.title.toLowerCase().includes(search))
@@ -280,12 +286,22 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
       delete edits.columnId;
       let task = (await ctx.call('GET', `/tasks/${id}`)) as Record<string, unknown> & SpringTask;
       if (Object.keys(edits).length > 0) {
-        const { title, description, areaId, priority, dueDate, scheduledStart, estimateMinutes, tags, notes } = {
-          ...task,
-          ...edits,
-        } as Record<string, unknown>;
+        const merged = { ...task, ...edits } as Record<string, unknown>;
+        const { title, description, areaId, projectId, priority, dueDate, scheduledStart } = merged;
+        const { estimateMinutes, tags, notes } = merged;
         task = (await ctx.call('PUT', `/tasks/${id}`, {
-          body: { title, description, areaId, priority, dueDate, scheduledStart, estimateMinutes, tags, notes },
+          body: {
+            title,
+            description,
+            areaId,
+            projectId,
+            priority,
+            dueDate,
+            scheduledStart,
+            estimateMinutes,
+            tags,
+            notes,
+          },
         })) as typeof task;
       }
 

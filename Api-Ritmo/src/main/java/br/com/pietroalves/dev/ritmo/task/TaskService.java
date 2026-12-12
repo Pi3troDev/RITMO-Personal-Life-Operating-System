@@ -3,6 +3,7 @@ package br.com.pietroalves.dev.ritmo.task;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.PageResponse;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import br.com.pietroalves.dev.ritmo.project.ProjectRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -29,6 +30,7 @@ public class TaskService {
     private final BoardRepository boards;
     private final BoardColumnRepository columns;
     private final AreaRepository areas;
+    private final ProjectRepository projects;
     private final Clock clock;
 
     public TaskService(
@@ -36,22 +38,28 @@ public class TaskService {
             BoardRepository boards,
             BoardColumnRepository columns,
             AreaRepository areas,
+            ProjectRepository projects,
             Clock clock) {
         this.tasks = tasks;
         this.boards = boards;
         this.columns = columns;
         this.areas = areas;
+        this.projects = projects;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TaskResponse> list(UUID userId, StatusCategory status, UUID areaId, int page, int size) {
+    public PageResponse<TaskResponse> list(
+            UUID userId, StatusCategory status, UUID areaId, UUID projectId, int page, int size) {
         Specification<Task> spec = TaskSpecifications.ownedBy(userId);
         if (status != null) {
             spec = spec.and(TaskSpecifications.hasStatus(status));
         }
         if (areaId != null) {
             spec = spec.and(TaskSpecifications.inArea(areaId));
+        }
+        if (projectId != null) {
+            spec = spec.and(TaskSpecifications.inProject(projectId));
         }
         return PageResponse.of(tasks.findAll(spec, PageRequest.of(page, size, DEFAULT_SORT)), TaskResponse::from);
     }
@@ -70,6 +78,7 @@ public class TaskService {
     @Transactional
     public TaskResponse create(UUID userId, CreateTaskRequest request) {
         requireOwnedArea(userId, request.areaId());
+        requireOwnedProject(userId, request.projectId());
         BoardColumn column = request.columnId() != null
                 ? requireColumn(userId, request.columnId())
                 : defaultTodoColumn(userId);
@@ -84,6 +93,7 @@ public class TaskService {
                 request.estimateMinutes(),
                 cleanTags(request.tags()),
                 request.notes());
+        task.assignTo(request.projectId());
         // saveAndFlush: os timestamps (createdAt/updatedAt) só são preenchidos pelo Hibernate no flush;
         // sem ele a resposta de criação sairia com esses campos nulos.
         return TaskResponse.from(tasks.saveAndFlush(task));
@@ -93,6 +103,7 @@ public class TaskService {
     public TaskResponse update(UUID userId, UUID taskId, UpdateTaskRequest request) {
         Task task = require(userId, taskId);
         requireOwnedArea(userId, request.areaId());
+        requireOwnedProject(userId, request.projectId());
         task.update(
                 request.title().strip(),
                 request.description(),
@@ -103,6 +114,7 @@ public class TaskService {
                 request.estimateMinutes(),
                 cleanTags(request.tags()),
                 request.notes());
+        task.assignTo(request.projectId());
         return TaskResponse.from(task);
     }
 
@@ -134,6 +146,13 @@ public class TaskService {
     private void requireOwnedArea(UUID userId, UUID areaId) {
         if (areaId != null && areas.findByIdAndUserId(areaId, userId).isEmpty()) {
             throw new ResourceNotFoundException("Área não encontrada.");
+        }
+    }
+
+    /** Um projeto informado precisa existir e ser do usuário. */
+    private void requireOwnedProject(UUID userId, UUID projectId) {
+        if (projectId != null && !projects.existsByIdAndUserId(projectId, userId)) {
+            throw new ResourceNotFoundException("Projeto não encontrado.");
         }
     }
 

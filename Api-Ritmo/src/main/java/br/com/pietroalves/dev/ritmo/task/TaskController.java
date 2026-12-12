@@ -40,9 +40,10 @@ public class TaskController {
             @AuthenticationPrincipal AuthenticatedUser user,
             @RequestParam(required = false) StatusCategory status,
             @RequestParam(required = false) UUID areaId,
+            @RequestParam(required = false) UUID projectId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "50") @Min(1) @Max(100) int size) {
-        return service.list(user.id(), status, areaId, page, size);
+        return service.list(user.id(), status, areaId, projectId, page, size);
     }
 
     @GetMapping("/{id}")

@@ -40,6 +40,8 @@ public class Task {
 
     private UUID areaId;
 
+    private UUID projectId;
+
     private String title;
 
     private String description;
@@ -70,6 +72,11 @@ public class Task {
 
     @UpdateTimestamp
     private Instant updatedAt;
+
+    /** Vincula a um projeto (ou desvincula, com {@code null}). Quem confere o dono é o service. */
+    public void assignTo(UUID project) {
+        this.projectId = project;
+    }
 
     /** Cria uma tarefa já posicionada em uma coluna. */
     public Task(UUID userId, String title, BoardColumn column, double position, Instant now) {

@@ -10,7 +10,7 @@ Este repositório é um monorepo com:
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
-> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban) e agenda**.
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos (API; a tela vem a seguir)**.
 > Os demais módulos (Meu Dia, Projetos, Hábitos, Objetivos, Finanças…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
@@ -86,6 +86,7 @@ br.com.pietroalves.dev.ritmo
 ├─ user/      perfil e preferências
 ├─ area/      áreas da vida (Trabalho, Estudos, Academia…)
 ├─ task/      quadro Kanban e tarefas
+├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
 ├─ google/    conexão (opcional, só leitura) com o Google Calendar
 ├─ security/  JWT, filtros, rate limit, cabeçalhos
@@ -207,10 +208,13 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
-| GET | `/tasks` | Lista paginada (`status`, `areaId`, `page`, `size` ≤ 100) |
+| GET | `/tasks` | Lista paginada (`status`, `areaId`, `projectId`, `page`, `size` ≤ 100) |
 | POST | `/tasks` | Cria tarefa |
 | GET / PUT / DELETE | `/tasks/{id}` | Ver, editar, remover |
 | PATCH | `/tasks/{id}/move` | Move para outra coluna/posição |
+| GET / POST | `/projects` | Lista (com o progresso de cada um) e cria projetos |
+| GET / PUT / DELETE | `/projects/{id}` | Ver, editar ou apagar (as tarefas ficam, sem o vínculo) |
+| GET / PUT / DELETE | `/projects/{id}/logo` | Logo em PNG, JPG ou WebP até 1 MB (tipo conferido pelos bytes; SVG recusado) |
 | POST | `/events` | Cria um evento (com repetição diária ou semanal, se quiser) |
 | GET / PUT / DELETE | `/events/{id}` | Ver, editar (substitui todos os campos) ou apagar o evento e toda a série |
 | GET | `/agenda?from=&to=` | Agenda de 1 a 62 dias (AAAA-MM-DD): eventos com as séries expandidas + tarefas com horário + eventos do Google (se conectado), com os conflitos marcados |
@@ -256,11 +260,12 @@ npm run typecheck && npm run lint
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Meu Dia, Projetos, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Módulos sem backend:** Meu Dia, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda e Configurações usam a API Spring. No modo demonstração todos funcionam.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
 - **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
 - **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).
-- **Tarefas ainda sem:** subtarefas (*checklist*), recorrência, projeto e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
+- **Projetos:** a API está pronta, mas a tela ainda não foi ligada a ela (próxima etapa); a integração com o GitHub vem depois.
+- **Tarefas ainda sem:** subtarefas (*checklist*), recorrência e meta. A camada `spring-gateway.ts` devolve esses campos vazios.
 - **Rate limit em memória:** vale para uma instância só. Com várias réplicas, troque por uma implementação com Redis (basta implementar `RateLimiter`).
 - **IP do cliente:** o limite usa `X-Forwarded-For` (`forward-headers-strategy: native`). Em produção, deixe só o proxy reverso alcançar a API; no compose ela já fica presa em `127.0.0.1`.
 - **OWASP dependency-check** não roda no CI por padrão (precisa de chave da NVD).

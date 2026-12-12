@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.PageResponse;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import br.com.pietroalves.dev.ritmo.project.ProjectRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,6 +41,9 @@ class TaskServiceTest {
     @Mock
     AreaRepository areas;
 
+    @Mock
+    ProjectRepository projects;
+
     private TaskService service;
     private final UUID userId = UUID.randomUUID();
     private final UUID boardId = UUID.randomUUID();
@@ -48,7 +52,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TaskService(tasks, boards, columns, areas, clockAt(NOW));
+        service = new TaskService(tasks, boards, columns, areas, projects, clockAt(NOW));
         todo = column("A fazer", StatusCategory.TODO);
         done = column("Concluído", StatusCategory.DONE);
     }
@@ -60,7 +64,7 @@ class TaskServiceTest {
     }
 
     private CreateTaskRequest create(String title, UUID columnId, UUID areaId) {
-        return new CreateTaskRequest(title, null, columnId, areaId, null, null, null, null, null, null);
+        return new CreateTaskRequest(title, null, columnId, areaId, null, null, null, null, null, null, null);
     }
 
     @Test
@@ -154,12 +158,41 @@ class TaskServiceTest {
                 userId,
                 taskId,
                 new UpdateTaskRequest(
-                        " Novo ", "desc", null, Priority.HIGH, null, null, 30, List.of(" a ", "a", "b"), "nota"));
+                        " Novo ", "desc", null, null, Priority.HIGH, null, null, 30, List.of(" a ", "a", "b"), "nota"));
 
         assertThat(updated.title()).isEqualTo("Novo");
         assertThat(updated.priority()).isEqualTo(Priority.HIGH);
         assertThat(updated.tags()).containsExactly("a", "b");
         assertThat(updated.estimateMinutes()).isEqualTo(30);
+    }
+
+    private UpdateTaskRequest updateWithProject(UUID projectId) {
+        return new UpdateTaskRequest("T", null, null, projectId, null, null, null, null, null, null);
+    }
+
+    @Test
+    void aTaskCanBeLinkedToAndUnlinkedFromAnOwnedProject() {
+        UUID taskId = UUID.randomUUID();
+        UUID projectId = UUID.randomUUID();
+        Task task = new Task(userId, "T", todo, 1000, NOW);
+        when(tasks.findByIdAndUserId(taskId, userId)).thenReturn(Optional.of(task));
+        when(projects.existsByIdAndUserId(projectId, userId)).thenReturn(true);
+
+        assertThat(service.update(userId, taskId, updateWithProject(projectId)).projectId()).isEqualTo(projectId);
+        assertThat(service.update(userId, taskId, updateWithProject(null)).projectId()).isNull();
+    }
+
+    @Test
+    void linkingToSomeoneElsesProjectIsRefused() {
+        UUID taskId = UUID.randomUUID();
+        UUID foreignProject = UUID.randomUUID();
+        Task task = new Task(userId, "T", todo, 1000, NOW);
+        when(tasks.findByIdAndUserId(taskId, userId)).thenReturn(Optional.of(task));
+        when(projects.existsByIdAndUserId(foreignProject, userId)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.update(userId, taskId, updateWithProject(foreignProject)))
+                .isInstanceOf(ResourceNotFoundException.class);
+        assertThat(task.getProjectId()).isNull();
     }
 
     @Test
@@ -188,7 +221,9 @@ class TaskServiceTest {
         Task task = new Task(userId, "T", todo, 1000, NOW);
         when(tasks.findAll(any(Specification.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(task)));
 
-        PageResponse<TaskResponse> page = service.list(userId, StatusCategory.TODO, UUID.randomUUID(), 0, 50);
+        UUID area = UUID.randomUUID();
+        UUID project = UUID.randomUUID();
+        PageResponse<TaskResponse> page = service.list(userId, StatusCategory.TODO, area, project, 0, 50);
 
         assertThat(page.items()).hasSize(1);
         assertThat(page.totalItems()).isEqualTo(1);
