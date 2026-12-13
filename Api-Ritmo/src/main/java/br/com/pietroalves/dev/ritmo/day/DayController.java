@@ -18,13 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 /** O "Meu Dia". */
 @RestController
 @RequestMapping("/api/v1/day")
-@Tag(name = "Meu Dia", description = "Visão do dia e foco")
+@Tag(name = "Meu Dia", description = "Visão do dia, foco e reflexão")
 public class DayController {
 
     private final DayService service;
+    private final ReflectionService reflections;
 
-    public DayController(DayService service) {
+    public DayController(DayService service, ReflectionService reflections) {
         this.service = service;
+        this.reflections = reflections;
     }
 
     @GetMapping
@@ -43,5 +45,14 @@ public class DayController {
             @Valid @RequestBody SetFocusRequest request) {
         service.setFocus(user.id(), date, request.taskIds());
         return service.overview(user.id(), date);
+    }
+
+    @PutMapping("/{date}/reflection")
+    @Operation(summary = "Grava o humor e a reflexão do dia")
+    public ReflectionResponse reflection(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @Valid @RequestBody ReflectionRequest request) {
+        return reflections.save(user.id(), date, request);
     }
 }

@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.shortcut;
 
+import br.com.pietroalves.dev.ritmo.common.PaletteColor;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -29,7 +30,7 @@ public class Shortcut {
 
     private String url;
 
-    private ShortcutColor color;
+    private PaletteColor color;
 
     /** Quando o logo atual foi enviado; nulo quando não há logo. */
     private Instant logoUpdatedAt;
@@ -37,12 +38,12 @@ public class Shortcut {
     @CreationTimestamp
     private Instant createdAt;
 
-    public Shortcut(UUID userId, String title, String url, ShortcutColor color) {
+    public Shortcut(UUID userId, String title, String url, PaletteColor color) {
         this.userId = userId;
         change(title, url, color);
     }
 
-    public void change(String newTitle, String newUrl, ShortcutColor newColor) {
+    public void change(String newTitle, String newUrl, PaletteColor newColor) {
         this.title = newTitle;
         this.url = newUrl;
         this.color = newColor;

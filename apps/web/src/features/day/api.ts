@@ -1,9 +1,12 @@
 import {
   dayOverviewSchema,
+  postItSchema,
+  postItsSchema,
   reflectionSchema,
   shortcutSchema,
   shortcutsSchema,
   taskSchema,
+  type CreatePostItInput,
   type CreateShortcutInput,
   type DayItem,
   type SetFocusInput,
@@ -142,5 +145,44 @@ export function useDeleteShortcut() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/shortcuts/${id}`),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: shortcutsKey }),
+  });
+}
+
+const postItsKey = ['post-its'] as const;
+
+export function usePostIts() {
+  return useQuery({
+    queryKey: postItsKey,
+    queryFn: () => api.get('/post-its', { schema: postItsSchema }),
+  });
+}
+
+function useInvalidatePostIts() {
+  const queryClient = useQueryClient();
+  return () => void queryClient.invalidateQueries({ queryKey: postItsKey });
+}
+
+export function useCreatePostIt() {
+  const invalidate = useInvalidatePostIts();
+  return useMutation({
+    mutationFn: (input: CreatePostItInput) => api.post('/post-its', input, { schema: postItSchema }),
+    onSettled: invalidate,
+  });
+}
+
+export function useUpdatePostIt() {
+  const invalidate = useInvalidatePostIts();
+  return useMutation({
+    mutationFn: ({ id, ...input }: CreatePostItInput & { id: string }) =>
+      api.put(`/post-its/${id}`, input, { schema: postItSchema }),
+    onSettled: invalidate,
+  });
+}
+
+export function useDeletePostIt() {
+  const invalidate = useInvalidatePostIts();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/post-its/${id}`),
+    onSettled: invalidate,
   });
 }

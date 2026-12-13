@@ -8,10 +8,10 @@ import java.util.UUID;
  * O dia inteiro numa resposta só.
  *
  * @param focusTaskIds as prioridades escolhidas (até 3), na ordem
- * @param reflection   sempre nulo por enquanto: a reflexão do dia vem na próxima etapa
+ * @param reflection   nulo quando nada foi registrado no dia
  */
 public record DayOverview(
-        LocalDate date, List<UUID> focusTaskIds, List<DayItem> items, Summary summary, Object reflection) {
+        LocalDate date, List<UUID> focusTaskIds, List<DayItem> items, Summary summary, ReflectionResponse reflection) {
 
     /**
      * Os números do topo. Hábitos, objetivos e tempo registrado ainda não têm backend e vêm zerados.

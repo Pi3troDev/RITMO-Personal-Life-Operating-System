@@ -28,6 +28,7 @@ public class DayService {
     private final DailyFocusRepository focus;
     private final UserSettingsRepository settings;
     private final UserZone zones;
+    private final ReflectionService reflections;
     private final Clock clock;
 
     public DayService(
@@ -36,12 +37,14 @@ public class DayService {
             DailyFocusRepository focus,
             UserSettingsRepository settings,
             UserZone zones,
+            ReflectionService reflections,
             Clock clock) {
         this.agenda = agenda;
         this.tasks = tasks;
         this.focus = focus;
         this.settings = settings;
         this.zones = zones;
+        this.reflections = reflections;
         this.clock = clock;
     }
 
@@ -74,7 +77,8 @@ public class DayService {
                 .thenComparing(item -> !item.isFocus())
                 .thenComparing(DayItem::title));
 
-        return new DayOverview(day, focusIds, items, summarize(userId, items), null);
+        return new DayOverview(
+                day, focusIds, items, summarize(userId, items), reflections.find(userId, day).orElse(null));
     }
 
     /** Troca as prioridades do dia. Toda tarefa precisa ser do próprio usuário. */

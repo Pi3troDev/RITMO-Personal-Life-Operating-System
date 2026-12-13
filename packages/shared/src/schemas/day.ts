@@ -95,17 +95,17 @@ export const dayOverviewSchema = z.object({
 });
 export type DayOverview = z.infer<typeof dayOverviewSchema>;
 
-/** Colors a shortcut can have. Names, not codes: each theme defines the shade. */
-export const SHORTCUT_COLORS = ['jade', 'violet', 'sky', 'coral', 'amber', 'green', 'pink', 'gray'] as const;
-export const shortcutColorSchema = z.enum(SHORTCUT_COLORS);
-export type ShortcutColor = z.infer<typeof shortcutColorSchema>;
+/** Colors of shortcuts and post-its. Names, not codes: each theme defines the shade. */
+export const PALETTE_COLORS = ['jade', 'violet', 'sky', 'coral', 'amber', 'green', 'pink', 'gray'] as const;
+export const paletteColorSchema = z.enum(PALETTE_COLORS);
+export type PaletteColor = z.infer<typeof paletteColorSchema>;
 
 /** A user's own link, shown on "Meu Dia". */
 export const shortcutSchema = z.object({
   id: idSchema,
   title: z.string(),
   url: z.string(),
-  color: shortcutColorSchema,
+  color: paletteColorSchema,
   /** Null when there is no logo; changes with every new one. */
   logoUpdatedAt: z.string().nullable(),
 });
@@ -117,6 +117,23 @@ export const createShortcutInputSchema = z.object({
   url: z
     .url({ protocol: /^https?$/, error: 'Informe um endereço que comece com http:// ou https://.' })
     .max(2000),
-  color: shortcutColorSchema,
+  color: paletteColorSchema,
 });
 export type CreateShortcutInput = z.infer<typeof createShortcutInputSchema>;
+
+/** A short note stuck on "Meu Dia". */
+export const postItSchema = z.object({
+  id: idSchema,
+  content: z.string(),
+  color: paletteColorSchema,
+  pinned: z.boolean(),
+});
+export type PostIt = z.infer<typeof postItSchema>;
+export const postItsSchema = z.array(postItSchema);
+
+export const createPostItInputSchema = z.object({
+  content: z.string().trim().min(1, 'Escreva algo no post-it.').max(500),
+  color: paletteColorSchema,
+  pinned: z.boolean().optional(),
+});
+export type CreatePostItInput = z.infer<typeof createPostItInputSchema>;

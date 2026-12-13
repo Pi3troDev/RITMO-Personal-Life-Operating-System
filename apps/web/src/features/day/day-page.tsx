@@ -25,6 +25,8 @@ import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { FocusCard } from './focus-card';
 import { OverdueCard } from './overdue-card';
+import { PostItWall } from './post-it-wall';
+import { ProjectsCard } from './projects-card';
 import { QuickAdd } from './quick-add';
 import { quoteOfTheDay } from './quotes';
 import { ReflectionCard } from './reflection-card';
@@ -279,8 +281,15 @@ export function DayPage() {
               <OverdueCard date={date} items={overdue} />
               <CapacityCard overview={data} />
               <HabitsCard items={data.items} onToggle={onToggle} />
-              {DEMO_MODE ? <ReflectionCard date={date} reflection={data.reflection} /> : null}
+              <ReflectionCard key={date} date={date} reflection={data.reflection} />
             </aside>
+          </div>
+
+          <div className="rise" style={{ '--i': 4 } as React.CSSProperties}>
+            <PostItWall />
+          </div>
+          <div className="rise" style={{ '--i': 5 } as React.CSSProperties}>
+            <ProjectsCard />
           </div>
         </>
       ) : null}

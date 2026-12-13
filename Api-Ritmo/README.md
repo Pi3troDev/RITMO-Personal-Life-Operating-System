@@ -26,7 +26,8 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ project/   ProjectController → ProjectService → repositórios
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
-├─ day/       DayController → DayService → AgendaService/TaskService; DailyFocusRepository
+├─ day/       DayController → DayService/ReflectionService → AgendaService/TaskService e repositórios
+├─ note/      PostItController → PostItService → PostItRepository
 ├─ shortcut/  ShortcutController → ShortcutService → ShortcutRepository
 ├─ google/    GoogleController → GoogleConnectionService/GoogleCalendarService → repositórios;
 │              GoogleApi (interface) + GoogleHttpApi (adaptador). Opcional; ../docs/GOOGLE_CALENDAR.md
@@ -39,7 +40,7 @@ src/main/java/br/com/pietroalves/dev/ritmo
 src/main/resources
 ├─ application.yaml / application-dev.yaml
 └─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos), V4 (Google),
-                   V5 (projetos), V6 (GitHub), V7 (Meu Dia), V8 (cor e logo dos atalhos)  ← Flyway
+                   V5 (projetos), V6 (GitHub), V7 (Meu Dia), V8 (cor e logo dos atalhos), V9 (post-its e reflexão)  ← Flyway
 ```
 
 ## Como adicionar uma funcionalidade nova
