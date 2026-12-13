@@ -20,7 +20,8 @@ import {
   upsertBudgetInputSchema,
   type Task,
 } from '@ritmo/shared';
-import { format } from 'date-fns';
+import { eachDayOfInterval, format } from 'date-fns';
+import { fromDateKey, toDateKey } from '@/lib/dates';
 import { http, HttpResponse, delay } from 'msw';
 import {
   accountBalances,
@@ -123,6 +124,36 @@ export const handlers = [
 
   // ---- areas --------------------------------------------------------------------------------
   http.get(`${API}/areas`, guarded(() => HttpResponse.json(db.areas))),
+
+  // ---- desempenho ---------------------------------------------------------------------------
+  http.get(
+    `${API}/performance`,
+    guarded(({ request }: { request: Request }) => {
+      const query = new URL(request.url).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '';
+      const done = db.tasks.filter((t) => {
+        if (!t.completedAt) return false;
+        const day = toDateKey(new Date(t.completedAt));
+        return day >= from && day <= to;
+      });
+      const days = eachDayOfInterval({ start: fromDateKey(from), end: fromDateKey(to) }).map((date) => {
+        const key = toDateKey(date);
+        return {
+          date: key,
+          tasksDone: done.filter((t) => toDateKey(new Date(t.completedAt!)) === key).length,
+          events: 0,
+          mood: db.reflections[key]?.mood ?? null,
+        };
+      });
+      const areas = [...new Set(done.map((t) => t.areaId ?? null))].map((areaId) => {
+        const own = done.filter((t) => (t.areaId ?? null) === areaId);
+        return { areaId, tasksDone: own.length, minutes: own.reduce((sum, t) => sum + (t.estimateMinutes ?? 0), 0) };
+      });
+      areas.sort((a, b) => b.tasksDone - a.tasksDone);
+      return HttpResponse.json({ from, to, days, areas, previousTasksDone: 0, comparedToDate: false });
+    }),
+  ),
 
   // ---- post-its -----------------------------------------------------------------------------
   http.get(`${API}/post-its`, guarded(() => HttpResponse.json(postIts))),

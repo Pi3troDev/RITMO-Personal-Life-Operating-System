@@ -32,6 +32,7 @@ public class TaskService {
     private final BoardColumnRepository columns;
     private final AreaRepository areas;
     private final ProjectRepository projects;
+    private final CompletionService completions;
     private final Clock clock;
 
     public TaskService(
@@ -40,12 +41,14 @@ public class TaskService {
             BoardColumnRepository columns,
             AreaRepository areas,
             ProjectRepository projects,
+            CompletionService completions,
             Clock clock) {
         this.tasks = tasks;
         this.boards = boards;
         this.columns = columns;
         this.areas = areas;
         this.projects = projects;
+        this.completions = completions;
         this.clock = clock;
     }
 
@@ -106,7 +109,9 @@ public class TaskService {
         task.assignTo(request.projectId());
         // saveAndFlush: os timestamps (createdAt/updatedAt) só são preenchidos pelo Hibernate no flush;
         // sem ele a resposta de criação sairia com esses campos nulos.
-        return TaskResponse.from(tasks.saveAndFlush(task));
+        Task saved = tasks.saveAndFlush(task);
+        completions.sync(saved);
+        return TaskResponse.from(saved);
     }
 
     @Transactional
@@ -125,6 +130,7 @@ public class TaskService {
                 cleanTags(request.tags()),
                 request.notes());
         task.assignTo(request.projectId());
+        completions.sync(task); // a área ou a estimativa de uma concluída podem ter mudado
         return TaskResponse.from(task);
     }
 
@@ -134,6 +140,7 @@ public class TaskService {
         BoardColumn column = requireColumn(userId, request.columnId());
         double position = request.position() != null ? request.position() : nextPosition(column.getId());
         task.moveTo(column, position, clock.instant());
+        completions.sync(task);
         return TaskResponse.from(task);
     }
 

@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { areaColorVar } from '@/lib/area-color';
 import { ProgressBar, ProgressRing } from '@/components/shared/progress';
@@ -25,6 +26,8 @@ import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { FocusCard } from './focus-card';
 import { OverdueCard } from './overdue-card';
+import { PerformanceView } from './performance/performance-view';
+import { WeekPreview } from './performance/week-preview';
 import { PostItWall } from './post-it-wall';
 import { ProjectsCard } from './projects-card';
 import { QuickAdd } from './quick-add';
@@ -32,6 +35,7 @@ import { quoteOfTheDay } from './quotes';
 import { ReflectionCard } from './reflection-card';
 import { Shortcuts } from './shortcuts';
 import { Timeline } from './timeline';
+import { ViewSwitcher } from './view-switcher';
 
 function Metric({
   label,
@@ -224,7 +228,7 @@ function HabitsCard({ items, onToggle }: { items: DayItem[]; onToggle: (item: Da
   );
 }
 
-export function DayPage() {
+function TodayView() {
   const date = todayKey();
   const { data: user } = useSession();
   const { data, isPending, isError, error, refetch } = useDay(date);
@@ -252,6 +256,9 @@ export function DayPage() {
         <>
           <div className="rise" style={{ '--i': 0 } as React.CSSProperties}>
             <Hero overview={data} firstName={user?.name.split(' ')[0]} />
+          </div>
+          <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
+            <WeekPreview />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <Shortcuts onNewTask={() => quickAdd.current?.focus()} />
@@ -293,6 +300,19 @@ export function DayPage() {
           </div>
         </>
       ) : null}
+    </div>
+  );
+}
+
+/** Meu Dia: o hoje, e o que aconteceu na semana e no mês. */
+export function DayPage() {
+  const [params] = useSearchParams();
+  const requested = params.get('visao');
+  const view = requested === 'semana' || requested === 'mes' ? requested : 'hoje';
+  return (
+    <div className="space-y-6">
+      <ViewSwitcher current={view} />
+      {view === 'hoje' ? <TodayView /> : <PerformanceView key={view} period={view} />}
     </div>
   );
 }

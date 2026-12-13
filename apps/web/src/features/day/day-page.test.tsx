@@ -33,6 +33,7 @@ vi.mock('./api', () => ({
   useDeleteShortcut: () => ({ mutate: mocks.removeShortcut, isPending: false }),
   useSaveShortcutLogo: () => ({ mutateAsync: mocks.saveLogo, isPending: false }),
   useShortcutLogo: () => ({ data: undefined }),
+  usePerformance: () => ({ data: undefined, isPending: true, isError: false }),
   usePostIts: () => ({ data: [] }),
   useCreatePostIt: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdatePostIt: () => ({ mutate: vi.fn(), isPending: false }),
@@ -126,6 +127,17 @@ describe('DayPage', () => {
     expect(screen.getByText('Planejado')).toBeInTheDocument();
     expect(screen.queryByText('Hábitos')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Como está seu dia?' })).toBeInTheDocument();
+  });
+
+  it('switches between today, week and month', async () => {
+    renderPage();
+
+    await userEvent.click(screen.getByRole('link', { name: /^Semana/ }));
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Período anterior' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: /^Hoje/ }));
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
   it('counts in the ring only what can be completed', () => {

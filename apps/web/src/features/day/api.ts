@@ -1,5 +1,6 @@
 import {
   dayOverviewSchema,
+  performanceSchema,
   postItSchema,
   postItsSchema,
   reflectionSchema,
@@ -184,5 +185,14 @@ export function useDeletePostIt() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/post-its/${id}`),
     onSettled: invalidate,
+  });
+}
+
+/** Semana ou mês. Sempre busca de novo: a aba "Hoje" muda esses números. */
+export function usePerformance(from: string, to: string) {
+  return useQuery({
+    queryKey: ['performance', from, to],
+    queryFn: () => api.get('/performance', { query: { from, to }, schema: performanceSchema }),
+    refetchOnMount: 'always',
   });
 }

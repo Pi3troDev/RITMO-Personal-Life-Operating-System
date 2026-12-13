@@ -28,6 +28,8 @@ Duas famílias tipográficas separam dado de voz: **Instrument Sans** para tudo 
 4. **Cor é área; forma é estado.** Cor identifica a área da vida. Prioridade, status e tipo usam ícone, peso, contorno ou posição.
 5. **Número informa, não avalia.** Contagens e tempos sempre com unidade e contexto. Sem nota, sem ranking, sem medalha.
 
+**Exceção: Semana e Mês do Meu Dia.** A pedido do dono do produto, os cartões dessas visões usam uma cor cada um, com um brilho suave e textura pontilhada (utilitário `tinted`). A cor reforça o que ícone, texto ou posição já dizem, nunca informa sozinha.
+
 **Exceção: quadro de tarefas.** A pedido do dono do produto, o Kanban (e a lista de tarefas) usa uma cor por coluna, uma faixa de cor por prioridade e coral no prazo vencido. Vale só ali, e a cor vem sempre com ícone ou texto (cores em `apps/web/src/features/tasks/tones.ts`).
 
 ### O que não fazemos
