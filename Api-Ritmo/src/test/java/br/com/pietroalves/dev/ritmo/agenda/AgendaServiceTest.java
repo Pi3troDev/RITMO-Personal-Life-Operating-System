@@ -15,6 +15,7 @@ import br.com.pietroalves.dev.ritmo.task.TaskService;
 import br.com.pietroalves.dev.ritmo.user.User;
 import br.com.pietroalves.dev.ritmo.user.UserSettings;
 import br.com.pietroalves.dev.ritmo.user.UserSettingsRepository;
+import br.com.pietroalves.dev.ritmo.user.UserZone;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -23,7 +24,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -42,13 +42,13 @@ class AgendaServiceTest {
     @Mock
     GoogleCalendarService google; // sem stub: devolve lista vazia, como um usuário que não conectou
 
-    @InjectMocks
     AgendaService service;
 
     private final UUID userId = UUID.randomUUID();
 
     @BeforeEach
     void defaultTimezoneIsSaoPaulo() {
+        service = new AgendaService(events, tasks, new UserZone(settings), google);
         // São Paulo = UTC-3 (sem horário de verão desde 2019).
         useTimezone("America/Sao_Paulo");
     }

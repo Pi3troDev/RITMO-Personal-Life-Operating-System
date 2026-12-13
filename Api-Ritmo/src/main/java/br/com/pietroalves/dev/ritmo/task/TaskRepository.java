@@ -1,6 +1,8 @@
 package br.com.pietroalves.dev.ritmo.task;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,6 +21,21 @@ public interface TaskRepository extends JpaRepository<Task, UUID>, JpaSpecificat
     @Query("select t from Task t where t.userId = :userId and t.scheduledStart >= :from and t.scheduledStart < :to")
     List<Task> findScheduledBetween(
             @Param("userId") UUID userId, @Param("from") Instant from, @Param("to") Instant to);
+
+    /** O que interessa a um dia: prazo, horário ou conclusão nele, o foco e, se pedido, as atrasadas. */
+    @Query("select t from Task t where t.userId = :userId and (t.dueDate = :day"
+            + " or (t.scheduledStart >= :from and t.scheduledStart < :to)"
+            + " or (t.completedAt >= :from and t.completedAt < :to)"
+            + " or (:withOverdue = true and t.dueDate < :day and t.status <> :done)"
+            + " or t.id in :focus)")
+    List<Task> findForDay(
+            @Param("userId") UUID userId,
+            @Param("day") LocalDate day,
+            @Param("from") Instant from,
+            @Param("to") Instant to,
+            @Param("withOverdue") boolean withOverdue,
+            @Param("done") StatusCategory done,
+            @Param("focus") Collection<UUID> focus);
 
     /** Quantas tarefas cada projeto do usuário tem em cada status (uma consulta só para todos). */
     @Query("select t.projectId as projectId, t.status as status, count(t) as total from Task t "

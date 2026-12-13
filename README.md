@@ -10,8 +10,8 @@ Este repositório é um monorepo com:
 | [`packages/shared`](packages/shared) | Contratos (schemas Zod) usados pelo front | TypeScript |
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
-> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, tarefas (Kanban), agenda e projetos**
-> (com Google Calendar e GitHub opcionais). Os demais módulos (Meu Dia, Hábitos, Objetivos, Finanças…) têm tela pronta,
+> **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
+> projetos** (com Google Calendar e GitHub opcionais). Os demais módulos (Hábitos, Objetivos, Finanças…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -215,6 +215,11 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | POST | `/auth/logout-all` | Encerra todas as sessões |
 | POST | `/auth/change-password` | Troca a senha |
 | GET / PATCH / DELETE | `/users/me` | Ver, editar ou excluir a conta |
+| GET | `/day?date=` | Meu Dia: compromissos, tarefas do dia, atrasadas (só em "hoje"), foco e totais |
+| PUT | `/day/{date}/focus` | Escolhe até 3 prioridades do dia (`{"taskIds": [...]}`) |
+| GET / POST | `/shortcuts` | Lista e cria atalhos (links `http`/`https`, até 24 por conta) |
+| PUT / DELETE | `/shortcuts/{id}` | Edita (nome, endereço, cor) ou apaga um atalho |
+| GET / PUT / DELETE | `/shortcuts/{id}/logo` | Logo do atalho em PNG, JPG ou WebP até 1 MB (tipo conferido pelos bytes; SVG recusado) |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -274,7 +279,8 @@ npm run typecheck && npm run lint
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Meu Dia, Hábitos, Objetivos, Finanças, etc. Só Tarefas, Agenda, Projetos e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Módulos sem backend:** Hábitos, Objetivos, Finanças, etc. Só Meu Dia, Tarefas, Agenda, Projetos e Configurações usam a API Spring. No modo demonstração todos funcionam.
+- **Meu Dia (por enquanto):** é a tela inicial, com foco, linha do tempo, tarefas atrasadas, atalhos e uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`). Reflexão, humor, post-its e as visões de semana e mês vêm nas próximas etapas.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
 - **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
 - **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).

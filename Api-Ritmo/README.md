@@ -23,9 +23,11 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ user/      UserController → UserService → UserRepository; UserRegisteredEvent (Observer)
 ├─ area/      AreaController → AreaService → AreaRepository; DefaultAreasInitializer
 ├─ task/      TaskController/BoardController → TaskService/BoardService → repositórios; TaskSpecifications
-├─ project/   ProjectController → ProjectService → repositórios; LogoImage (valida o arquivo), WebUrl
+├─ project/   ProjectController → ProjectService → repositórios
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
+├─ day/       DayController → DayService → AgendaService/TaskService; DailyFocusRepository
+├─ shortcut/  ShortcutController → ShortcutService → ShortcutRepository
 ├─ google/    GoogleController → GoogleConnectionService/GoogleCalendarService → repositórios;
 │              GoogleApi (interface) + GoogleHttpApi (adaptador). Opcional; ../docs/GOOGLE_CALENDAR.md
 ├─ github/    GitHubController → GitHubConnectionService/GitHubActivityService → repositórios;
@@ -33,11 +35,11 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ crypto/    TokenCipher (AES-GCM), OAuthSecrets (state e PKCE), SafeUrls
 ├─ security/  SecurityConfig, JwtService, filtros (JWT e rate limit), handlers 401/403
 ├─ config/    SecurityProperties (validadas), AppConfig, OpenApiConfig
-└─ common/    exceções de domínio, PageResponse, GlobalExceptionHandler (RFC 9457)
+└─ common/    exceções de domínio, PageResponse, WebUrl, LogoImage, GlobalExceptionHandler (RFC 9457)
 src/main/resources
 ├─ application.yaml / application-dev.yaml
 └─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos), V4 (Google),
-                   V5 (projetos), V6 (GitHub)  ← Flyway
+                   V5 (projetos), V6 (GitHub), V7 (Meu Dia), V8 (cor e logo dos atalhos)  ← Flyway
 ```
 
 ## Como adicionar uma funcionalidade nova

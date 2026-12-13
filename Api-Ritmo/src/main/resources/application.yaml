@@ -2,7 +2,7 @@ spring:
   application:
     name: RITMO-System
 
-  # Upload (só o logo dos projetos usa): 1 MB por arquivo.
+  # Upload (só os logos de projetos e atalhos usam): 1 MB por arquivo.
   servlet:
     multipart:
       max-file-size: 1MB

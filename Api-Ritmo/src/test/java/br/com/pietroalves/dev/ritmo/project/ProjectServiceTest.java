@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import br.com.pietroalves.dev.ritmo.common.LogoImageTest;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
 import br.com.pietroalves.dev.ritmo.task.StatusCategory;

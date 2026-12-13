@@ -5,15 +5,12 @@ import br.com.pietroalves.dev.ritmo.google.GoogleCalendarService;
 import br.com.pietroalves.dev.ritmo.google.GoogleEvent;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
 import br.com.pietroalves.dev.ritmo.task.TaskService;
-import br.com.pietroalves.dev.ritmo.user.UserSettings;
-import br.com.pietroalves.dev.ritmo.user.UserSettingsRepository;
-import java.time.DateTimeException;
+import br.com.pietroalves.dev.ritmo.user.UserZone;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -40,14 +37,14 @@ public class AgendaService {
 
     private final EventRepository events;
     private final TaskService tasks;
-    private final UserSettingsRepository settings;
+    private final UserZone zones;
     private final GoogleCalendarService google;
 
     public AgendaService(
-            EventRepository events, TaskService tasks, UserSettingsRepository settings, GoogleCalendarService google) {
+            EventRepository events, TaskService tasks, UserZone zones, GoogleCalendarService google) {
         this.events = events;
         this.tasks = tasks;
-        this.settings = settings;
+        this.zones = zones;
         this.google = google;
     }
 
@@ -62,7 +59,7 @@ public class AgendaService {
         if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) >= MAX_RANGE_DAYS) {
             throw new InvalidRequestException("Período inválido: use de 1 a " + MAX_RANGE_DAYS + " dias.");
         }
-        ZoneId zone = zoneOf(userId);
+        ZoneId zone = zones.of(userId);
         Instant rangeStart = from.atStartOfDay(zone).toInstant();
         Instant rangeEnd = to.plusDays(1).atStartOfDay(zone).toInstant();
 
@@ -115,15 +112,6 @@ public class AgendaService {
             if (out.size() > MAX_ITEMS) {
                 return; // o chamador recusa o pedido; evita continuar calculando
             }
-        }
-    }
-
-    /** O fuso das preferências do usuário; se estiver inválido ou ausente, UTC. */
-    private ZoneId zoneOf(UUID userId) {
-        try {
-            return settings.findById(userId).map(UserSettings::getTimezone).map(ZoneId::of).orElse(ZoneOffset.UTC);
-        } catch (DateTimeException invalidZone) {
-            return ZoneOffset.UTC;
         }
     }
 }

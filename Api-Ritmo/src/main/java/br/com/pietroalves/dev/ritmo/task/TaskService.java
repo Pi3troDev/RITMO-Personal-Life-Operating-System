@@ -6,6 +6,7 @@ import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
 import br.com.pietroalves.dev.ritmo.project.ProjectRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -73,6 +74,15 @@ public class TaskService {
     @Transactional(readOnly = true)
     public List<TaskResponse> scheduledBetween(UUID userId, Instant from, Instant to) {
         return tasks.findScheduledBetween(userId, from, to).stream().map(TaskResponse::from).toList();
+    }
+
+    /** Tarefas que aparecem no Meu Dia de {@code day}. */
+    @Transactional(readOnly = true)
+    public List<TaskResponse> forDay(
+            UUID userId, LocalDate day, Instant from, Instant to, boolean withOverdue, List<UUID> focus) {
+        return tasks.findForDay(userId, day, from, to, withOverdue, StatusCategory.DONE, focus).stream()
+                .map(TaskResponse::from)
+                .toList();
     }
 
     @Transactional

@@ -1,5 +1,7 @@
 package br.com.pietroalves.dev.ritmo.project;
 
+import br.com.pietroalves.dev.ritmo.common.WebUrl;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;

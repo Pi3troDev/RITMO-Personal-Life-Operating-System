@@ -105,7 +105,13 @@ const RAW_SYSTEM_ITEMS: NavItem[] = [
  * Módulos que a API Spring já oferece. Os demais ficam como "em breve" até o backend ganhar os
  * endpoints deles. No modo demonstração (API simulada no navegador) todas as telas funcionam.
  */
-const BACKEND_READY_PATHS: ReadonlySet<string> = new Set(['/tarefas', '/agenda', '/projetos', '/configuracoes']);
+const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
+  '/meu-dia',
+  '/tarefas',
+  '/agenda',
+  '/projetos',
+  '/configuracoes',
+]);
 
 const availability = (item: NavItem): NavItem => ({
   ...item,
@@ -122,7 +128,7 @@ export const SYSTEM_ITEMS: NavItem[] = RAW_SYSTEM_ITEMS.map(availability);
 export const ALL_NAV_ITEMS: NavItem[] = [...NAV_GROUPS.flatMap((g) => g.items), ...SYSTEM_ITEMS];
 
 /** Página inicial depois do login. */
-export const HOME_PATH = DEMO_MODE ? '/meu-dia' : '/tarefas';
+export const HOME_PATH = '/meu-dia';
 
 /** Destinations that get a slot in the mobile bottom bar; everything else lives under "Mais". */
 export const MOBILE_TAB_PATHS = ['/meu-dia', '/tarefas', '/habitos'] as const;

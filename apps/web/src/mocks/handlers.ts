@@ -2,10 +2,12 @@ import {
   createCaptureInputSchema,
   createEventInputSchema,
   createProjectInputSchema,
+  createShortcutInputSchema,
   createTaskInputSchema,
   updateEventInputSchema,
   updateProjectInputSchema,
   type CalendarEvent,
+  type Shortcut,
   createTransactionInputSchema,
   loginInputSchema,
   registerInputSchema,
@@ -83,6 +85,10 @@ function taskWithBoardStatus(task: Task, columnId: string): Task {
   };
 }
 
+/** Atalhos do modo demonstração (somem ao recarregar). */
+let shortcuts: Shortcut[] = [];
+const shortcutLogos = new Map<string, Blob>();
+
 export const handlers = [
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
@@ -114,6 +120,64 @@ export const handlers = [
 
   // ---- areas --------------------------------------------------------------------------------
   http.get(`${API}/areas`, guarded(() => HttpResponse.json(db.areas))),
+
+  // ---- shortcuts ----------------------------------------------------------------------------
+  http.get(`${API}/shortcuts`, guarded(() => HttpResponse.json(shortcuts))),
+  http.post(
+    `${API}/shortcuts`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = createShortcutInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const created = { id: crypto.randomUUID(), ...parsed.data, logoUpdatedAt: null };
+      shortcuts.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/shortcuts/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = createShortcutInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const current = shortcuts.find((s) => s.id === params.id);
+      if (!current) return notFound();
+      Object.assign(current, parsed.data);
+      return HttpResponse.json(current);
+    }),
+  ),
+  http.put(
+    `${API}/shortcuts/:id/logo`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const current = shortcuts.find((s) => s.id === params.id);
+      const file = (await request.formData()).get('file');
+      if (!current || !(file instanceof Blob)) return notFound();
+      shortcutLogos.set(current.id, file);
+      current.logoUpdatedAt = new Date().toISOString();
+      return HttpResponse.json(current);
+    }),
+  ),
+  http.get(
+    `${API}/shortcuts/:id/logo`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      const logo = shortcutLogos.get(String(params.id));
+      return logo ? new HttpResponse(logo, { headers: { 'Content-Type': logo.type } }) : notFound();
+    }),
+  ),
+  http.delete(
+    `${API}/shortcuts/:id/logo`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      const current = shortcuts.find((s) => s.id === params.id);
+      if (current) current.logoUpdatedAt = null;
+      shortcutLogos.delete(String(params.id));
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.delete(
+    `${API}/shortcuts/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      shortcuts = shortcuts.filter((s) => s.id !== params.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
 
   // ---- day ----------------------------------------------------------------------------------
   http.get(

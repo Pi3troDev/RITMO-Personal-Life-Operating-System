@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.project;
 
+import br.com.pietroalves.dev.ritmo.common.LogoImage;
 import br.com.pietroalves.dev.ritmo.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

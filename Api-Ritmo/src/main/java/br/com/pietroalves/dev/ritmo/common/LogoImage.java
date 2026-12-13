@@ -1,6 +1,5 @@
-package br.com.pietroalves.dev.ritmo.project;
+package br.com.pietroalves.dev.ritmo.common;
 
-import br.com.pietroalves.dev.ritmo.common.InvalidRequestException;
 import java.util.Arrays;
 
 /**
@@ -13,7 +12,7 @@ import java.util.Arrays;
 public record LogoImage(String contentType, byte[] data) {
 
     /** 1 MB. */
-    static final int MAX_BYTES = 1024 * 1024;
+    public static final int MAX_BYTES = 1024 * 1024;
 
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
@@ -30,7 +29,7 @@ public record LogoImage(String contentType, byte[] data) {
     }
 
     /** Valida o arquivo enviado. */
-    static LogoImage of(byte[] file) {
+    public static LogoImage of(byte[] file) {
         if (file == null || file.length == 0) {
             throw new InvalidRequestException("Envie um arquivo de imagem.");
         }
