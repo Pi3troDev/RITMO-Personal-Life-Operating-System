@@ -1,16 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { GitBranch, Unplug } from 'lucide-react';
+import { ExternalLink, Unplug } from 'lucide-react';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { githubActivityKey, githubKey, useConnectGitHub, useDisconnectGitHub, useGitHubStatus } from './github-api';
+import { GitHubIcon } from './github-icon';
 
-export function ConnectGitHubButton({ disabled = false }: { disabled?: boolean }) {
+export function ConnectGitHubButton({ disabled = false, variant = 'outline' }: { disabled?: boolean; variant?: 'outline' | 'ghost' }) {
   const connect = useConnectGitHub();
   return (
     <Button
-      variant="outline"
+      variant={variant}
       size="sm"
       disabled={disabled || connect.isPending}
       title={disabled ? 'Configure o GitHub App no servidor (veja docs/GITHUB.md).' : undefined}
@@ -18,12 +27,12 @@ export function ConnectGitHubButton({ disabled = false }: { disabled?: boolean }
         connect.mutate(undefined, { onError: () => toast.error('Não foi possível iniciar a conexão com o GitHub.') })
       }
     >
-      <GitBranch aria-hidden /> Conectar GitHub
+      <GitHubIcon /> Conectar GitHub
     </Button>
   );
 }
 
-/** Botão do topo da página de Projetos: conectar, ou a situação "conectado" com opção de sair. */
+/** Topo da página de Projetos: "Conectar" ou, já conectado, só o ícone com um menu. */
 export function GitHubConnect() {
   useGitHubReturn();
   const status = useGitHubStatus();
@@ -32,35 +41,41 @@ export function GitHubConnect() {
   if (!status.data) return null;
   const { configured, connected, login, installUrl } = status.data;
 
-  if (!connected) return <ConnectGitHubButton disabled={!configured} />;
+  if (!connected) return <ConnectGitHubButton variant="ghost" disabled={!configured} />;
   return (
-    <div
-      className="flex items-center gap-1.5 rounded-md border border-border py-0.5 pl-2 pr-0.5 text-xs"
-      title={`GitHub conectado como ${login}`}
-    >
-      <GitBranch aria-hidden className="size-3.5" />
-      {installUrl ? (
-        <a href={installUrl} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:underline">
-          Repositórios
-        </a>
-      ) : null}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-6"
-        aria-label="Desconectar do GitHub"
-        title="Desconectar"
-        disabled={disconnect.isPending}
-        onClick={() =>
-          disconnect.mutate(undefined, {
-            onSuccess: () => toast.success('GitHub desconectado'),
-            onError: () => toast.error('Não foi possível desconectar. Tente novamente.'),
-          })
-        }
-      >
-        <Unplug aria-hidden />
-      </Button>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative" aria-label={`GitHub conectado como ${login}`} title={`GitHub: ${login}`}>
+          <GitHubIcon className="size-5" />
+          <span aria-hidden className="absolute bottom-1 right-1 size-2 rounded-full bg-success ring-2 ring-background" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>
+          Conectado como <span className="font-semibold text-foreground">{login}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {installUrl ? (
+          <DropdownMenuItem asChild>
+            <a href={installUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden /> Escolher repositórios
+            </a>
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={disconnect.isPending}
+          onSelect={() =>
+            disconnect.mutate(undefined, {
+              onSuccess: () => toast.success('GitHub desconectado'),
+              onError: () => toast.error('Não foi possível desconectar. Tente novamente.'),
+            })
+          }
+        >
+          <Unplug aria-hidden /> Desconectar
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

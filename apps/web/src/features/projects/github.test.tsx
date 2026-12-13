@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GitHubConnect } from './github-connect';
+import { summarizeCommit } from './github-format';
 import { GitHubPanel } from './github-panel';
 
 const mocks = vi.hoisted(() => ({
@@ -38,6 +39,14 @@ const empty: GitHubActivity = {
   runs: null,
 };
 
+// O jsdom não faz layout: as abas animadas pedem estas duas funções do navegador.
+Element.prototype.scrollIntoView = () => {};
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -58,16 +67,40 @@ describe('GitHubPanel', () => {
       runs: [{ name: 'CI', branch: 'main', status: 'completed', conclusion: 'failure', url: null, createdAt: null }],
     });
 
-    expect(screen.getByText('feat: algo')).toBeInTheDocument();
-    expect(screen.getByText('#7 · rascunho · bia')).toBeInTheDocument();
-    expect(screen.getByText('Nenhuma issue aberta.')).toBeInTheDocument();
+    expect(screen.getByText('feat')).toBeInTheDocument();
+    expect(screen.getByText('algo')).toBeInTheDocument();
     expect(screen.getByText('CI falhou')).toBeInTheDocument();
     expect(screen.getByText('privado')).toBeInTheDocument();
   });
 
+  it('switches between pull requests and issues', async () => {
+    renderPanel({
+      commits: [],
+      pullRequests: [{ number: 7, title: 'Nova tela', author: 'bia', url: null, createdAt: null, draft: true }],
+      issues: [],
+    });
+
+    await userEvent.click(screen.getByRole('tab', { name: /pull requests/i }));
+    expect(screen.getByText('Nova tela')).toBeInTheDocument();
+    expect(screen.getByText('#7 · bia')).toBeInTheDocument();
+    expect(screen.getByText('rascunho')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /issues/i }));
+    expect(screen.getByText('Nenhuma issue aberta.')).toBeInTheDocument();
+  });
+
+  it('shows a few commits first and the rest on demand', async () => {
+    const commits = Array.from({ length: 8 }, (_, i) => ({ sha: `sha${i}`, message: `commit ${i}`, author: 'Ana', date: null, url: null }));
+    renderPanel({ commits });
+
+    expect(screen.queryByText('commit 7')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais 3' }));
+    expect(screen.getByText('commit 7')).toBeInTheDocument();
+  });
+
   it('says when a section could not be read', () => {
     renderPanel({});
-    expect(screen.getAllByText(/Indisponível/)).toHaveLength(3);
+    expect(screen.getByText(/Indisponível/)).toBeInTheDocument();
   });
 
   it('offers to connect when the user has not', async () => {
@@ -108,9 +141,21 @@ describe('GitHubConnect', () => {
   it('lets a connected user pick repositories or disconnect', async () => {
     mocks.status.data = { configured: true, connected: true, login: 'ana', installUrl };
     renderButton();
-    expect(screen.getByRole('link', { name: 'Repositórios' })).toHaveAttribute('href', installUrl);
-    await userEvent.click(screen.getByRole('button', { name: 'Desconectar do GitHub' }));
+    await userEvent.click(screen.getByRole('button', { name: 'GitHub conectado como ana' }));
+    expect(screen.getByRole('menuitem', { name: /escolher repositórios/i })).toHaveAttribute('href', installUrl);
+    await userEvent.click(screen.getByRole('menuitem', { name: /desconectar/i }));
     expect(mocks.disconnect).toHaveBeenCalled();
+  });
+});
+
+describe('summarizeCommit', () => {
+  it('separates the kind of change from the text', () => {
+    expect(summarizeCommit('feat(web): tela nova')).toMatchObject({ type: 'feat', text: 'web: tela nova' });
+    expect(summarizeCommit('Merge pull request #14 from ana/feat/logo')).toMatchObject({
+      merge: true,
+      text: 'PR #14 mesclado · feat/logo',
+    });
+    expect(summarizeCommit('ajustes: várias coisas')).toMatchObject({ type: null, text: 'ajustes: várias coisas' });
   });
 });
 

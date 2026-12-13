@@ -1,12 +1,13 @@
 import type { Project } from '@ritmo/shared';
 import { ExternalLink, GitBranch } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { GitHubIcon } from './github-icon';
 
 /** Links externos do projeto (site e repositório). Não renderiza nada se não houver. */
 export function ProjectLinks({ project, className }: { project: Project; className?: string }) {
   const links = [
     { url: project.siteUrl, label: 'Site', icon: ExternalLink },
-    { url: project.repositoryUrl, label: 'Repositório', icon: GitBranch },
+    { url: project.repositoryUrl, label: 'Repositório', icon: isGitHub(project.repositoryUrl) ? GitHubIcon : GitBranch },
   ].filter((link): link is typeof link & { url: string } => isWebUrl(link.url));
 
   if (links.length === 0) return null;
@@ -27,6 +28,10 @@ export function ProjectLinks({ project, className }: { project: Project; classNa
       ))}
     </div>
   );
+}
+
+function isGitHub(url: string | null): boolean {
+  return !!url && /^https:\/\/(www\.)?github\.com\//i.test(url);
 }
 
 /** Segunda barreira (a API já recusa): só vira link o que for `http`/`https`. */
