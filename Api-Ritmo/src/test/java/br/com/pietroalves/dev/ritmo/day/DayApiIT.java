@@ -95,6 +95,31 @@ class DayApiIT extends IntegrationTest {
         focus(me, List.of()).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
     }
 
+    private ResultActions reflect(TestSession user, String learned, String mood) throws Exception {
+        String json = "{\"accomplished\":\"\",\"pending\":\"\",\"learned\":\"" + learned
+                + "\",\"improve\":\"\",\"mood\":" + mood + "}";
+        return mvc.perform(put("/api/v1/day/" + today + "/reflection")
+                .header(HttpHeaders.AUTHORIZATION, user.bearer())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    @Test
+    void keepsOneReflectionPerDayVisibleOnlyToItsOwner() throws Exception {
+        TestSession me = registerUser();
+        TestSession other = registerUser();
+
+        reflect(me, "Flyway", "\"good\"").andExpect(status().isOk()).andExpect(jsonPath("$.mood").value("good"));
+        reflect(me, "Flyway e testes", "null").andExpect(status().isOk());
+
+        day(me, "")
+                .andExpect(jsonPath("$.reflection.learned").value("Flyway e testes"))
+                .andExpect(jsonPath("$.reflection.mood").doesNotExist());
+        day(other, "").andExpect(jsonPath("$.reflection").doesNotExist());
+        reflect(me, "x", "\"euforico\"").andExpect(status().isBadRequest());
+        reflect(me, "x".repeat(4001), "null").andExpect(status().isBadRequest());
+    }
+
     @Test
     void refusesMoreThanThreeAndOtherPeoplesTasks() throws Exception {
         TestSession me = registerUser();

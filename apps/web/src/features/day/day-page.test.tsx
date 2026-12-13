@@ -33,7 +33,16 @@ vi.mock('./api', () => ({
   useDeleteShortcut: () => ({ mutate: mocks.removeShortcut, isPending: false }),
   useSaveShortcutLogo: () => ({ mutateAsync: mocks.saveLogo, isPending: false }),
   useShortcutLogo: () => ({ data: undefined }),
+  usePostIts: () => ({ data: [] }),
+  useCreatePostIt: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdatePostIt: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeletePostIt: () => ({ mutate: vi.fn() }),
 }));
+vi.mock('@/features/projects/api', async (original) => ({
+  ...(await original()),
+  useProjects: () => ({ data: [] }),
+}));
+vi.mock('@/features/projects/github-api', () => ({ useGitHubStatus: () => ({ data: undefined }) }));
 vi.mock('@/features/tasks/api', () => ({ useTasks: () => ({ data: [] }) }));
 vi.mock('@/features/areas/api', () => ({ useAreaMap: () => new Map() }));
 vi.mock('@/features/auth/api', () => ({ useSession: () => ({ data: { name: 'Ana Souza' } }) }));
@@ -116,7 +125,7 @@ describe('DayPage', () => {
     expect(screen.getByText(quoteOfTheDay(new Date()))).toBeInTheDocument();
     expect(screen.getByText('Planejado')).toBeInTheDocument();
     expect(screen.queryByText('Hábitos')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Reflexão/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Como está seu dia?' })).toBeInTheDocument();
   });
 
   it('counts in the ring only what can be completed', () => {

@@ -1,10 +1,9 @@
-package br.com.pietroalves.dev.ritmo.shortcut;
+package br.com.pietroalves.dev.ritmo.common;
 
-import br.com.pietroalves.dev.ritmo.common.DbEnum;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** Cores que um atalho pode ter. São nomes, não códigos: cada tema da tela define o tom. */
-public enum ShortcutColor implements DbEnum {
+/** Cores que atalhos e post-its podem ter. São nomes, não códigos: cada tema da tela define o tom. */
+public enum PaletteColor implements DbEnum {
     JADE("jade"),
     VIOLET("violet"),
     SKY("sky"),
@@ -16,7 +15,7 @@ public enum ShortcutColor implements DbEnum {
 
     private final String value;
 
-    ShortcutColor(String value) {
+    PaletteColor(String value) {
         this.value = value;
     }
 

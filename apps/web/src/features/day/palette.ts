@@ -1,8 +1,8 @@
-import type { ShortcutColor } from '@ritmo/shared';
+import type { PaletteColor } from '@ritmo/shared';
 import type { CSSProperties } from 'react';
 
 /** Cada cor é um token do tema, então o tom se ajusta sozinho ao claro e ao escuro. */
-export const SHORTCUT_TONES: Record<ShortcutColor, { label: string; value: string }> = {
+export const PALETTE: Record<PaletteColor, { label: string; value: string }> = {
   jade: { label: 'Jade', value: 'var(--primary)' },
   violet: { label: 'Violeta', value: 'var(--violet)' },
   sky: { label: 'Azul', value: 'var(--sky)' },
@@ -13,8 +13,8 @@ export const SHORTCUT_TONES: Record<ShortcutColor, { label: string; value: strin
   gray: { label: 'Cinza', value: 'var(--area-outros)' },
 };
 
-export function shortcutTone(color: ShortcutColor): CSSProperties {
-  return { '--tone': SHORTCUT_TONES[color].value } as CSSProperties;
+export function paletteTone(color: PaletteColor): CSSProperties {
+  return { '--tone': PALETTE[color].value } as CSSProperties;
 }
 
 /** "https://mail.google.com/x" → "mail.google.com". */

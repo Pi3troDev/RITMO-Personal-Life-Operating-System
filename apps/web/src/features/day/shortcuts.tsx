@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useShortcutLogo, useShortcuts } from './api';
-import { hostOf, shortcutTone } from './shortcut-colors';
+import { hostOf, paletteTone } from './palette';
 import { ShortcutDialog } from './shortcut-dialog';
 import { ShortcutFace, TILE } from './shortcut-face';
 
@@ -20,7 +20,7 @@ const SYSTEM_LINKS = [
 function Tile({ shortcut, onEdit }: { shortcut: Shortcut; onEdit: () => void }) {
   const logo = useShortcutLogo(shortcut.id, shortcut.logoUpdatedAt);
   return (
-    <li className="group relative" style={shortcutTone(shortcut.color)}>
+    <li className="group relative" style={paletteTone(shortcut.color)}>
       <a
         // Só endereços web viram link; o servidor já recusa o resto.
         href={/^https?:\/\//i.test(shortcut.url) ? shortcut.url : undefined}
@@ -56,14 +56,14 @@ export function Shortcuts({ onNewTask }: { onNewTask: () => void }) {
         </h2>
         <ul className="flex flex-wrap gap-2">
           <li>
-            <button type="button" onClick={onNewTask} className={PILL} style={shortcutTone('jade')}>
+            <button type="button" onClick={onNewTask} className={PILL} style={paletteTone('jade')}>
               <ListPlus className="size-4 text-[var(--tone)]" aria-hidden />
               Nova tarefa
             </button>
           </li>
           {SYSTEM_LINKS.map(({ to, label, icon: Icon, color }) => (
             <li key={to}>
-              <Link to={to} className={PILL} style={shortcutTone(color)}>
+              <Link to={to} className={PILL} style={paletteTone(color)}>
                 <Icon className="size-4 text-[var(--tone)]" aria-hidden />
                 {label}
               </Link>

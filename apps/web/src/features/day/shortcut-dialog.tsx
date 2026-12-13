@@ -1,5 +1,5 @@
-import { createShortcutInputSchema, SHORTCUT_COLORS, type Shortcut, type ShortcutColor } from '@ritmo/shared';
-import { Check, Trash2 } from 'lucide-react';
+import { createShortcutInputSchema, type Shortcut, type PaletteColor } from '@ritmo/shared';
+import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,8 @@ import { Label } from '@/components/ui/label';
 import { LOGO_TYPES, MAX_LOGO_BYTES, toDataUrl } from '@/features/projects/api';
 import { errorMessage } from '@/lib/http';
 import { useCreateShortcut, useDeleteShortcut, useSaveShortcutLogo, useShortcutLogo, useUpdateShortcut } from './api';
-import { hostOf, SHORTCUT_TONES, shortcutTone } from './shortcut-colors';
+import { ColorPicker } from './color-picker';
+import { hostOf, paletteTone } from './palette';
 import { ShortcutFace, TILE } from './shortcut-face';
 import { normalizeUrl } from './url';
 
@@ -23,7 +24,7 @@ export function ShortcutDialog({ shortcut, onClose }: { shortcut: Shortcut | nul
 
   const [title, setTitle] = useState(shortcut?.title ?? '');
   const [url, setUrl] = useState(shortcut?.url ?? '');
-  const [color, setColor] = useState<ShortcutColor>(shortcut?.color ?? 'jade');
+  const [color, setColor] = useState<PaletteColor>(shortcut?.color ?? 'jade');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -85,7 +86,7 @@ export function ShortcutDialog({ shortcut, onClose }: { shortcut: Shortcut | nul
           <DialogDescription>Um endereço que você abre sempre: e-mail, curso, banco, repositório…</DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
-          <div className="mx-auto w-36" aria-hidden style={shortcutTone(color)}>
+          <div className="mx-auto w-36" aria-hidden style={paletteTone(color)}>
             <div className={TILE}>
               <ShortcutFace title={title} host={hostOf(normalizeUrl(url))} logo={logo} />
             </div>
@@ -106,27 +107,10 @@ export function ShortcutDialog({ shortcut, onClose }: { shortcut: Shortcut | nul
             />
           </div>
 
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Cor</legend>
-            <div className="flex flex-wrap gap-2.5">
-              {SHORTCUT_COLORS.map((option) => (
-                <label key={option} style={shortcutTone(option)} title={SHORTCUT_TONES[option].label}>
-                  <input
-                    type="radio"
-                    name="shortcut-color"
-                    value={option}
-                    checked={color === option}
-                    onChange={() => setColor(option)}
-                    className="peer sr-only"
-                  />
-                  <span className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-[var(--tone)] ring-offset-2 ring-offset-popover transition-transform hover:scale-110 peer-checked:ring-2 peer-checked:ring-[var(--tone)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
-                    {color === option ? <Check className="size-4 text-white" aria-hidden /> : null}
-                  </span>
-                  <span className="sr-only">{SHORTCUT_TONES[option].label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <div>
+            <p className="mb-2 text-sm font-medium">Cor</p>
+            <ColorPicker value={color} onChange={setColor} />
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="shortcut-logo">Logo (PNG, JPG ou WebP, até 1 MB)</Label>

@@ -2,11 +2,13 @@ import {
   createCaptureInputSchema,
   createEventInputSchema,
   createProjectInputSchema,
+  createPostItInputSchema,
   createShortcutInputSchema,
   createTaskInputSchema,
   updateEventInputSchema,
   updateProjectInputSchema,
   type CalendarEvent,
+  type PostIt,
   type Shortcut,
   createTransactionInputSchema,
   loginInputSchema,
@@ -88,6 +90,7 @@ function taskWithBoardStatus(task: Task, columnId: string): Task {
 /** Atalhos do modo demonstração (somem ao recarregar). */
 let shortcuts: Shortcut[] = [];
 const shortcutLogos = new Map<string, Blob>();
+let postIts: PostIt[] = [];
 
 export const handlers = [
   // ---- auth ---------------------------------------------------------------------------------
@@ -120,6 +123,38 @@ export const handlers = [
 
   // ---- areas --------------------------------------------------------------------------------
   http.get(`${API}/areas`, guarded(() => HttpResponse.json(db.areas))),
+
+  // ---- post-its -----------------------------------------------------------------------------
+  http.get(`${API}/post-its`, guarded(() => HttpResponse.json(postIts))),
+  http.post(
+    `${API}/post-its`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = createPostItInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const created = { id: crypto.randomUUID(), ...parsed.data, pinned: parsed.data.pinned ?? false };
+      postIts.unshift(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/post-its/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = createPostItInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const current = postIts.find((n) => n.id === params.id);
+      if (!current) return notFound();
+      Object.assign(current, parsed.data);
+      postIts.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      return HttpResponse.json(current);
+    }),
+  ),
+  http.delete(
+    `${API}/post-its/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      postIts = postIts.filter((n) => n.id !== params.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
 
   // ---- shortcuts ----------------------------------------------------------------------------
   http.get(`${API}/shortcuts`, guarded(() => HttpResponse.json(shortcuts))),

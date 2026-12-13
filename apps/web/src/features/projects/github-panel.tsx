@@ -3,13 +3,10 @@ import {
   ArrowUpRight,
   CircleCheck,
   CircleDot,
-  CircleSlash,
-  CircleX,
   GitCommitHorizontal,
   GitMerge,
   GitPullRequest,
   GitPullRequestDraft,
-  LoaderCircle,
   Lock,
   RefreshCw,
 } from 'lucide-react';
@@ -18,6 +15,7 @@ import { RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DEMO_MODE } from '@/lib/env';
+import { CiStatus } from './ci-status';
 import { cn } from '@/lib/utils';
 import { useProjectActivity } from './github-api';
 import { ConnectGitHubButton } from './github-connect';
@@ -300,32 +298,5 @@ function Row({ url, mark, title, meta, aside }: { url: string | null; mark: Reac
         <div className={style}>{content}</div>
       )}
     </li>
-  );
-}
-
-function CiStatus({ run }: { run: NonNullable<GitHubActivity['runs']>[number] }) {
-  const running = run.status !== 'completed';
-  const passed = !running && run.conclusion === 'success';
-  const failed = !running && (run.conclusion === 'failure' || run.conclusion === 'timed_out');
-  const [label, Icon, color] = running
-    ? (['CI rodando', LoaderCircle, 'var(--warning)'] as const)
-    : passed
-      ? (['CI passou', CircleCheck, 'var(--success)'] as const)
-      : failed
-        ? (['CI falhou', CircleX, 'var(--destructive)'] as const)
-        : (['CI sem resultado', CircleSlash, 'var(--muted-foreground)'] as const);
-  const title = [run.name, run.branch, timeAgo(run.createdAt)].filter(Boolean).join(' · ');
-  const pill = (
-    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold" style={tint(color)}>
-      <Icon aria-hidden className={cn('size-3.5', running && 'motion-safe:animate-spin')} />
-      {label}
-    </span>
-  );
-  return run.url ? (
-    <a href={run.url} target="_blank" rel="noopener noreferrer" title={title}>
-      {pill}
-    </a>
-  ) : (
-    <span title={title}>{pill}</span>
   );
 }

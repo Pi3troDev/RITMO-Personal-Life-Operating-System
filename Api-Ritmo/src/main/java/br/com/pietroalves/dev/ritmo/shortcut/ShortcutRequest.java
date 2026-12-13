@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.shortcut;
 
+import br.com.pietroalves.dev.ritmo.common.PaletteColor;
 import br.com.pietroalves.dev.ritmo.common.WebUrl;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -14,9 +15,9 @@ import jakarta.validation.constraints.Size;
 public record ShortcutRequest(
         @NotBlank(message = "Dê um nome ao atalho.") @Size(max = 40) String title,
         @NotBlank(message = "Informe o endereço.") @Size(max = 2000) @WebUrl String url,
-        ShortcutColor color) {
+        PaletteColor color) {
 
-    ShortcutColor colorOrDefault() {
-        return color == null ? ShortcutColor.JADE : color;
+    PaletteColor colorOrDefault() {
+        return color == null ? PaletteColor.JADE : color;
     }
 }
