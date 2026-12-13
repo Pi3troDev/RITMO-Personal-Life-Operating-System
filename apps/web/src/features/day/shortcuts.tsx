@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useShortcutLogo, useShortcuts } from './api';
-import { hostOf, paletteTone } from './palette';
+import { hostOf, paletteTone } from '@/components/shared/palette';
 import { ShortcutDialog } from './shortcut-dialog';
 import { ShortcutFace, TILE } from './shortcut-face';
 

@@ -4,6 +4,7 @@ import br.com.pietroalves.dev.ritmo.agenda.AgendaItem;
 import br.com.pietroalves.dev.ritmo.agenda.AgendaKind;
 import br.com.pietroalves.dev.ritmo.agenda.AgendaService;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
+import br.com.pietroalves.dev.ritmo.habit.HabitService;
 import br.com.pietroalves.dev.ritmo.task.TaskService;
 import br.com.pietroalves.dev.ritmo.user.UserSettings;
 import br.com.pietroalves.dev.ritmo.user.UserSettingsRepository;
@@ -29,6 +30,7 @@ public class DayService {
     private final UserSettingsRepository settings;
     private final UserZone zones;
     private final ReflectionService reflections;
+    private final HabitService habits;
     private final Clock clock;
 
     public DayService(
@@ -38,6 +40,7 @@ public class DayService {
             UserSettingsRepository settings,
             UserZone zones,
             ReflectionService reflections,
+            HabitService habits,
             Clock clock) {
         this.agenda = agenda;
         this.tasks = tasks;
@@ -45,6 +48,7 @@ public class DayService {
         this.settings = settings;
         this.zones = zones;
         this.reflections = reflections;
+        this.habits = habits;
         this.clock = clock;
     }
 
@@ -73,6 +77,7 @@ public class DayService {
         for (TaskResponse task : tasks.forDay(userId, day, from, to, day.equals(today), focusIds)) {
             items.add(DayItem.ofTask(task, day, from, to, focusIds.contains(task.id())));
         }
+        habits.forDay(userId, day).forEach(habit -> items.add(DayItem.ofHabit(habit)));
         items.sort(Comparator.comparing(DayItem::start, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(item -> !item.isFocus())
                 .thenComparing(DayItem::title));
@@ -97,11 +102,16 @@ public class DayService {
         int pending = 0;
         int done = 0;
         int planned = 0;
+        int habitsScheduled = 0;
+        int habitsDone = 0;
         for (DayItem item : items) {
             if (DayItem.SKIPPED.equals(item.status())) {
                 continue;
             }
-            if (DayItem.EVENT.equals(item.kind())) {
+            if (DayItem.HABIT.equals(item.kind())) {
+                habitsScheduled++;
+                habitsDone += DayItem.DONE.equals(item.status()) ? 1 : 0;
+            } else if (DayItem.EVENT.equals(item.kind())) {
                 events++;
             } else if (DayItem.DONE.equals(item.status())) {
                 done++;
@@ -111,7 +121,10 @@ public class DayService {
             planned += item.durationMinutes() == null ? 0 : item.durationMinutes();
         }
         int capacity = settings.findById(userId).map(UserSettings::getDailyCapacityMinutes).orElse(0);
-        double rate = done + pending == 0 ? 0 : (double) done / (done + pending);
-        return new DayOverview.Summary(events, pending, done, 0, 0, 0, planned, 0, capacity, rate);
+        // O anel do dia conta o que dá para concluir: tarefas e hábitos.
+        int total = done + pending + habitsScheduled;
+        double rate = total == 0 ? 0 : (double) (done + habitsDone) / total;
+        return new DayOverview.Summary(
+                events, pending, done, habitsScheduled, habitsDone, 0, planned, 0, capacity, rate);
     }
 }

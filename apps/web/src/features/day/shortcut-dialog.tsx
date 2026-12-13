@@ -9,8 +9,8 @@ import { Label } from '@/components/ui/label';
 import { LOGO_TYPES, MAX_LOGO_BYTES, toDataUrl } from '@/features/projects/api';
 import { errorMessage } from '@/lib/http';
 import { useCreateShortcut, useDeleteShortcut, useSaveShortcutLogo, useShortcutLogo, useUpdateShortcut } from './api';
-import { ColorPicker } from './color-picker';
-import { hostOf, paletteTone } from './palette';
+import { ColorPicker } from '@/components/shared/color-picker';
+import { hostOf, paletteTone } from '@/components/shared/palette';
 import { ShortcutFace, TILE } from './shortcut-face';
 import { normalizeUrl } from './url';
 

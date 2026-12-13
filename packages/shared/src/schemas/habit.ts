@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateSchema, dateTimeSchema, idSchema, timeSchema } from './common';
+import { paletteColorSchema } from './day';
 
 export const habitTargetTypeSchema = z.enum(['check', 'duration', 'quantity']);
 export type HabitTargetType = z.infer<typeof habitTargetTypeSchema>;
@@ -9,10 +10,11 @@ export type HabitStatus = z.infer<typeof habitStatusSchema>;
 
 /**
  * `done`    — the habit was performed.
+ * `partial` — some of the duration or quantity was done, less than the target.
  * `skipped` — an exceptional day (travel, illness…). It neither counts as done nor breaks a streak.
  * A scheduled day without a check-in is simply "not registered"; it is never stored as a failure.
  */
-export const habitCheckinStatusSchema = z.enum(['done', 'skipped']);
+export const habitCheckinStatusSchema = z.enum(['done', 'partial', 'skipped']);
 export type HabitCheckinStatus = z.infer<typeof habitCheckinStatusSchema>;
 
 export const habitCheckinSchema = z.object({
@@ -21,13 +23,15 @@ export const habitCheckinSchema = z.object({
   status: habitCheckinStatusSchema,
   /** Minutes or quantity, according to the habit's target type. */
   value: z.number().nonnegative().nullable(),
-  note: z.string().nullable(),
 });
 export type HabitCheckin = z.infer<typeof habitCheckinSchema>;
 
 export const habitSchema = z.object({
   id: idSchema,
   name: z.string(),
+  /** Name of the icon drawn by the screen. */
+  icon: z.string(),
+  color: paletteColorSchema,
   areaId: idSchema.nullable(),
   goalId: idSchema.nullable(),
   /** Days of the week the habit is scheduled for: 0 = Sunday … 6 = Saturday. */
@@ -49,27 +53,25 @@ export const habitSchema = z.object({
 });
 export type Habit = z.infer<typeof habitSchema>;
 
-export const createHabitInputSchema = z.object({
+/** The whole habit: used both to create and to edit. */
+export const habitInputSchema = z.object({
   name: z.string().trim().min(1, 'Dê um nome ao hábito').max(80),
+  icon: z.string(),
+  color: paletteColorSchema,
   areaId: idSchema.nullish(),
-  goalId: idSchema.nullish(),
   weekdays: z.array(z.number().int().min(0).max(6)).min(1, 'Escolha pelo menos um dia'),
   suggestedTime: timeSchema.nullish(),
-  targetType: habitTargetTypeSchema.optional(),
-  targetValue: z.number().positive().nullish(),
+  targetType: habitTargetTypeSchema,
+  targetValue: z.number().int().positive('Informe quanto por dia').max(100_000).nullish(),
   targetUnit: z.string().max(20).nullish(),
   notes: z.string().max(2000).nullish(),
-});
-export type CreateHabitInput = z.infer<typeof createHabitInputSchema>;
-
-export const updateHabitInputSchema = createHabitInputSchema.partial().extend({
   status: habitStatusSchema.optional(),
 });
-export type UpdateHabitInput = z.infer<typeof updateHabitInputSchema>;
+export type HabitInput = z.infer<typeof habitInputSchema>;
 
 export const upsertCheckinInputSchema = z.object({
-  status: habitCheckinStatusSchema,
-  value: z.number().nonnegative().nullish(),
-  note: z.string().max(500).nullish(),
+  status: z.enum(['done', 'skipped']),
+  /** How much was done; empty means the whole target. */
+  value: z.number().int().positive().nullish(),
 });
 export type UpsertCheckinInput = z.infer<typeof upsertCheckinInputSchema>;

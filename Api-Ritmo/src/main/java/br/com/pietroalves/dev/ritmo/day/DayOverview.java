@@ -14,11 +14,11 @@ public record DayOverview(
         LocalDate date, List<UUID> focusTaskIds, List<DayItem> items, Summary summary, ReflectionResponse reflection) {
 
     /**
-     * Os números do topo. Hábitos, objetivos e tempo registrado ainda não têm backend e vêm zerados.
+     * Os números do topo. Objetivos e tempo registrado ainda não têm backend e vêm zerados.
      *
      * @param plannedMinutes  soma das durações do que está planejado
      * @param capacityMinutes capacidade diária das preferências
-     * @param completionRate  tarefas concluídas ÷ tarefas do dia, de 0 a 1
+     * @param completionRate  (tarefas e hábitos feitos) ÷ (tarefas e hábitos do dia), de 0 a 1
      */
     public record Summary(
             int eventsCount,

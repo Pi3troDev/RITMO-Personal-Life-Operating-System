@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useCreatePostIt, useDeletePostIt, usePostIts, useUpdatePostIt } from './api';
-import { ColorPicker } from './color-picker';
-import { paletteTone } from './palette';
+import { ColorPicker } from '@/components/shared/color-picker';
+import { paletteTone } from '@/components/shared/palette';
 
 const PAPER =
   'relative flex min-h-40 flex-col rounded-xl rounded-br-3xl border border-[color-mix(in_oklab,var(--tone)_40%,transparent)] bg-[color-mix(in_oklab,var(--tone)_22%,var(--card))] p-3 shadow-[0_12px_24px_-18px_var(--tone)]';
