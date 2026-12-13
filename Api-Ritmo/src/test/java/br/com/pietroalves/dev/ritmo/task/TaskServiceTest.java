@@ -44,6 +44,9 @@ class TaskServiceTest {
     @Mock
     ProjectRepository projects;
 
+    @Mock
+    CompletionService completions;
+
     private TaskService service;
     private final UUID userId = UUID.randomUUID();
     private final UUID boardId = UUID.randomUUID();
@@ -52,7 +55,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TaskService(tasks, boards, columns, areas, projects, clockAt(NOW));
+        service = new TaskService(tasks, boards, columns, areas, projects, completions, clockAt(NOW));
         todo = column("A fazer", StatusCategory.TODO);
         done = column("Concluído", StatusCategory.DONE);
     }

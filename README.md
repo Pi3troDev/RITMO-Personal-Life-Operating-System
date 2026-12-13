@@ -217,6 +217,7 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / PATCH / DELETE | `/users/me` | Ver, editar ou excluir a conta |
 | GET | `/day?date=` | Meu Dia: compromissos, tarefas do dia, atrasadas (só em "hoje"), foco e totais |
 | PUT | `/day/{date}/focus` | Escolhe até 3 prioridades do dia (`{"taskIds": [...]}`) |
+| GET | `/performance?from=&to=` | Concluídas, compromissos e humor por dia, esforço por área e comparação com o período anterior (1 a 62 dias) |
 | PUT | `/day/{date}/reflection` | Grava o humor e a reflexão do dia (textos até 4.000 caracteres) |
 | GET / POST | `/post-its` | Lista (fixados primeiro) e cola post-its (até 500 caracteres, 50 por conta) |
 | PUT / DELETE | `/post-its/{id}` | Edita texto, cor e fixação, ou apaga |
@@ -283,7 +284,8 @@ npm run typecheck && npm run lint
 ## Limitações conhecidas
 
 - **Módulos sem backend:** Hábitos, Objetivos, Finanças, etc. Só Meu Dia, Tarefas, Agenda, Projetos e Configurações usam a API Spring. No modo demonstração todos funcionam.
-- **Meu Dia (por enquanto):** é a tela inicial, com foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As visões de semana e mês vêm na próxima etapa.
+- **Meu Dia:** a aba *Hoje* traz foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As abas *Semana* e *Mês* mostram o que aconteceu, sem nota nem meta.
+- **Histórico de conclusões:** para os números não sumirem quando uma tarefa é excluída, o RITMO guarda quando ela foi concluída, a área e a estimativa (nunca o título). Reabrir a tarefa remove o registro, e excluir a conta apaga tudo.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.
 - **Agenda (limites atuais):** a repetição aceita só diária, semanal e "dias úteis" (qualquer outra regra é recusada de propósito); editar uma ocorrência muda a série inteira; o lembrete (`reminderMinutes`) é guardado, mas ainda não dispara notificação; eventos não se ligam a metas.
 - **Google Calendar:** só leitura e só o calendário principal; eventos do Google não são editáveis aqui, e até 1.250 por consulta. Em modo "Teste" do Google Cloud o acesso expira em ~7 dias (basta reconectar). Veja [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md).

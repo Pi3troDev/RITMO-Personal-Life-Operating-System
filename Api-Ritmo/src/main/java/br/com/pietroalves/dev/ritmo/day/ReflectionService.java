@@ -2,8 +2,10 @@ package br.com.pietroalves.dev.ritmo.day;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,14 @@ public class ReflectionService {
     @Transactional(readOnly = true)
     public Optional<ReflectionResponse> find(UUID userId, LocalDate day) {
         return reflections.findById(new DailyReflection.Key(userId, day)).map(ReflectionResponse::from);
+    }
+
+    /** O humor de cada dia do período que tiver um registrado. */
+    @Transactional(readOnly = true)
+    public Map<LocalDate, Mood> moods(UUID userId, LocalDate from, LocalDate to) {
+        return reflections.findByUserIdAndDayBetween(userId, from, to).stream()
+                .filter(r -> r.getMood() != null)
+                .collect(Collectors.toMap(DailyReflection::getDay, DailyReflection::getMood));
     }
 
     @Transactional

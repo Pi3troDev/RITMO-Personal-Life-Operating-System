@@ -1,5 +1,5 @@
 import { MOOD_LABELS, type Mood, type Reflection, type UpsertReflectionInput } from '@ritmo/shared';
-import { Annoyed, Frown, Laugh, Meh, NotebookPen, Smile, type LucideIcon } from 'lucide-react';
+import { NotebookPen } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useSaveReflection } from './api';
+import { MOODS } from './moods';
 
 const QUESTIONS: { key: keyof Omit<UpsertReflectionInput, 'mood'>; label: string }[] = [
   { key: 'accomplished', label: 'O que consegui fazer?' },
@@ -16,15 +17,6 @@ const QUESTIONS: { key: keyof Omit<UpsertReflectionInput, 'mood'>; label: string
   { key: 'learned', label: 'O que aprendi?' },
   { key: 'improve', label: 'O que posso melhorar amanhã?' },
 ];
-
-/** Cada humor tem rosto e cor; o nome vai junto, então a cor nunca informa sozinha. */
-const MOODS: Record<Mood, { icon: LucideIcon; tone: string }> = {
-  great: { icon: Laugh, tone: 'var(--primary)' },
-  good: { icon: Smile, tone: 'var(--sky)' },
-  neutral: { icon: Meh, tone: 'var(--violet)' },
-  hard: { icon: Frown, tone: 'var(--amber)' },
-  very_hard: { icon: Annoyed, tone: 'var(--coral)' },
-};
 
 const EMPTY: UpsertReflectionInput = { accomplished: '', pending: '', learned: '', improve: '', mood: null };
 
