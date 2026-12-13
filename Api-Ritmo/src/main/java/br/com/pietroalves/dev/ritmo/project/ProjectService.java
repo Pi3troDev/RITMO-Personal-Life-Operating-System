@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.project;
 
+import br.com.pietroalves.dev.ritmo.common.LogoImage;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
 import br.com.pietroalves.dev.ritmo.task.StatusCategory;

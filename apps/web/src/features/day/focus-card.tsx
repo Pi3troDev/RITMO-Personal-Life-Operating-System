@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAreaMap } from '@/features/areas/api';
+import { useTasks } from '@/features/tasks/api';
 import { formatTime } from '@/lib/dates';
 import { formatDuration } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
@@ -73,11 +74,19 @@ export function FocusCard({ date, items, focusTaskIds, onToggle }: FocusCardProp
   const [draft, setDraft] = useState<string[]>([]);
   const setFocus = useSetFocus(date);
 
+  const { data: allTasks } = useTasks('all');
   const tasks = items.filter((i) => i.kind === 'task');
   const focused = focusTaskIds
     .map((id) => tasks.find((t) => t.refId === id))
     .filter((t): t is DayItem => !!t);
-  const candidates = tasks.filter((t) => t.status !== 'done' || focusTaskIds.includes(t.refId));
+  // Primeiro as do dia; depois as outras abertas (sem data ou para outro dia).
+  const ofTheDay = new Set(tasks.map((t) => t.refId));
+  const candidates = [
+    ...tasks.filter((t) => t.status !== 'done' || focusTaskIds.includes(t.refId)),
+    ...(allTasks ?? [])
+      .filter((t) => t.status !== 'done' && !ofTheDay.has(t.id))
+      .map((t) => ({ id: `task:${t.id}`, refId: t.id, title: t.title })),
+  ];
   const emptySlots = Math.max(0, MAX_DAILY_FOCUS - focused.length);
 
   function openPicker() {

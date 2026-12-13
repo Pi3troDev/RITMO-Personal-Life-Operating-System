@@ -4,117 +4,28 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  useDraggable,
-  useDroppable,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import type { Board, BoardColumn, Task } from '@ritmo/shared';
-import { GripVertical, MoveRight } from 'lucide-react';
-import { useState } from 'react';
+import type { Board, Task } from '@ritmo/shared';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useUpdateTask } from './api';
-import { TaskMeta } from './task-meta';
-
-function CardBody({ task, dragging }: { task: Task; dragging?: boolean }) {
-  return (
-    <div
-      className={cn(
-        'rounded-lg border bg-card p-3 shadow-sm',
-        dragging && 'rotate-1 shadow-lg ring-1 ring-primary/40',
-      )}
-    >
-      <p className={cn('pr-6 text-sm font-medium leading-snug', task.status === 'done' && 'text-muted-foreground line-through')}>
-        {task.title}
-      </p>
-      <TaskMeta task={task} className="mt-2" />
-    </div>
-  );
-}
-
-function KanbanCard({ task, columns, onMove }: { task: Task; columns: BoardColumn[]; onMove: (taskId: string, columnId: string) => void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id });
-  return (
-    <div ref={setNodeRef} className={cn('group relative', isDragging && 'opacity-40')}>
-      <div className="flex items-stretch gap-1">
-        <button
-          type="button"
-          className="flex w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-60 hover:bg-muted hover:opacity-100 active:cursor-grabbing"
-          aria-label={`Arrastar: ${task.title}`}
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="size-4" aria-hidden />
-        </button>
-        <div className="min-w-0 flex-1">
-          <CardBody task={task} />
-        </div>
-      </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            className="absolute right-1.5 top-1.5 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100"
-            aria-label={`Mover: ${task.title}`}
-          >
-            <MoveRight />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {columns
-            .filter((c) => c.id !== task.columnId)
-            .map((c) => (
-              <DropdownMenuItem key={c.id} onSelect={() => onMove(task.id, c.id)}>
-                Mover para {c.name}
-              </DropdownMenuItem>
-            ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-function KanbanColumn({ column, tasks, columns, onMove }: { column: BoardColumn; tasks: Task[]; columns: BoardColumn[]; onMove: (taskId: string, columnId: string) => void }) {
-  const { setNodeRef, isOver } = useDroppable({ id: column.id });
-  return (
-    <section
-      ref={setNodeRef}
-      aria-label={column.name}
-      className={cn(
-        'flex w-72 shrink-0 flex-col rounded-xl bg-muted/40 p-2 transition-colors lg:w-auto lg:min-w-0 lg:flex-1',
-        isOver && 'bg-primary-soft',
-      )}
-    >
-      <h3 className="flex items-center justify-between px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {column.name}
-        <span className="rounded-full bg-muted px-2 py-0.5 text-2xs tabular">{tasks.length}</span>
-      </h3>
-      <div className="flex min-h-24 flex-1 flex-col gap-2">
-        {tasks.map((task) => (
-          <KanbanCard key={task.id} task={task} columns={columns} onMove={onMove} />
-        ))}
-        {tasks.length === 0 ? (
-          <p className="px-2 py-6 text-center text-xs text-subtle-foreground">Solte um cartão aqui</p>
-        ) : null}
-      </div>
-    </section>
-  );
-}
+import { DeleteTasksDialog } from './delete-tasks-dialog';
+import { CardFace } from './kanban-card';
+import { KanbanColumn } from './kanban-column';
+import { COLUMN_TONES, toneStyle } from './tones';
 
 export function Kanban({ board, tasks }: { board: Board; tasks: Task[] }) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Task[] | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const update = useUpdateTask();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -122,6 +33,8 @@ export function Kanban({ board, tasks }: { board: Board; tasks: Task[] }) {
     useSensor(KeyboardSensor),
   );
   const columns = [...board.columns].sort((a, b) => a.position - b.position);
+  const tasksIn = (columnId: string) =>
+    tasks.filter((t) => t.columnId === columnId).sort((a, b) => a.position - b.position);
 
   function move(taskId: string, columnId: string) {
     const task = tasks.find((t) => t.id === taskId);
@@ -137,27 +50,95 @@ export function Kanban({ board, tasks }: { board: Board; tasks: Task[] }) {
     if (event.over) move(String(event.active.id), String(event.over.id));
   }
 
+  /** On narrow screens: bring a column into view. */
+  function show(columnId: string) {
+    const container = scroller.current;
+    const section = container?.querySelector(`[data-column="${CSS.escape(columnId)}"]`);
+    if (!container || !section) return;
+    const left = section.getBoundingClientRect().left - container.getBoundingClientRect().left;
+    container.scrollBy({ left: left - 16, behavior: 'smooth' });
+  }
+
   const active = tasks.find((t) => t.id === activeId);
+  const title = (id: string | number) => tasks.find((t) => t.id === id)?.title ?? 'Cartão';
+  const columnName = (id: string | number) => columns.find((c) => c.id === id)?.name ?? '';
+
+  // dnd-kit reads these to screen readers; its defaults are in English and expose ids.
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Cartão “${title(active.id)}” selecionado.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `“${title(active.id)}” sobre a coluna ${columnName(over.id)}.`
+        : `“${title(active.id)}” fora das colunas.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `“${title(active.id)}” solto em ${columnName(over.id)}.` : `“${title(active.id)}” solto.`,
+    onDragCancel: ({ active }) => `Movimento de “${title(active.id)}” cancelado.`,
+  };
 
   return (
     <DndContext
       sensors={sensors}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            'Para pegar o cartão, pressione espaço ou Enter. Use as setas para mover, espaço para soltar e Esc para cancelar.',
+        },
+      }}
       onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 scrollbar-thin lg:mx-0 lg:px-0">
+      <nav aria-label="Colunas do quadro" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-thin lg:hidden">
+        {columns.map((column) => {
+          const { token, icon: Icon } = COLUMN_TONES[column.statusCategory];
+          const count = tasksIn(column.id).length;
+          return (
+            <button
+              key={column.id}
+              type="button"
+              style={toneStyle(token)}
+              onClick={() => show(column.id)}
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-(--tone-line) bg-(--tone-wash) px-3 text-xs font-medium text-(--tone-ink)"
+            >
+              <Icon className="size-4" aria-hidden />
+              {column.name}
+              <span className="rounded-full bg-(--tone-soft) px-1.5 tabular">{count}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div
+        ref={scroller}
+        className={cn(
+          '-mx-4 flex items-stretch gap-3 overflow-x-auto px-4 pb-3 scrollbar-thin lg:mx-0 lg:snap-none lg:px-0',
+          // Snapping would fight the automatic scroll while a card is being dragged.
+          !activeId && 'snap-x snap-mandatory scroll-px-4',
+        )}
+      >
         {columns.map((column) => (
           <KanbanColumn
             key={column.id}
             column={column}
             columns={columns}
-            tasks={tasks.filter((t) => t.columnId === column.id).sort((a, b) => a.position - b.position)}
+            tasks={tasksIn(column.id)}
+            incoming={!!active && active.columnId !== column.id}
             onMove={move}
+            onDelete={setDeleting}
           />
         ))}
       </div>
-      <DragOverlay>{active ? <CardBody task={active} dragging /> : null}</DragOverlay>
+
+      {deleting ? <DeleteTasksDialog tasks={deleting} onClose={() => setDeleting(null)} /> : null}
+
+      {/* The app panel uses backdrop-filter, which would offset a fixed preview rendered inside it. */}
+      {createPortal(
+        <DragOverlay>
+          {active ? <CardFace task={active} className="rotate-2 cursor-grabbing shadow-lg ring-2 ring-primary/50" /> : null}
+        </DragOverlay>,
+        document.body,
+      )}
     </DndContext>
   );
 }

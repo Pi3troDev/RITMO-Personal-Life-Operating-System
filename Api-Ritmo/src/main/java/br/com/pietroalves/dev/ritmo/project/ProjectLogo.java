@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.project;
 
+import br.com.pietroalves.dev.ritmo.common.LogoImage;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;

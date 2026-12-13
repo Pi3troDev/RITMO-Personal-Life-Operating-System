@@ -94,3 +94,29 @@ export const dayOverviewSchema = z.object({
   reflection: reflectionSchema.nullable(),
 });
 export type DayOverview = z.infer<typeof dayOverviewSchema>;
+
+/** Colors a shortcut can have. Names, not codes: each theme defines the shade. */
+export const SHORTCUT_COLORS = ['jade', 'violet', 'sky', 'coral', 'amber', 'green', 'pink', 'gray'] as const;
+export const shortcutColorSchema = z.enum(SHORTCUT_COLORS);
+export type ShortcutColor = z.infer<typeof shortcutColorSchema>;
+
+/** A user's own link, shown on "Meu Dia". */
+export const shortcutSchema = z.object({
+  id: idSchema,
+  title: z.string(),
+  url: z.string(),
+  color: shortcutColorSchema,
+  /** Null when there is no logo; changes with every new one. */
+  logoUpdatedAt: z.string().nullable(),
+});
+export type Shortcut = z.infer<typeof shortcutSchema>;
+export const shortcutsSchema = z.array(shortcutSchema);
+
+export const createShortcutInputSchema = z.object({
+  title: z.string().trim().min(1, 'Dê um nome ao atalho.').max(40),
+  url: z
+    .url({ protocol: /^https?$/, error: 'Informe um endereço que comece com http:// ou https://.' })
+    .max(2000),
+  color: shortcutColorSchema,
+});
+export type CreateShortcutInput = z.infer<typeof createShortcutInputSchema>;

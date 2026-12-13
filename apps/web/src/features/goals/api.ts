@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { api } from '@/lib/http';
 
-export function useGoals() {
+export function useGoals({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled,
     queryKey: ['goals', 'list'],
     queryFn: () => api.get('/goals', { schema: z.array(goalSchema) }),
   });

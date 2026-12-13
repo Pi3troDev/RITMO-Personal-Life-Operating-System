@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.project;
+package br.com.pietroalves.dev.ritmo.common;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

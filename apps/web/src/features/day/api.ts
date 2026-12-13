@@ -1,11 +1,16 @@
 import {
   dayOverviewSchema,
   reflectionSchema,
+  shortcutSchema,
+  shortcutsSchema,
+  taskSchema,
+  type CreateShortcutInput,
   type DayItem,
   type SetFocusInput,
   type UpsertReflectionInput,
 } from '@ritmo/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toDataUrl } from '@/features/projects/api';
 import { api } from '@/lib/http';
 
 export const dayKey = (date: string) => ['day', date] as const;
@@ -58,5 +63,84 @@ export function useSaveReflection(date: string) {
     mutationFn: (input: UpsertReflectionInput) =>
       api.put(`/day/${date}/reflection`, input, { schema: reflectionSchema }),
     onSettled: invalidate,
+  });
+}
+
+/** Creates a task already due on `date`, so it shows up on that day. */
+export function useAddTaskForDay(date: string) {
+  const invalidate = useInvalidateDay();
+  return useMutation({
+    mutationFn: (title: string) => api.post('/tasks', { title, dueDate: date }, { schema: taskSchema }),
+    onSettled: invalidate,
+  });
+}
+
+/** Moves the due date of overdue tasks to `date`. */
+export function useBringToDay(date: string) {
+  const invalidate = useInvalidateDay();
+  return useMutation({
+    mutationFn: async (taskIds: string[]) => {
+      for (const id of taskIds) await api.patch(`/tasks/${id}`, { dueDate: date });
+    },
+    onSettled: invalidate,
+  });
+}
+
+const shortcutsKey = ['shortcuts'] as const;
+
+export function useShortcuts() {
+  return useQuery({
+    queryKey: shortcutsKey,
+    queryFn: () => api.get('/shortcuts', { schema: shortcutsSchema }),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useCreateShortcut() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateShortcutInput) => api.post('/shortcuts', input, { schema: shortcutSchema }),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: shortcutsKey }),
+  });
+}
+
+export function useUpdateShortcut() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: CreateShortcutInput & { id: string }) =>
+      api.put(`/shortcuts/${id}`, input, { schema: shortcutSchema }),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: shortcutsKey }),
+  });
+}
+
+/** Sends a new logo, or removes the current one when `file` is `null`. */
+export function useSaveShortcutLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, file }: { id: string; file: File | null }) => {
+      if (!file) return void (await api.delete(`/shortcuts/${id}/logo`));
+      const form = new FormData();
+      form.append('file', file);
+      await api.put(`/shortcuts/${id}/logo`, form);
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: shortcutsKey }),
+  });
+}
+
+/** The logo as a data URL: the route requires login, so the image is fetched with the token. */
+export function useShortcutLogo(id: string, version: string | null) {
+  return useQuery({
+    queryKey: ['shortcut-logo', id, version],
+    queryFn: async () => toDataUrl(await api.blob(`/shortcuts/${id}/logo`)),
+    enabled: version !== null,
+    staleTime: Infinity,
+  });
+}
+
+export function useDeleteShortcut() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/shortcuts/${id}`),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: shortcutsKey }),
   });
 }

@@ -1,5 +1,5 @@
 import type { Task, TaskView } from '@ritmo/shared';
-import { ListTodo, Plus } from 'lucide-react';
+import { ListTodo, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/page-header';
@@ -10,9 +10,11 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useBoard, useTasks, useUpdateTask } from './api';
+import { DeleteTasksDialog } from './delete-tasks-dialog';
 import { Kanban } from './kanban';
 import { NewTaskDialog } from './new-task-dialog';
 import { TaskMeta } from './task-meta';
+import { PRIORITY_TONES, toneStyle } from './tones';
 
 const VIEWS: { value: TaskView; label: string; empty: string }[] = [
   { value: 'all', label: 'Todas', empty: 'Nenhuma tarefa ainda. Crie a primeira com “Nova tarefa”.' },
@@ -25,8 +27,16 @@ const VIEWS: { value: TaskView; label: string; empty: string }[] = [
 function TaskRow({ task }: { task: Task }) {
   const update = useUpdateTask();
   const done = task.status === 'done';
+  const [deleting, setDeleting] = useState(false);
   return (
-    <li className="flex items-start gap-3 rounded-lg px-3 py-3 hover:bg-muted/50">
+    <li className="group relative flex items-start gap-3 rounded-lg px-3 py-3 hover:bg-muted/50">
+      {!done && task.priority !== 'none' ? (
+        <span
+          aria-hidden
+          style={toneStyle(PRIORITY_TONES[task.priority].token)}
+          className="absolute inset-y-2 left-0 w-1 rounded-full bg-(--tone)"
+        />
+      ) : null}
       <Checkbox
         checked={done}
         className="mt-0.5 size-5 rounded-full"
@@ -42,8 +52,18 @@ function TaskRow({ task }: { task: Task }) {
         <p className={cn('text-sm font-medium leading-snug', done && 'text-muted-foreground line-through')}>
           {task.title}
         </p>
-        <TaskMeta task={task} className="mt-1" />
+        <TaskMeta task={task} className="mt-1.5" />
       </div>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        onClick={() => setDeleting(true)}
+        aria-label={`Excluir: ${task.title}`}
+        className="text-muted-foreground hover:text-destructive focus-visible:opacity-100 max-lg:size-11 lg:opacity-0 lg:group-hover:opacity-100"
+      >
+        <Trash2 />
+      </Button>
+      {deleting ? <DeleteTasksDialog tasks={[task]} onClose={() => setDeleting(false)} /> : null}
     </li>
   );
 }

@@ -1,28 +1,35 @@
 import type { DayItem, DayOverview } from '@ritmo/shared';
-import { CalendarCheck, CalendarClock, Check, Clock, ListChecks, Repeat, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import {
+  CalendarCheck,
+  CalendarClock,
+  Check,
+  Clock,
+  Gauge,
+  History,
+  ListChecks,
+  Repeat,
+  type LucideIcon,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { areaColorVar } from '@/lib/area-color';
 import { ProgressBar, ProgressRing } from '@/components/shared/progress';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { useAreaMap } from '@/features/areas/api';
 import { useSession } from '@/features/auth/api';
-import { formatLongDate, greeting, todayKey } from '@/lib/dates';
+import { formatLongDate, formatTime, greeting, todayKey } from '@/lib/dates';
+import { DEMO_MODE } from '@/lib/env';
 import { formatDuration, formatPercent } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { FocusCard } from './focus-card';
+import { OverdueCard } from './overdue-card';
+import { QuickAdd } from './quick-add';
+import { quoteOfTheDay } from './quotes';
 import { ReflectionCard } from './reflection-card';
+import { Shortcuts } from './shortcuts';
 import { Timeline } from './timeline';
-
-const QUOTES = [
-  'Um passo de cada vez ainda é movimento.',
-  'Consistência vale mais que intensidade.',
-  'O dia de hoje não precisa ser perfeito para valer.',
-  'Clareza primeiro, velocidade depois.',
-  'Pequenas decisões repetidas constroem o futuro.',
-];
 
 function Metric({
   label,
@@ -56,8 +63,13 @@ function Metric({
 
 function Hero({ overview, firstName }: { overview: DayOverview; firstName?: string }) {
   const s = overview.summary;
-  const quote = QUOTES[new Date().getDate() % QUOTES.length];
-  const counted = overview.items.filter((i) => i.status !== 'skipped');
+  const quote = quoteOfTheDay(new Date());
+  const now = new Date();
+  const next = overview.items.find((i) => i.kind === 'event' && i.start && i.status === 'pending' && new Date(i.start) > now);
+  const overdue = overview.items.filter((i) => i.overdue).length;
+  // O anel conta o que dá para concluir. No modo demonstração a taxa inclui todos os itens.
+  const counted = overview.items.filter((i) => i.status !== 'skipped' && (DEMO_MODE || i.kind !== 'event'));
+  const unit = DEMO_MODE ? 'itens' : 'tarefas';
   const done = counted.filter((i) => i.status === 'done').length;
 
   return (
@@ -69,19 +81,30 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
             {greeting()}
             {firstName ? `, ${firstName}` : ''}
           </h1>
-          <p className="mt-3 max-w-md text-sm text-muted-foreground">{quote}</p>
+          <figure className="mt-4 max-w-lg border-l-2 border-primary/60 pl-3">
+            <blockquote className="font-serif text-lg italic leading-snug text-foreground/90">{quote}</blockquote>
+            <figcaption className="eyebrow mt-1">Frase de hoje</figcaption>
+          </figure>
+          {next ? (
+            <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-medium">
+              <CalendarClock className="size-3.5 shrink-0 text-primary" aria-hidden />
+              <span className="truncate">
+                A seguir, {formatTime(new Date(next.start!))} · {next.title}
+              </span>
+            </p>
+          ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-center gap-1.5">
           <ProgressRing
             value={s.completionRate}
             size={88}
             stroke={7}
-            label={`${done} de ${counted.length} itens do dia concluídos`}
+            label={`${done} de ${counted.length} ${unit} do dia concluídas`}
           >
             <span className="text-lg">{formatPercent(s.completionRate)}</span>
           </ProgressRing>
           <p className="text-xs text-muted-foreground tabular">
-            {done} de {counted.length} itens
+            {done} de {counted.length} {unit}
           </p>
         </div>
       </div>
@@ -95,20 +118,36 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
           icon={ListChecks}
           tone="var(--primary)"
         />
-        <Metric
-          label="Hábitos"
-          value={`${s.habitsDone}/${s.habitsScheduled}`}
-          hint="hoje"
-          icon={Repeat}
-          tone="var(--violet)"
-        />
-        <Metric
-          label="Tempo dedicado"
-          value={formatDuration(s.spentMinutes)}
-          hint={`${s.activeGoals} objetivos ativos`}
-          icon={Clock}
-          tone="var(--coral)"
-        />
+        {/* Hábitos, tempo registrado e objetivos ainda só existem no modo demonstração. */}
+        {DEMO_MODE ? (
+          <>
+            <Metric
+              label="Hábitos"
+              value={`${s.habitsDone}/${s.habitsScheduled}`}
+              hint="hoje"
+              icon={Repeat}
+              tone="var(--violet)"
+            />
+            <Metric
+              label="Tempo dedicado"
+              value={formatDuration(s.spentMinutes)}
+              hint={`${s.activeGoals} objetivos ativos`}
+              icon={Clock}
+              tone="var(--coral)"
+            />
+          </>
+        ) : (
+          <>
+            <Metric
+              label="Planejado"
+              value={formatDuration(s.plannedMinutes)}
+              hint={`de ${formatDuration(s.capacityMinutes)}`}
+              icon={Gauge}
+              tone="var(--violet)"
+            />
+            <Metric label="Para trás" value={String(overdue)} hint="com prazo vencido" icon={History} tone="var(--amber)" />
+          </>
+        )}
       </dl>
     </section>
   );
@@ -189,6 +228,10 @@ export function DayPage() {
   const { data, isPending, isError, error, refetch } = useDay(date);
   const toggle = useToggleDayItem(date);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const quickAdd = useRef<HTMLInputElement>(null);
+  // As atrasadas sem horário têm um cartão próprio; as que estão no foco continuam na linha do tempo.
+  const overdue = data?.items.filter((i) => i.overdue && !i.start && !i.isFocus) ?? [];
+  const timeline = data?.items.filter((i) => !overdue.includes(i)) ?? [];
 
   function onToggle(item: DayItem) {
     setPendingId(item.id);
@@ -209,29 +252,34 @@ export function DayPage() {
             <Hero overview={data} firstName={user?.name.split(' ')[0]} />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
+            <Shortcuts onNewTask={() => quickAdd.current?.focus()} />
+          </div>
+          <div className="rise" style={{ '--i': 2 } as React.CSSProperties}>
             <FocusCard date={date} items={data.items} focusTaskIds={data.focusTaskIds} onToggle={onToggle} />
           </div>
 
-          <div className="rise grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" style={{ '--i': 2 } as React.CSSProperties}>
+          <div className="rise grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" style={{ '--i': 3 } as React.CSSProperties}>
             <section aria-labelledby="timeline-title" className="surface p-3 sm:p-4">
               <h2 id="timeline-title" className="px-2 pb-2 pt-1 text-sm font-semibold">
                 Seu dia
               </h2>
-              {data.items.length === 0 ? (
+              <QuickAdd date={date} inputRef={quickAdd} />
+              {timeline.length === 0 ? (
                 <EmptyState
                   icon={CalendarCheck}
                   title="Seu dia está livre"
-                  description="Capture uma tarefa com o botão +, ou aproveite o espaço. Um dia vazio também é válido."
+                  description="Anote uma tarefa acima, ou aproveite o espaço. Um dia vazio também é válido."
                   className="border-0 py-8"
                 />
               ) : (
-                <Timeline items={data.items} onToggle={onToggle} pendingId={pendingId} />
+                <Timeline items={timeline} onToggle={onToggle} pendingId={pendingId} />
               )}
             </section>
             <aside className="space-y-6">
+              <OverdueCard date={date} items={overdue} />
               <CapacityCard overview={data} />
               <HabitsCard items={data.items} onToggle={onToggle} />
-              <ReflectionCard date={date} reflection={data.reflection} />
+              {DEMO_MODE ? <ReflectionCard date={date} reflection={data.reflection} /> : null}
             </aside>
           </div>
         </>
