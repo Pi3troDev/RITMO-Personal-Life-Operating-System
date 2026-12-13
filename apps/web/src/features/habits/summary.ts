@@ -1,7 +1,7 @@
 import type { Habit, HabitCheckin } from '@ritmo/shared';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { WEEKDAY_SHORT, fromDateKey, toDateKey } from '@/lib/dates';
+import { WEEKDAY_SHORT, fromDateKey } from '@/lib/dates';
 
 /** Registros indexados por hábito e dia. */
 export function indexCheckins(checkins: HabitCheckin[]) {
@@ -14,12 +14,20 @@ export function markOf(marks: Marks, habit: Habit, date: string) {
   return marks.get(`${habit.id}|${date}`);
 }
 
-/** O hábito esperava este dia? Antes de ser criado, ou pausado, não. */
+/** Os dias da semana que valiam naquela data. Antes da primeira regra, vale a primeira. */
+export function ruleFor(habit: Habit, date: string) {
+  let rule = habit.schedule[0]?.weekdays ?? habit.weekdays;
+  for (const entry of habit.schedule) {
+    if (entry.from <= date) rule = entry.weekdays;
+  }
+  return rule;
+}
+
+/** O hábito esperava este dia? Antes de existir, não; pausado, também não. */
 export function isExpected(habit: Habit, date: string) {
+  const start = habit.schedule[0]?.from;
   return (
-    habit.status === 'active' &&
-    date >= toDateKey(new Date(habit.createdAt)) &&
-    habit.weekdays.includes(fromDateKey(date).getDay())
+    start !== undefined && date >= start && ruleFor(habit, date).includes(fromDateKey(date).getDay())
   );
 }
 

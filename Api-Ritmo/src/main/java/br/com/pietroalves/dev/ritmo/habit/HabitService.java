@@ -60,8 +60,7 @@ public class HabitService {
         Map<UUID, Map<LocalDate, CheckinStatus>> marks = marks(checkins.findByHabitIdIn(ids));
         LocalDate today = today(userId);
         return own.stream()
-                .map(habit -> HabitResponse.from(habit, HabitStats.of(
-                        rules.get(habit.getId()), marks.getOrDefault(habit.getId(), Map.of()), today)))
+                .map(habit -> view(habit, rules.get(habit.getId()), marks.get(habit.getId()), today))
                 .toList();
     }
 
@@ -148,9 +147,17 @@ public class HabitService {
 
     private HabitResponse response(UUID userId, Habit habit) {
         List<UUID> id = List.of(habit.getId());
-        Map<LocalDate, CheckinStatus> marks =
-                marks(checkins.findByHabitIdIn(id)).getOrDefault(habit.getId(), Map.of());
-        return HabitResponse.from(habit, HabitStats.of(rules(id).get(habit.getId()), marks, today(userId)));
+        Map<LocalDate, CheckinStatus> marks = marks(checkins.findByHabitIdIn(id)).get(habit.getId());
+        return view(habit, rules(id).get(habit.getId()), marks, today(userId));
+    }
+
+    private static HabitResponse view(
+            Habit habit,
+            NavigableMap<LocalDate, Integer> rules,
+            Map<LocalDate, CheckinStatus> marks,
+            LocalDate today) {
+        Map<LocalDate, CheckinStatus> recorded = marks == null ? Map.of() : marks;
+        return HabitResponse.from(habit, rules, HabitStats.of(rules, recorded, today));
     }
 
     private Map<UUID, NavigableMap<LocalDate, Integer>> rules(List<UUID> ids) {

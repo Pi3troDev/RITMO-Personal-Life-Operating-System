@@ -102,7 +102,10 @@ class HabitApiIT extends IntegrationTest {
 
         send(me, put("/api/v1/habits/" + id), habit("Ler", ",\"status\":\"paused\""))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("paused"));
+                .andExpect(jsonPath("$.status").value("paused"))
+                .andExpect(jsonPath("$.schedule.length()").value(1))
+                .andExpect(jsonPath("$.schedule[0].from").value(today.toString()))
+                .andExpect(jsonPath("$.schedule[0].weekdays").isEmpty());
         read(me, "/api/v1/day").andExpect(jsonPath("$.items.length()").value(0));
 
         send(me, put("/api/v1/habits/" + id), habit("Ler mais", ",\"status\":\"active\""))

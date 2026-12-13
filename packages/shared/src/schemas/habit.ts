@@ -43,6 +43,8 @@ export const habitSchema = z.object({
   notes: z.string().nullable(),
   status: habitStatusSchema,
   createdAt: dateTimeSchema,
+  /** Which weekdays were expected from each date on, oldest first; empty means paused. */
+  schedule: z.array(z.object({ from: dateSchema, weekdays: z.array(z.number().int()) })),
   /** Computed by the server. */
   stats: z.object({
     currentStreak: z.number().int().nonnegative(),

@@ -288,7 +288,7 @@ npm run typecheck && npm run lint
 ## Limitações conhecidas
 
 - **Módulos sem backend:** Objetivos, Finanças, etc. Só Meu Dia, Tarefas, Agenda, Hábitos, Projetos e Configurações usam a API Spring.
-- **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. Gráficos ficam para a próxima etapa. No modo demonstração todos funcionam.
+- **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Em **Evolução** ficam um anel por hábito, a linha mês a mês, os dias da semana mais fortes e o mapa do ano. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. No modo demonstração todos funcionam.
 - **Meu Dia:** a aba *Hoje* traz foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As abas *Semana* e *Mês* mostram o que aconteceu, sem nota nem meta.
 - **Histórico de conclusões:** para os números não sumirem quando uma tarefa é excluída, o RITMO guarda quando ela foi concluída, a área e a estimativa (nunca o título). Reabrir a tarefa remove o registro, e excluir a conta apaga tudo.
 - **Capturas que não são tarefa** (ideia, nota…) ainda não existem na API; só "Tarefa" funciona.

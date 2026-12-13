@@ -9,6 +9,7 @@ import { formatPercent } from '@/lib/format';
 import { useHabitCheckins } from './api';
 import { DayCell, type Brush } from './day-cell';
 import { HabitTile } from './habit-board';
+import { Insights } from './charts/insights';
 import { describeHabit, indexCheckins, markOf } from './summary';
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
@@ -136,6 +137,7 @@ export function HabitDetail({
           </p>
         </section>
       </div>
+      <Insights habits={[habit]} />
     </div>
   );
 }

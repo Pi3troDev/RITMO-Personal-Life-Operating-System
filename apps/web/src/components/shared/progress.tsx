@@ -41,10 +41,12 @@ interface ProgressRingProps {
   className?: string;
   children?: React.ReactNode;
   label: string;
+  /** CSS colour value; defaults to the accent gradient. */
+  color?: string;
 }
 
 /** Circular progress. Describes what was done; it never grades the day. */
-export function ProgressRing({ value, size = 64, stroke = 5, className, children, label }: ProgressRingProps) {
+export function ProgressRing({ value, size = 64, stroke = 5, className, children, label, color }: ProgressRingProps) {
   const gradientId = useId();
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -56,7 +58,13 @@ export function ProgressRing({ value, size = 64, stroke = 5, className, children
       className={cn('relative inline-flex shrink-0 items-center justify-center', className)}
       style={{ width: size, height: size }}
     >
-      <svg width={size} height={size} className="-rotate-90 drop-shadow-[0_0_10px_color-mix(in_oklab,var(--primary)_55%,transparent)]" aria-hidden>
+      <svg
+        width={size}
+        height={size}
+        className="-rotate-90"
+        style={{ filter: `drop-shadow(0 0 10px color-mix(in oklab, ${color ?? 'var(--primary)'} 55%, transparent))` }}
+        aria-hidden
+      >
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--primary)" />
@@ -72,7 +80,7 @@ export function ProgressRing({ value, size = 64, stroke = 5, className, children
           fill="none"
           strokeWidth={stroke}
           strokeLinecap="round"
-          stroke={`url(#${gradientId})`}
+          stroke={color ?? `url(#${gradientId})`}
           className="transition-[stroke-dashoffset] duration-[var(--duration-slow)] ease-out"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - clamped)}

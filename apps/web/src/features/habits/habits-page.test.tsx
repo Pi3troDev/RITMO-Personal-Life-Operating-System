@@ -4,7 +4,9 @@ import type { Habit, HabitCheckin } from '@ritmo/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { byMonth, byWeekday, dailyTotals, rateOf, strongestDay } from './charts/insights-data';
 import { HabitsPage } from './habits-page';
 import { dayRate, indexCheckins } from './summary';
 
@@ -34,6 +36,12 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 13, 12));
   // O Chrome devolve uma Promise aqui; o jsdom nem tem o método.
   Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve()) as never;
+  // As dicas dos gráficos medem o próprio tamanho, e o jsdom não tem isso.
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
 });
 
 afterEach(() => {
@@ -60,6 +68,7 @@ function habit(name: string, extra: Partial<Habit> = {}): Habit {
     notes: null,
     status: 'active',
     createdAt: '2026-12-01T12:00:00Z',
+    schedule: [{ from: '2026-12-01', weekdays: extra.weekdays ?? [0, 1, 2, 3, 4, 5, 6] }],
     stats: { currentStreak: 0, bestStreak: 0, rate30d: 0 },
     ...extra,
   };
@@ -69,9 +78,11 @@ const water = habit('Água', { targetType: 'quantity', targetValue: 8, targetUni
 
 function open() {
   render(
-    <MemoryRouter>
-      <HabitsPage />
-    </MemoryRouter>,
+    <TooltipProvider>
+      <MemoryRouter>
+        <HabitsPage />
+      </MemoryRouter>
+    </TooltipProvider>,
   );
   return userEvent.setup();
 }
@@ -210,6 +221,88 @@ describe('HabitsPage', () => {
     expect(mocks.remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Excluir com todos os registros' }));
     expect(mocks.remove.mock.lastCall?.[0]).toBe('Ler');
+  });
+});
+
+describe('Evolução', () => {
+  const done = (id: string, date: string): HabitCheckin => ({ habitId: id, date, status: 'done', value: null });
+
+  it('troca para os gráficos, mostra um anel por hábito e abre o hábito por ele', async () => {
+    mocks.habits = [habit('Ler', { stats: { currentStreak: 0, bestStreak: 4, rate30d: 0.5 } })];
+    mocks.checkins = [done('Ler', '2026-12-10'), done('Ler', '2026-12-11')];
+    const user = open();
+
+    await user.click(screen.getByRole('link', { name: /Evolução/ }));
+
+    expect(screen.getByRole('img', { name: 'Ler: 50% nos últimos 30 dias' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('2 dias com algo feito nos últimos 12 meses.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Abrir Ler' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Ler' })).toBeInTheDocument();
+  });
+
+  it('anda pelo mapa do ano com as setas', async () => {
+    mocks.habits = [habit('Ler')];
+    mocks.checkins = [done('Ler', '2026-12-12')];
+    const user = open();
+    await user.click(screen.getByRole('link', { name: /Evolução/ }));
+
+    const today = screen.getByRole('button', { name: '13 de dezembro de 2026: nada registrado' });
+    today.focus();
+    await user.keyboard('{ArrowUp}');
+
+    expect(screen.getByRole('button', { name: '12 de dezembro de 2026: 1 de 1 feitos' })).toHaveFocus();
+  });
+});
+
+describe('cálculo dos gráficos', () => {
+  const done = (date: string, status: HabitCheckin['status'] = 'done'): HabitCheckin => ({
+    habitId: 'Ler',
+    date,
+    status,
+    value: null,
+  });
+  const totalsOf = (h: Habit, checkins: HabitCheckin[]) =>
+    new Map(dailyTotals([h], checkins, '2026-12-13').map((t) => [t.date, t]));
+
+  it('não cobra folga, o dia de hoje em aberto nem o que veio antes do hábito', () => {
+    const totals = totalsOf(habit('Ler'), [done('2026-12-10'), done('2026-12-11', 'skipped')]);
+
+    expect(totals.get('2026-12-10')).toMatchObject({ expected: 1, done: 1 });
+    expect(totals.get('2026-12-11')?.expected).toBe(0);
+    expect(totals.get('2026-12-12')).toMatchObject({ expected: 1, done: 0 });
+    expect(totals.get('2026-12-13')?.expected).toBe(0);
+    expect(totals.get('2026-11-30')?.expected).toBe(0);
+  });
+
+  it('usa os dias que valiam em cada época', () => {
+    const paused = habit('Ler', {
+      status: 'paused',
+      schedule: [
+        { from: '2026-12-01', weekdays: [0, 1, 2, 3, 4, 5, 6] },
+        { from: '2026-12-08', weekdays: [] },
+      ],
+    });
+    const totals = totalsOf(paused, []);
+
+    expect(totals.get('2026-12-07')?.expected).toBe(1);
+    expect(totals.get('2026-12-09')?.expected).toBe(0);
+  });
+
+  it('um dia registrado antes da criação puxa o começo para trás', () => {
+    expect(totalsOf(habit('Ler'), [done('2026-11-29')]).get('2026-11-30')?.expected).toBe(1);
+  });
+
+  it('agrupa por mês e aponta o dia da semana mais forte', () => {
+    const totals = dailyTotals(
+      [habit('Ler')],
+      [done('2026-12-01'), done('2026-12-08'), done('2026-12-02')],
+      '2026-12-13',
+    );
+
+    expect(byMonth(totals)).toHaveLength(12);
+    expect(rateOf(byMonth(totals).at(-1)!)).toBe(3 / 12);
+    expect(strongestDay(byWeekday(totals, '2026-12-01'))?.day).toBe(2);
   });
 });
 
