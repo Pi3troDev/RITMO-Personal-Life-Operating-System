@@ -16,6 +16,7 @@ import java.util.UUID;
  * @param columnId        coluna de destino; se ausente, vai para "A fazer" do quadro padrão
  * @param areaId          área da vida
  * @param projectId       projeto ao qual a tarefa pertence
+ * @param goalId          objetivo para o qual ela conta
  * @param priority        prioridade (padrão: none)
  * @param dueDate         prazo
  * @param scheduledStart  início agendado
@@ -29,6 +30,7 @@ public record CreateTaskRequest(
         UUID columnId,
         UUID areaId,
         UUID projectId,
+        UUID goalId,
         Priority priority,
         LocalDate dueDate,
         Instant scheduledStart,

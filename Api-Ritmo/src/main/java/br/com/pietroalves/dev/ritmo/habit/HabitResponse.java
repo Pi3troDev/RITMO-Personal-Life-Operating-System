@@ -12,7 +12,7 @@ import java.util.UUID;
 /**
  * Um hábito com os números calculados.
  *
- * @param goalId   sempre nulo: objetivos ainda não existem na API
+ * @param goalId   objetivo para o qual o hábito conta (pode ser nulo)
  * @param schedule os dias que valiam a partir de cada data, da mais antiga para a mais nova
  */
 public record HabitResponse(
@@ -43,7 +43,7 @@ public record HabitResponse(
                 habit.getIcon(),
                 habit.getColor(),
                 habit.getAreaId(),
-                null,
+                habit.getGoalId(),
                 Weekdays.fromMask(habit.getWeekdays()),
                 habit.getSuggestedTime(),
                 habit.getTargetType(),

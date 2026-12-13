@@ -7,23 +7,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAreas } from '@/features/areas/api';
+import { useGoals } from '@/features/goals/api';
 import { useProjects } from '@/features/projects/api';
 import { errorMessage } from '@/lib/http';
 import { useCreateTask } from './api';
 
 const NO_AREA = '__none__';
 const NO_PROJECT = '__none__';
+const NO_GOAL = '__none__';
 
 export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [title, setTitle] = useState('');
   const [areaId, setAreaId] = useState(NO_AREA);
   const [projectId, setProjectId] = useState(NO_PROJECT);
+  const [goalId, setGoalId] = useState(NO_GOAL);
   const [priority, setPriority] = useState<TaskPriority>('none');
   const [dueDate, setDueDate] = useState('');
   const [titleError, setTitleError] = useState<string | null>(null);
   const { data: areas } = useAreas();
   const { data: projects } = useProjects();
   const openProjects = projects?.filter((p) => p.status === 'active' || p.status === 'paused') ?? [];
+  const { data: goals } = useGoals({ enabled: open });
+  const openGoals = goals?.filter((g) => g.status === 'active') ?? [];
   const create = useCreateTask();
 
   function close(next: boolean) {
@@ -31,6 +36,7 @@ export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       setTitle('');
       setAreaId(NO_AREA);
       setProjectId(NO_PROJECT);
+      setGoalId(NO_GOAL);
       setPriority('none');
       setDueDate('');
       setTitleError(null);
@@ -44,6 +50,7 @@ export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       title,
       areaId: areaId === NO_AREA ? null : areaId,
       projectId: projectId === NO_PROJECT ? null : projectId,
+      goalId: goalId === NO_GOAL ? null : goalId,
       priority,
       dueDate: dueDate || null,
     });
@@ -116,6 +123,24 @@ export function NewTaskDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                   {openProjects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          {openGoals.length > 0 ? (
+            <div className="space-y-1.5">
+              <Label>Objetivo</Label>
+              <Select value={goalId} onValueChange={setGoalId}>
+                <SelectTrigger className="w-full" aria-label="Objetivo">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_GOAL}>Sem objetivo</SelectItem>
+                  {openGoals.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

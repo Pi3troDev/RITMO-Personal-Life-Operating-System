@@ -42,6 +42,8 @@ public class Task {
 
     private UUID projectId;
 
+    private UUID goalId;
+
     private String title;
 
     private String description;
@@ -76,6 +78,11 @@ public class Task {
     /** Vincula a um projeto (ou desvincula, com {@code null}). Quem confere o dono é o service. */
     public void assignTo(UUID project) {
         this.projectId = project;
+    }
+
+    /** Vincula a um objetivo (ou desvincula, com {@code null}). Quem confere o dono é o service. */
+    public void linkToGoal(UUID goal) {
+        this.goalId = goal;
     }
 
     /** Cria uma tarefa já posicionada em uma coluna. */

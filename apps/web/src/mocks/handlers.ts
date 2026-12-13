@@ -18,6 +18,9 @@ import {
   upsertCheckinInputSchema,
   habitInputSchema,
   type HabitInput,
+  goalInputSchema,
+  type Goal,
+  type GoalInput,
   upsertReflectionInputSchema,
   upsertBudgetInputSchema,
   type Task,
@@ -51,6 +54,51 @@ function habitFields(input: HabitInput) {
     notes: input.notes ?? null,
     status: input.status ?? ('active' as const),
   };
+}
+
+function newGoal(input: GoalInput): Goal {
+  return {
+    id: crypto.randomUUID(),
+    name: input.name,
+    description: input.description ?? null,
+    category: input.category,
+    color: input.color,
+    icon: input.icon,
+    areaId: input.areaId ?? null,
+    status: 'active',
+    startDate: toDateKey(new Date()),
+    targetDate: input.targetDate ?? null,
+    progressMode: input.progressMode,
+    progress: 0,
+    metric: input.metric ? { ...input.metric, current: 0 } : null,
+    linkedAccountId: null,
+    milestones: (input.milestones ?? []).map(({ title }, position) => ({
+      id: crypto.randomUUID(),
+      title,
+      done: false,
+      dueDate: null,
+      completedAt: null,
+      position,
+    })),
+    habitIds: [],
+    openTaskCount: 0,
+    doneTaskCount: 0,
+    lastActivityAt: null,
+    history: [],
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** Cada hábito aponta para no máximo um objetivo; lista omitida mantém os vínculos. */
+function linkHabits(goalId: string, habitIds: string[] | undefined) {
+  if (!habitIds) return;
+  for (const habit of db.habits) {
+    if (habitIds.includes(habit.id)) habit.goalId = goalId;
+    else if (habit.goalId === goalId) habit.goalId = null;
+  }
+  for (const goal of db.goals) {
+    goal.habitIds = goal.id === goalId ? habitIds : goal.habitIds.filter((id) => !habitIds.includes(id));
+  }
 }
 
 const SESSION_KEY = 'ritmo:demo-session';
@@ -481,6 +529,77 @@ export const handlers = [
       milestone.completedAt = milestone.done ? new Date().toISOString() : null;
       goal.lastActivityAt = new Date().toISOString();
       return HttpResponse.json(goalView(db, goal));
+    }),
+  ),
+  http.post(
+    `${API}/goals`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = goalInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const created = newGoal(parsed.data);
+      db.goals.push(created);
+      linkHabits(created.id, parsed.data.habitIds);
+      return HttpResponse.json(goalView(db, created), { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/goals/:goalId`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const goal = db.goals.find((g) => g.id === params.goalId);
+      const parsed = goalInputSchema.safeParse(await request.json());
+      if (!goal) return notFound();
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const { milestones: _ignored, habitIds, metric, ...fields } = parsed.data;
+      Object.assign(goal, fields, {
+        metric: metric ? { ...metric, current: goal.metric?.current ?? 0 } : null,
+        status: fields.status ?? goal.status,
+      });
+      linkHabits(goal.id, habitIds);
+      return HttpResponse.json(goalView(db, goal));
+    }),
+  ),
+  http.delete(
+    `${API}/goals/:goalId`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      db.goals = db.goals.filter((g) => g.id !== params.goalId);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.put(
+    `${API}/goals/:goalId/progress`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const goal = db.goals.find((g) => g.id === params.goalId);
+      if (!goal) return notFound();
+      const { value } = (await request.json()) as { value: number };
+      if (goal.metric) goal.metric.current = value;
+      else goal.progress = Math.min(100, value);
+      return HttpResponse.json(goalView(db, goal));
+    }),
+  ),
+  http.post(
+    `${API}/goals/:goalId/milestones`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const goal = db.goals.find((g) => g.id === params.goalId);
+      if (!goal) return notFound();
+      const { title } = (await request.json()) as { title: string };
+      goal.milestones.push({
+        id: crypto.randomUUID(),
+        title,
+        done: false,
+        dueDate: null,
+        completedAt: null,
+        position: goal.milestones.length,
+      });
+      return HttpResponse.json(goalView(db, goal), { status: 201 });
+    }),
+  ),
+  http.delete(
+    `${API}/goals/:goalId/milestones/:milestoneId`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      const goal = db.goals.find((g) => g.id === params.goalId);
+      if (!goal) return notFound();
+      goal.milestones = goal.milestones.filter((m) => m.id !== params.milestoneId);
+      return new HttpResponse(null, { status: 204 });
     }),
   ),
 

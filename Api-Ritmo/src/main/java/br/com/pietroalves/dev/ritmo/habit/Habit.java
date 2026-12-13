@@ -35,6 +35,8 @@ public class Habit {
 
     private UUID areaId;
 
+    private UUID goalId;
+
     private int weekdays;
 
     private TargetType targetType;
@@ -69,6 +71,11 @@ public class Habit {
         this.suggestedTime = request.suggestedTime();
         this.notes = request.notes();
         this.status = request.status() == null ? HabitStatus.ACTIVE : request.status();
+    }
+
+    /** Vincula a um objetivo (ou desvincula, com {@code null}). Quem confere o dono é o service. */
+    public void linkTo(UUID goal) {
+        this.goalId = goal;
     }
 
     /** Os dias que valem a partir de agora: pausado ou arquivado não tem dia previsto. */

@@ -18,6 +18,7 @@ import java.util.UUID;
  * @param columnId        coluna
  * @param areaId          área da vida (pode ser nula)
  * @param projectId       projeto (pode ser nulo)
+ * @param goalId          objetivo (pode ser nulo)
  * @param dueDate         prazo
  * @param scheduledStart  início agendado
  * @param estimateMinutes estimativa em minutos
@@ -39,6 +40,7 @@ public record TaskResponse(
         UUID columnId,
         UUID areaId,
         UUID projectId,
+        UUID goalId,
         LocalDate dueDate,
         Instant scheduledStart,
         Integer estimateMinutes,
@@ -61,6 +63,7 @@ public record TaskResponse(
                 t.getColumnId(),
                 t.getAreaId(),
                 t.getProjectId(),
+                t.getGoalId(),
                 t.getDueDate(),
                 t.getScheduledStart(),
                 t.getEstimateMinutes(),

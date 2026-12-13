@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateSchema, dateTimeSchema, idSchema } from './common';
+import { paletteColorSchema } from './day';
 
 export const GOAL_CATEGORIES = [
   'financial',
@@ -61,6 +62,9 @@ export const goalSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   category: goalCategorySchema,
+  color: paletteColorSchema,
+  /** Name of the icon drawn by the screen. */
+  icon: z.string(),
   areaId: idSchema.nullable(),
   status: goalStatusSchema,
   startDate: dateSchema,
@@ -83,30 +87,29 @@ export const goalSchema = z.object({
 });
 export type Goal = z.infer<typeof goalSchema>;
 
-export const createGoalInputSchema = z.object({
+/** The whole goal: used both to create and to edit. */
+export const goalInputSchema = z.object({
   name: z.string().trim().min(1, 'Dê um nome ao objetivo').max(120),
-  description: z.string().max(5000).nullish(),
+  /** Why it matters. */
+  description: z.string().max(2000).nullish(),
   category: goalCategorySchema,
+  color: paletteColorSchema,
+  icon: z.string(),
   areaId: idSchema.nullish(),
-  startDate: dateSchema.optional(),
   targetDate: dateSchema.nullish(),
-  progressMode: goalProgressModeSchema.optional(),
+  progressMode: goalProgressModeSchema,
   metric: goalMetricSchema.pick({ kind: true, target: true, unit: true }).nullish(),
-  linkedAccountId: idSchema.nullish(),
-  milestones: z.array(z.object({ title: z.string().trim().min(1).max(200) })).optional(),
+  status: goalStatusSchema.optional(),
+  /** Omitted keeps the linked habits as they are. */
   habitIds: z.array(idSchema).optional(),
+  /** Only read when creating. */
+  milestones: z.array(z.object({ title: z.string().trim().min(1).max(200) })).optional(),
 });
-export type CreateGoalInput = z.infer<typeof createGoalInputSchema>;
+export type GoalInput = z.infer<typeof goalInputSchema>;
 
-export const updateGoalInputSchema = createGoalInputSchema
-  .omit({ milestones: true })
-  .partial()
-  .extend({
-    status: goalStatusSchema.optional(),
-    /** Only honoured when `progressMode` is `manual`. */
-    progress: z.number().min(0).max(100).optional(),
-  });
-export type UpdateGoalInput = z.infer<typeof updateGoalInputSchema>;
+/** The current number, or the percentage when the user informs it. */
+export const goalProgressInputSchema = z.object({ value: z.number().nonnegative() });
+export type GoalProgressInput = z.infer<typeof goalProgressInputSchema>;
 
 export const createMilestoneInputSchema = z.object({
   title: z.string().trim().min(1, 'Descreva o marco').max(200),
@@ -145,7 +148,3 @@ export const updateVisionItemInputSchema = createVisionItemInputSchema.partial()
   achieved: z.boolean().optional(),
 });
 export type UpdateVisionItemInput = z.infer<typeof updateVisionItemInputSchema>;
-
-/** Valor atual informado à mão para métricas sem fonte automática (ex.: livros lidos). */
-export const setMetricCurrentInputSchema = z.object({ current: z.number().nonnegative() });
-export type SetMetricCurrentInput = z.infer<typeof setMetricCurrentInputSchema>;

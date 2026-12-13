@@ -44,6 +44,7 @@ vi.mock('@/features/projects/api', async (original) => ({
   useProjects: () => ({ data: [] }),
 }));
 vi.mock('@/features/projects/github-api', () => ({ useGitHubStatus: () => ({ data: undefined }) }));
+vi.mock('@/features/goals/api', () => ({ useGoals: () => ({ data: [] }) }));
 vi.mock('@/features/habits/api', () => ({ useHabits: () => ({ data: [] }) }));
 vi.mock('@/features/tasks/api', () => ({ useTasks: () => ({ data: [] }) }));
 vi.mock('@/features/areas/api', () => ({ useAreaMap: () => new Map() }));

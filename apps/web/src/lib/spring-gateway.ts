@@ -73,6 +73,7 @@ interface SpringTask {
   position: number;
   columnId: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 interface SpringPage<T> {
@@ -97,7 +98,7 @@ function toUser(profile: SpringProfile) {
 
 /** Campos que a tela conhece mas a API ainda não tem entram vazios, de forma explícita. */
 function toTask(task: SpringTask) {
-  return { ...task, projectId: task.projectId ?? null, goalId: null, checklist: [], recurrence: null };
+  return { ...task, projectId: task.projectId ?? null, goalId: task.goalId ?? null, checklist: [], recurrence: null };
 }
 
 async function fetchProfile(ctx: GatewayContext, token?: string) {
@@ -151,6 +152,7 @@ function pickSupported(input: Record<string, unknown>): Record<string, unknown> 
     'columnId',
     'areaId',
     'projectId',
+    'goalId',
     'priority',
     'dueDate',
     'scheduledStart',
@@ -302,7 +304,7 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
       let task = (await ctx.call('GET', `/tasks/${id}`)) as Record<string, unknown> & SpringTask;
       if (Object.keys(edits).length > 0) {
         const merged = { ...task, ...edits } as Record<string, unknown>;
-        const { title, description, areaId, projectId, priority, dueDate, scheduledStart } = merged;
+        const { title, description, areaId, projectId, goalId, priority, dueDate, scheduledStart } = merged;
         const { estimateMinutes, tags, notes } = merged;
         task = (await ctx.call('PUT', `/tasks/${id}`, {
           body: {
@@ -310,6 +312,7 @@ const routes: Array<{ method: string; pattern: RegExp; handler: Handler }> = [
             description,
             areaId,
             projectId,
+            goalId,
             priority,
             dueDate,
             scheduledStart,

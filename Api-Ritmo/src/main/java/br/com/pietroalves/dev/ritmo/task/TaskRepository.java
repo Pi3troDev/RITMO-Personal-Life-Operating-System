@@ -16,6 +16,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID>, JpaSpecificat
 
     Optional<Task> findByIdAndUserId(UUID id, UUID userId);
 
+    List<Task> findByUserIdAndGoalIdIn(UUID userId, Collection<UUID> goalIds);
+
     /** Maior posição dentro de uma coluna (null se a coluna está vazia). */
     /** Tarefas com horário agendado em [from, to). */
     @Query("select t from Task t where t.userId = :userId and t.scheduledStart >= :from and t.scheduledStart < :to")

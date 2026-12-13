@@ -16,6 +16,7 @@ import java.util.UUID;
  * @param description     descrição
  * @param areaId          área da vida
  * @param projectId       projeto ao qual a tarefa pertence
+ * @param goalId          objetivo para o qual ela conta
  * @param priority        prioridade
  * @param dueDate         prazo
  * @param scheduledStart  início agendado
@@ -28,6 +29,7 @@ public record UpdateTaskRequest(
         @Size(max = 10_000) String description,
         UUID areaId,
         UUID projectId,
+        UUID goalId,
         Priority priority,
         LocalDate dueDate,
         Instant scheduledStart,
