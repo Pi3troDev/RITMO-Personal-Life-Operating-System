@@ -2,7 +2,6 @@ import type { DayItem, DayOverview } from '@ritmo/shared';
 import {
   CalendarCheck,
   CalendarClock,
-  Check,
   Clock,
   Gauge,
   History,
@@ -13,10 +12,8 @@ import {
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { areaColorVar } from '@/lib/area-color';
 import { ProgressBar, ProgressRing } from '@/components/shared/progress';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
-import { useAreaMap } from '@/features/areas/api';
 import { useSession } from '@/features/auth/api';
 import { formatLongDate, formatTime, greeting, todayKey } from '@/lib/dates';
 import { DEMO_MODE } from '@/lib/env';
@@ -25,6 +22,7 @@ import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { FocusCard } from './focus-card';
+import { HabitsCard } from './habits-card';
 import { OverdueCard } from './overdue-card';
 import { PerformanceView } from './performance/performance-view';
 import { WeekPreview } from './performance/week-preview';
@@ -75,7 +73,8 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
   const overdue = overview.items.filter((i) => i.overdue).length;
   // O anel conta o que dá para concluir. No modo demonstração a taxa inclui todos os itens.
   const counted = overview.items.filter((i) => i.status !== 'skipped' && (DEMO_MODE || i.kind !== 'event'));
-  const unit = DEMO_MODE ? 'itens' : 'tarefas';
+  // Com hábitos no dia o anel soma os dois, então "tarefas" deixaria de ser verdade.
+  const unit = DEMO_MODE || counted.some((i) => i.kind === 'habit') ? 'itens' : 'tarefas';
   const done = counted.filter((i) => i.status === 'done').length;
 
   return (
@@ -187,47 +186,6 @@ function CapacityCard({ overview }: { overview: DayOverview }) {
   );
 }
 
-function HabitsCard({ items, onToggle }: { items: DayItem[]; onToggle: (item: DayItem) => void }) {
-  const areas = useAreaMap();
-  const habits = items.filter((i) => i.kind === 'habit');
-  if (habits.length === 0) return null;
-  return (
-    <section aria-labelledby="habits-title" className="surface p-5">
-      <h2 id="habits-title" className="text-sm font-semibold">
-        Hábitos de hoje
-      </h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {habits.map((habit) => {
-          const done = habit.status === 'done';
-          const area = habit.areaId ? areas.get(habit.areaId) : undefined;
-          return (
-            <li key={habit.id}>
-              <button
-                type="button"
-                onClick={() => onToggle(habit)}
-                aria-pressed={done}
-                className={cn(
-                  'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
-                  done
-                    ? 'border-primary/40 bg-primary-soft text-foreground'
-                    : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
-              >
-                {done ? (
-                  <Check className="size-3.5 text-primary" aria-hidden />
-                ) : (
-                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: areaColorVar(area?.color) }} />
-                )}
-                {habit.title}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 function TodayView() {
   const date = todayKey();
   const { data: user } = useSession();
@@ -237,7 +195,7 @@ function TodayView() {
   const quickAdd = useRef<HTMLInputElement>(null);
   // As atrasadas sem horário têm um cartão próprio; as que estão no foco continuam na linha do tempo.
   const overdue = data?.items.filter((i) => i.overdue && !i.start && !i.isFocus) ?? [];
-  const timeline = data?.items.filter((i) => !overdue.includes(i)) ?? [];
+  const timeline = data?.items.filter((i) => !overdue.includes(i) && i.kind !== 'habit') ?? [];
 
   function onToggle(item: DayItem) {
     setPendingId(item.id);
@@ -256,6 +214,9 @@ function TodayView() {
         <>
           <div className="rise" style={{ '--i': 0 } as React.CSSProperties}>
             <Hero overview={data} firstName={user?.name.split(' ')[0]} />
+          </div>
+          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
+            <HabitsCard items={data.items} onToggle={onToggle} />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <WeekPreview />
@@ -287,7 +248,6 @@ function TodayView() {
             <aside className="space-y-6">
               <OverdueCard date={date} items={overdue} />
               <CapacityCard overview={data} />
-              <HabitsCard items={data.items} onToggle={onToggle} />
               <ReflectionCard key={date} date={date} reflection={data.reflection} />
             </aside>
           </div>

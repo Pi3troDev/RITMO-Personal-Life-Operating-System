@@ -44,6 +44,7 @@ vi.mock('@/features/projects/api', async (original) => ({
   useProjects: () => ({ data: [] }),
 }));
 vi.mock('@/features/projects/github-api', () => ({ useGitHubStatus: () => ({ data: undefined }) }));
+vi.mock('@/features/habits/api', () => ({ useHabits: () => ({ data: [] }) }));
 vi.mock('@/features/tasks/api', () => ({ useTasks: () => ({ data: [] }) }));
 vi.mock('@/features/areas/api', () => ({ useAreaMap: () => new Map() }));
 vi.mock('@/features/auth/api', () => ({ useSession: () => ({ data: { name: 'Ana Souza' } }) }));
@@ -216,5 +217,15 @@ describe('DayPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
     expect(mocks.removeShortcut).toHaveBeenCalledWith('s1', expect.anything());
+  });
+});
+
+describe('Hábitos no Meu Dia', () => {
+  it('aparecem em um cartão próprio, fora da linha do tempo, e entram no anel', () => {
+    renderPage([item('Ler', { id: 'habit:h1', kind: 'habit', status: 'done' }), item('Relatório')]);
+
+    expect(screen.getByRole('button', { name: 'Ler', pressed: true })).toBeInTheDocument();
+    expect(screen.getAllByText('Ler')).toHaveLength(1);
+    expect(screen.getByRole('img', { name: '1 de 2 itens do dia concluídas' })).toBeInTheDocument();
   });
 });

@@ -30,6 +30,8 @@ Duas famílias tipográficas separam dado de voz: **Instrument Sans** para tudo 
 
 **Exceção: Semana e Mês do Meu Dia.** A pedido do dono do produto, os cartões dessas visões usam uma cor cada um, com um brilho suave e textura pontilhada (utilitário `tinted`). A cor reforça o que ícone, texto ou posição já dizem, nunca informa sozinha.
 
+**Exceção: Hábitos.** A pedido do dono do produto, cada hábito tem uma cor e um ícone escolhidos pelo usuário (cartões de hoje, tabela do mês e cartão no Meu Dia). A cor identifica o hábito e vem sempre com o nome ou o ícone; feito é cor cheia com um visto, folga é contorno tracejado com uma lua, e dia sem registro nunca fica vermelho. A tela de Hábitos (cartões de todos os hábitos, tabela do mês e a página de cada um) substitui os componentes `HabitRow` e `ConsistencyCalendar` descritos abaixo.
+
 **Exceção: quadro de tarefas.** A pedido do dono do produto, o Kanban (e a lista de tarefas) usa uma cor por coluna, uma faixa de cor por prioridade e coral no prazo vencido. Vale só ali, e a cor vem sempre com ícone ou texto (cores em `apps/web/src/features/tasks/tones.ts`).
 
 ### O que não fazemos

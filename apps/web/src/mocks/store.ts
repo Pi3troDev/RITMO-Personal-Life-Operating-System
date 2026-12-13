@@ -11,6 +11,7 @@ import {
   type CalendarEvent,
   type FinanceCategory,
   type Goal,
+  type Habit,
   type HabitCheckin,
   type InboxItem,
   type Reflection,
@@ -41,6 +42,8 @@ function rng(seed: number) {
 export interface HabitRecord {
   id: string;
   name: string;
+  icon: string;
+  color: Habit['color'];
   areaId: string | null;
   goalId: string | null;
   weekdays: number[];
@@ -326,6 +329,8 @@ export function createDemoDb(): DemoDb {
   const habits: HabitRecord[] = [
     {
       id: 'habit-english',
+      icon: 'languages',
+      color: 'pink',
       name: 'Estudar inglês',
       areaId: area('ingles'),
       goalId: 'goal-english',
@@ -340,6 +345,8 @@ export function createDemoDb(): DemoDb {
     },
     {
       id: 'habit-code',
+      icon: 'code',
+      color: 'violet',
       name: 'Programar',
       areaId: area('programacao'),
       goalId: 'goal-portfolio',
@@ -354,6 +361,8 @@ export function createDemoDb(): DemoDb {
     },
     {
       id: 'habit-gym',
+      icon: 'dumbbell',
+      color: 'coral',
       name: 'Ir à academia',
       areaId: area('academia'),
       goalId: null,
@@ -368,6 +377,8 @@ export function createDemoDb(): DemoDb {
     },
     {
       id: 'habit-devotional',
+      icon: 'morning',
+      color: 'jade',
       name: 'Devocional',
       areaId: area('espiritualidade'),
       goalId: null,
@@ -382,6 +393,8 @@ export function createDemoDb(): DemoDb {
     },
     {
       id: 'habit-read',
+      icon: 'book',
+      color: 'amber',
       name: 'Ler',
       areaId: area('leitura'),
       goalId: null,
@@ -396,6 +409,8 @@ export function createDemoDb(): DemoDb {
     },
     {
       id: 'habit-plan',
+      icon: 'write',
+      color: 'sky',
       name: 'Planejar o dia seguinte',
       areaId: area('pessoal'),
       goalId: null,
@@ -427,24 +442,23 @@ export function createDemoDb(): DemoDb {
       if (habit.status === 'paused' && back < 21) continue;
       const roll = rand();
       if (back === 12 || back === 11) {
-        checkins.push({ habitId: habit.id, date: key(day), status: 'skipped', value: null, note: 'Viagem' });
+        checkins.push({ habitId: habit.id, date: key(day), status: 'skipped', value: null });
       } else if (roll < (reliability[habit.id] ?? 0.7)) {
         checkins.push({
           habitId: habit.id,
           date: key(day),
           status: 'done',
           value: habit.targetValue,
-          note: null,
         });
       }
     }
   }
   // Already done today
   checkins.push(
-    { habitId: 'habit-devotional', date: key(today), status: 'done', value: null, note: null },
+    { habitId: 'habit-devotional', date: key(today), status: 'done', value: null },
   );
   if (today.getDay() !== 0 && today.getDay() !== 3 && today.getDay() !== 6) {
-    checkins.push({ habitId: 'habit-gym', date: key(today), status: 'done', value: null, note: null });
+    checkins.push({ habitId: 'habit-gym', date: key(today), status: 'done', value: null });
   }
 
   const goalBase = {

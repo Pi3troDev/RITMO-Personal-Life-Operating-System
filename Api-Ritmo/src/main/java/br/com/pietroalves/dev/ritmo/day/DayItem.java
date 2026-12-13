@@ -2,6 +2,8 @@ package br.com.pietroalves.dev.ritmo.day;
 
 import br.com.pietroalves.dev.ritmo.agenda.AgendaItem;
 import br.com.pietroalves.dev.ritmo.agenda.EventStatus;
+import br.com.pietroalves.dev.ritmo.habit.CheckinStatus;
+import br.com.pietroalves.dev.ritmo.habit.DayHabit;
 import br.com.pietroalves.dev.ritmo.task.Priority;
 import br.com.pietroalves.dev.ritmo.task.StatusCategory;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
@@ -11,7 +13,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Uma linha do dia: um compromisso ou uma tarefa.
+ * Uma linha do dia: um compromisso, uma tarefa ou um hábito.
  *
  * @param id              {@code tipo:refId}, único dentro do dia
  * @param kind            {@code event} ou {@code task}
@@ -36,6 +38,7 @@ public record DayItem(
 
     static final String EVENT = "event";
     static final String TASK = "task";
+    static final String HABIT = "habit";
     static final String PENDING = "pending";
     static final String DONE = "done";
     static final String SKIPPED = "skipped";
@@ -50,6 +53,15 @@ public record DayItem(
         return new DayItem(
                 EVENT + ":" + item.refId(), EVENT, item.refId(), item.title(), item.areaId(), null,
                 start, minutes, status, null, false, false);
+    }
+
+    static DayItem ofHabit(DayHabit habit) {
+        String status = habit.status() == CheckinStatus.DONE
+                ? DONE
+                : habit.status() == CheckinStatus.SKIPPED ? SKIPPED : PENDING;
+        return new DayItem(
+                HABIT + ":" + habit.id(), HABIT, String.valueOf(habit.id()), habit.name(), habit.areaId(), null,
+                null, null, status, null, false, false);
     }
 
     static DayItem ofTask(TaskResponse task, LocalDate day, Instant from, Instant to, boolean focus) {

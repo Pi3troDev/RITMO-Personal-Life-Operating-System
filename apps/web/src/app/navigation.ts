@@ -109,6 +109,7 @@ const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
   '/meu-dia',
   '/tarefas',
   '/agenda',
+  '/habitos',
   '/projetos',
   '/configuracoes',
 ]);

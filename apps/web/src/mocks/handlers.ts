@@ -16,6 +16,8 @@ import {
   setFocusInputSchema,
   updateTaskInputSchema,
   upsertCheckinInputSchema,
+  habitInputSchema,
+  type HabitInput,
   upsertReflectionInputSchema,
   upsertBudgetInputSchema,
   type Task,
@@ -33,6 +35,23 @@ import {
   projectView,
 } from './domain';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
+
+/** Os campos do formulário no formato guardado. */
+function habitFields(input: HabitInput) {
+  return {
+    name: input.name,
+    icon: input.icon,
+    color: input.color,
+    areaId: input.areaId ?? null,
+    weekdays: input.weekdays,
+    suggestedTime: input.suggestedTime ?? null,
+    targetType: input.targetType,
+    targetValue: input.targetValue ?? null,
+    targetUnit: input.targetUnit ?? null,
+    notes: input.notes ?? null,
+    status: input.status ?? ('active' as const),
+  };
+}
 
 const SESSION_KEY = 'ritmo:demo-session';
 const API = '/api/v1';
@@ -377,29 +396,66 @@ export const handlers = [
   // ---- habits -------------------------------------------------------------------------------
   http.get(
     `${API}/habits`,
-    guarded(() => HttpResponse.json(db.habits.map((h) => habitView(db, h)))),
+    guarded(() => HttpResponse.json(db.habits.map((habit) => habitView(db, habit)))),
+  ),
+  http.post(
+    `${API}/habits`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = habitInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const created = { ...habitFields(parsed.data), id: crypto.randomUUID(), goalId: null, createdAt: new Date().toISOString() };
+      db.habits.push(created);
+      return HttpResponse.json(habitView(db, created), { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/habits/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = habitInputSchema.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const habit = db.habits.find((item) => item.id === params.id);
+      if (!habit) return notFound();
+      Object.assign(habit, habitFields(parsed.data));
+      return HttpResponse.json(habitView(db, habit));
+    }),
+  ),
+  http.delete(
+    `${API}/habits/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      db.habits = db.habits.filter((item) => item.id !== params.id);
+      db.checkins = db.checkins.filter((c) => c.habitId !== params.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
   ),
   http.get(
     `${API}/habits/checkins`,
-    guarded(() => HttpResponse.json(db.checkins)),
+    guarded(({ request }: { request: Request }) => {
+      const query = new URL(request.url).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '9999';
+      return HttpResponse.json(db.checkins.filter((c) => c.date >= from && c.date <= to));
+    }),
   ),
   http.put(
     `${API}/habits/:id/checkins/:date`,
     guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
       const parsed = upsertCheckinInputSchema.safeParse(await request.json());
       if (!parsed.success) return invalid(parsed.error.issues);
-      const habit = db.habits.find((h) => h.id === params.id);
+      const habit = db.habits.find((item) => item.id === params.id);
       if (!habit) return notFound();
       const date = String(params.date);
-      db.checkins = db.checkins.filter((c) => !(c.habitId === habit.id && c.date === date));
-      db.checkins.push({
+      const skipped = parsed.data.status === 'skipped';
+      const value = skipped ? null : (parsed.data.value ?? habit.targetValue);
+      const partial = value !== null && habit.targetValue !== null && value < habit.targetValue;
+      const checkin = {
         habitId: habit.id,
         date,
-        status: parsed.data.status,
-        value: parsed.data.value ?? habit.targetValue,
-        note: parsed.data.note ?? null,
-      });
-      return HttpResponse.json(habitView(db, habit));
+        status: skipped ? ('skipped' as const) : partial ? ('partial' as const) : ('done' as const),
+        value,
+      };
+      db.checkins = db.checkins.filter((c) => !(c.habitId === habit.id && c.date === date));
+      db.checkins.push(checkin);
+      return HttpResponse.json(checkin);
     }),
   ),
   http.delete(
