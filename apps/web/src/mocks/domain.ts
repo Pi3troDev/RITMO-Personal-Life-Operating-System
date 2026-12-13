@@ -86,6 +86,7 @@ export function habitView(db: DemoDb, record: HabitRecord, today = new Date()): 
 
   return {
     ...record,
+    schedule: [{ from: record.createdAt.slice(0, 10), weekdays: record.status === 'active' ? record.weekdays : [] }],
     stats: { currentStreak, bestStreak, rate30d: due === 0 ? 0 : done / due },
   };
 }

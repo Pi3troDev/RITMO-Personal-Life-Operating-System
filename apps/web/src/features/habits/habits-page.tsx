@@ -1,10 +1,11 @@
 import type { Habit, HabitInput } from '@ritmo/shared';
 import { addMonths, endOfMonth, format, startOfMonth } from 'date-fns';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Moon, Plus, Repeat } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Moon, Plus, Repeat, SquareCheck, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/page-header';
+import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import { paletteTone } from '@/components/shared/palette';
 import { ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { formatMonth, toDateKey, todayKey } from '@/lib/dates';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDeleteHabit, useHabitCheckins, useHabits, useSaveHabit } from './api';
+import { Insights } from './charts/insights';
 import { HabitDialog } from './habit-dialog';
 import { HabitIcon } from './icons';
 import type { Brush } from './day-cell';
@@ -25,6 +27,11 @@ const BRUSHES = [
   { value: 'done', label: 'Feito', icon: Check },
   { value: 'skipped', label: 'Folga', icon: Moon },
 ] as const;
+
+const VIEWS: ViewTab<'marcar' | 'evolucao'>[] = [
+  { value: 'marcar', label: 'Marcar', hint: 'Hoje e o mês', icon: SquareCheck, tone: 'var(--primary)', to: '/habitos' },
+  { value: 'evolucao', label: 'Evolução', hint: 'Seus gráficos', icon: TrendingUp, tone: 'var(--violet)', to: '/habitos?visao=evolucao' },
+];
 
 /**
  * Os começos prontos. Aparece na primeira visita e em "Novo hábito"; fica aberta depois de cada
@@ -134,6 +141,7 @@ export function HabitsPage() {
   const selected = list.find((h) => h.id === params.get('habito'));
   const gallery = !selected && (picking || list.length === 0);
   const overview = !selected && !gallery;
+  const view = params.get('visao') === 'evolucao' ? 'evolucao' : 'marcar';
   const failed = [habits, todayMarks, monthMarks].find((q) => q.isError);
 
   return (
@@ -166,6 +174,19 @@ export function HabitsPage() {
       ) : null}
 
       {habits.data && overview ? (
+        <div className="mb-6">
+          <ViewTabs label="Visões dos Hábitos" views={VIEWS} current={view} />
+        </div>
+      ) : null}
+
+      {habits.data && overview && view === 'evolucao' ? (
+        // Os gráficos gerais usam o jade do app; cada anel tem a cor do próprio hábito.
+        <div style={{ '--tone': 'var(--primary)' } as React.CSSProperties}>
+          <Insights habits={list} onOpen={open} />
+        </div>
+      ) : null}
+
+      {habits.data && overview && view === 'marcar' ? (
         <div className="space-y-8">
           <HabitBoard habits={list} marks={current} date={today} onOpen={open} />
 

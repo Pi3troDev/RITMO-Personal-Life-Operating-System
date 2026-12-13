@@ -3,14 +3,17 @@ package br.com.pietroalves.dev.ritmo.habit;
 import br.com.pietroalves.dev.ritmo.common.PaletteColor;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.UUID;
 
 /**
  * Um hábito com os números calculados.
  *
- * @param goalId sempre nulo: objetivos ainda não existem na API
+ * @param goalId   sempre nulo: objetivos ainda não existem na API
+ * @param schedule os dias que valiam a partir de cada data, da mais antiga para a mais nova
  */
 public record HabitResponse(
         UUID id,
@@ -27,9 +30,13 @@ public record HabitResponse(
         String notes,
         HabitStatus status,
         Instant createdAt,
+        List<ScheduleRule> schedule,
         HabitStats stats) {
 
-    static HabitResponse from(Habit habit, HabitStats stats) {
+    /** Dias previstos (0 = domingo) a partir de uma data; lista vazia é um período de pausa. */
+    public record ScheduleRule(LocalDate from, List<Integer> weekdays) {}
+
+    static HabitResponse from(Habit habit, NavigableMap<LocalDate, Integer> rules, HabitStats stats) {
         return new HabitResponse(
                 habit.getId(),
                 habit.getName(),
@@ -45,6 +52,9 @@ public record HabitResponse(
                 habit.getNotes(),
                 habit.getStatus(),
                 habit.getCreatedAt(),
+                rules.entrySet().stream()
+                        .map(rule -> new ScheduleRule(rule.getKey(), Weekdays.fromMask(rule.getValue())))
+                        .toList(),
                 stats);
     }
 }
