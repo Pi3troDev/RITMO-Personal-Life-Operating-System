@@ -11,7 +11,7 @@ Este repositório é um monorepo com:
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
 > **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
-> projetos** (com Google Calendar e GitHub opcionais) e **Hábitos**. Os demais módulos (Objetivos, Finanças…) têm tela pronta,
+> projetos** (com Google Calendar e GitHub opcionais), **Hábitos** e **Objetivos**. Os demais módulos (Finanças, Estudos…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -228,6 +228,11 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | PUT / DELETE | `/habits/{id}` | Edita, pausa ou retoma; apagar leva os registros junto |
 | GET | `/habits/checkins?from=&to=` | Registros de um período (1 a 400 dias) |
 | PUT / DELETE | `/habits/{id}/checkins/{date}` | Marca o dia (`done` ou `skipped`, com `value` opcional) ou apaga o registro; datas futuras são recusadas |
+| GET / POST | `/goals` | Lista (com marcos, hábitos ligados e contagem de tarefas) e cria objetivos (até 50 por conta) |
+| PUT / DELETE | `/goals/{id}` | Edita, pausa ou conquista; apagar leva os marcos e mantém hábitos e tarefas |
+| PUT | `/goals/{id}/progress` | Atualiza o número atual (ou a porcentagem informada) |
+| POST | `/goals/{id}/milestones` | Acrescenta um marco (até 50 por objetivo) |
+| PATCH / DELETE | `/goals/{id}/milestones/{milestoneId}` | Conclui, edita ou apaga um marco |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -287,7 +292,8 @@ npm run typecheck && npm run lint
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Objetivos, Finanças, etc. Só Meu Dia, Tarefas, Agenda, Hábitos, Projetos e Configurações usam a API Spring.
+- **Módulos sem backend:** Finanças, Estudos, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Projetos e Configurações usam a API Spring.
+- **Objetivos:** cada um tem cor, ícone, o motivo e um prazo opcional, e avança por etapas (marcos), por quantidade, por dinheiro guardado ou pela porcentagem que você informa. Hábitos e tarefas podem apontar para um objetivo. Projetos e reservas de finanças ainda não se ligam a ele.
 - **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Em **Evolução** ficam um anel por hábito, a linha mês a mês, os dias da semana mais fortes e o mapa do ano. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. No modo demonstração todos funcionam.
 - **Meu Dia:** a aba *Hoje* traz foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As abas *Semana* e *Mês* mostram o que aconteceu, sem nota nem meta.
 - **Histórico de conclusões:** para os números não sumirem quando uma tarefa é excluída, o RITMO guarda quando ela foi concluída, a área e a estimativa (nunca o título). Reabrir a tarefa remove o registro, e excluir a conta apaga tudo.

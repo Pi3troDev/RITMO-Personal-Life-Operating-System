@@ -3,6 +3,7 @@ package br.com.pietroalves.dev.ritmo.task;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.PageResponse;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import br.com.pietroalves.dev.ritmo.goal.GoalRepository;
 import br.com.pietroalves.dev.ritmo.project.ProjectRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -32,6 +33,7 @@ public class TaskService {
     private final BoardColumnRepository columns;
     private final AreaRepository areas;
     private final ProjectRepository projects;
+    private final GoalRepository goals;
     private final CompletionService completions;
     private final Clock clock;
 
@@ -41,6 +43,7 @@ public class TaskService {
             BoardColumnRepository columns,
             AreaRepository areas,
             ProjectRepository projects,
+            GoalRepository goals,
             CompletionService completions,
             Clock clock) {
         this.tasks = tasks;
@@ -48,6 +51,7 @@ public class TaskService {
         this.columns = columns;
         this.areas = areas;
         this.projects = projects;
+        this.goals = goals;
         this.completions = completions;
         this.clock = clock;
     }
@@ -92,6 +96,7 @@ public class TaskService {
     public TaskResponse create(UUID userId, CreateTaskRequest request) {
         requireOwnedArea(userId, request.areaId());
         requireOwnedProject(userId, request.projectId());
+        requireOwnedGoal(userId, request.goalId());
         BoardColumn column = request.columnId() != null
                 ? requireColumn(userId, request.columnId())
                 : defaultTodoColumn(userId);
@@ -107,6 +112,7 @@ public class TaskService {
                 cleanTags(request.tags()),
                 request.notes());
         task.assignTo(request.projectId());
+        task.linkToGoal(request.goalId());
         // saveAndFlush: os timestamps (createdAt/updatedAt) só são preenchidos pelo Hibernate no flush;
         // sem ele a resposta de criação sairia com esses campos nulos.
         Task saved = tasks.saveAndFlush(task);
@@ -119,6 +125,7 @@ public class TaskService {
         Task task = require(userId, taskId);
         requireOwnedArea(userId, request.areaId());
         requireOwnedProject(userId, request.projectId());
+        requireOwnedGoal(userId, request.goalId());
         task.update(
                 request.title().strip(),
                 request.description(),
@@ -130,6 +137,7 @@ public class TaskService {
                 cleanTags(request.tags()),
                 request.notes());
         task.assignTo(request.projectId());
+        task.linkToGoal(request.goalId());
         completions.sync(task); // a área ou a estimativa de uma concluída podem ter mudado
         return TaskResponse.from(task);
     }
@@ -170,6 +178,13 @@ public class TaskService {
     private void requireOwnedProject(UUID userId, UUID projectId) {
         if (projectId != null && !projects.existsByIdAndUserId(projectId, userId)) {
             throw new ResourceNotFoundException("Projeto não encontrado.");
+        }
+    }
+
+    /** Um objetivo informado precisa existir e ser do usuário. */
+    private void requireOwnedGoal(UUID userId, UUID goalId) {
+        if (goalId != null && !goals.existsByIdAndUserId(goalId, userId)) {
+            throw new ResourceNotFoundException("Objetivo não encontrado.");
         }
     }
 

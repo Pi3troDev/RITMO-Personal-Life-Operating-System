@@ -4,6 +4,8 @@ import br.com.pietroalves.dev.ritmo.agenda.AgendaItem;
 import br.com.pietroalves.dev.ritmo.agenda.AgendaKind;
 import br.com.pietroalves.dev.ritmo.agenda.AgendaService;
 import br.com.pietroalves.dev.ritmo.task.TaskResponse;
+import br.com.pietroalves.dev.ritmo.goal.GoalRepository;
+import br.com.pietroalves.dev.ritmo.goal.GoalStatus;
 import br.com.pietroalves.dev.ritmo.habit.HabitService;
 import br.com.pietroalves.dev.ritmo.task.TaskService;
 import br.com.pietroalves.dev.ritmo.user.UserSettings;
@@ -31,6 +33,7 @@ public class DayService {
     private final UserZone zones;
     private final ReflectionService reflections;
     private final HabitService habits;
+    private final GoalRepository goals;
     private final Clock clock;
 
     public DayService(
@@ -41,6 +44,7 @@ public class DayService {
             UserZone zones,
             ReflectionService reflections,
             HabitService habits,
+            GoalRepository goals,
             Clock clock) {
         this.agenda = agenda;
         this.tasks = tasks;
@@ -49,6 +53,7 @@ public class DayService {
         this.zones = zones;
         this.reflections = reflections;
         this.habits = habits;
+        this.goals = goals;
         this.clock = clock;
     }
 
@@ -124,7 +129,8 @@ public class DayService {
         // O anel do dia conta o que dá para concluir: tarefas e hábitos.
         int total = done + pending + habitsScheduled;
         double rate = total == 0 ? 0 : (double) (done + habitsDone) / total;
+        int activeGoals = Math.toIntExact(goals.countByUserIdAndStatus(userId, GoalStatus.ACTIVE));
         return new DayOverview.Summary(
-                events, pending, done, habitsScheduled, habitsDone, 0, planned, 0, capacity, rate);
+                events, pending, done, habitsScheduled, habitsDone, activeGoals, planned, 0, capacity, rate);
     }
 }

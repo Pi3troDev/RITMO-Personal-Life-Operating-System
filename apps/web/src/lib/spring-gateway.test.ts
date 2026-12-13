@@ -164,7 +164,7 @@ describe('spring gateway', () => {
       body: { title: 'Nova', priority: 'high', projectId: 'p1', goalId: 'g1', checklist: [{ title: 'x' }], recurrence: 'FREQ=DAILY' },
     });
     expect(call).toHaveBeenCalledWith('POST', '/tasks', {
-      body: { title: 'Nova', priority: 'high', projectId: 'p1' },
+      body: { title: 'Nova', priority: 'high', projectId: 'p1', goalId: 'g1' },
     });
   });
 

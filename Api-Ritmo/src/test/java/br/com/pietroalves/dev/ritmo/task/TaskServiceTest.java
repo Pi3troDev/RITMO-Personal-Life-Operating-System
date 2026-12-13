@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import br.com.pietroalves.dev.ritmo.area.AreaRepository;
 import br.com.pietroalves.dev.ritmo.common.PageResponse;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import br.com.pietroalves.dev.ritmo.goal.GoalRepository;
 import br.com.pietroalves.dev.ritmo.project.ProjectRepository;
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +46,9 @@ class TaskServiceTest {
     ProjectRepository projects;
 
     @Mock
+    GoalRepository goals;
+
+    @Mock
     CompletionService completions;
 
     private TaskService service;
@@ -55,7 +59,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TaskService(tasks, boards, columns, areas, projects, completions, clockAt(NOW));
+        service = new TaskService(tasks, boards, columns, areas, projects, goals, completions, clockAt(NOW));
         todo = column("A fazer", StatusCategory.TODO);
         done = column("Concluído", StatusCategory.DONE);
     }
@@ -67,7 +71,7 @@ class TaskServiceTest {
     }
 
     private CreateTaskRequest create(String title, UUID columnId, UUID areaId) {
-        return new CreateTaskRequest(title, null, columnId, areaId, null, null, null, null, null, null, null);
+        return new CreateTaskRequest(title, null, columnId, areaId, null, null, null, null, null, null, null, null);
     }
 
     @Test
@@ -161,7 +165,8 @@ class TaskServiceTest {
                 userId,
                 taskId,
                 new UpdateTaskRequest(
-                        " Novo ", "desc", null, null, Priority.HIGH, null, null, 30, List.of(" a ", "a", "b"), "nota"));
+                        " Novo ", "desc", null, null, null, Priority.HIGH, null, null, 30,
+                        List.of(" a ", "a", "b"), "nota"));
 
         assertThat(updated.title()).isEqualTo("Novo");
         assertThat(updated.priority()).isEqualTo(Priority.HIGH);
@@ -170,7 +175,8 @@ class TaskServiceTest {
     }
 
     private UpdateTaskRequest updateWithProject(UUID projectId) {
-        return new UpdateTaskRequest("T", null, null, projectId, null, null, null, null, null, null);
+        return new UpdateTaskRequest(
+                "T", null, null, projectId, null, null, null, null, null, null, null);
     }
 
     @Test

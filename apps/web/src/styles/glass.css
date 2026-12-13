@@ -357,9 +357,10 @@
 }
 
 [data-slot='checkbox'][data-state='checked'] {
-  background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--sky)));
+  /* `--check` troca a cor de um checkbox específico, como os marcos na cor do objetivo. */
+  background: linear-gradient(135deg, var(--check, var(--primary)), color-mix(in oklab, var(--check, var(--primary)) 55%, var(--sky)));
   border-color: transparent;
-  box-shadow: 0 0 14px -2px color-mix(in oklab, var(--primary) 70%, transparent);
+  box-shadow: 0 0 14px -2px color-mix(in oklab, var(--check, var(--primary)) 70%, transparent);
 }
 
 /* Camadas flutuantes: vidro forte. */

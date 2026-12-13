@@ -267,7 +267,7 @@ export function HabitDialog({
             </div>
           ) : null}
 
-          <DialogFooter>
+          <DialogFooter className="sticky -bottom-4 bg-popover">
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancelar
             </Button>

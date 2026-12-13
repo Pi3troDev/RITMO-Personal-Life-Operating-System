@@ -14,7 +14,7 @@ public record DayOverview(
         LocalDate date, List<UUID> focusTaskIds, List<DayItem> items, Summary summary, ReflectionResponse reflection) {
 
     /**
-     * Os números do topo. Objetivos e tempo registrado ainda não têm backend e vêm zerados.
+     * Os números do topo. O tempo registrado ainda não tem backend e vem zerado.
      *
      * @param plannedMinutes  soma das durações do que está planejado
      * @param capacityMinutes capacidade diária das preferências

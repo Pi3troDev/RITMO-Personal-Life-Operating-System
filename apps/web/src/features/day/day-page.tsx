@@ -22,6 +22,7 @@ import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { FocusCard } from './focus-card';
+import { GoalsCard } from './goals-card';
 import { HabitsCard } from './habits-card';
 import { OverdueCard } from './overdue-card';
 import { PerformanceView } from './performance/performance-view';
@@ -217,6 +218,9 @@ function TodayView() {
           </div>
           <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
             <HabitsCard items={data.items} onToggle={onToggle} />
+          </div>
+          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
+            <GoalsCard />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <WeekPreview />

@@ -476,6 +476,8 @@ export function createDemoDb(): DemoDb {
     {
       ...goalBase,
       id: 'goal-english',
+      color: 'pink',
+      icon: 'languages',
       name: 'Conversar em inglês com confiança até dezembro de 2027',
       description:
         'Chegar ao nível intermediário com prática constante de listening, speaking e vocabulário.',
@@ -501,6 +503,8 @@ export function createDemoDb(): DemoDb {
     {
       ...goalBase,
       id: 'goal-reserve',
+      color: 'green',
+      icon: 'money',
       name: 'Juntar R$ 10.000 de reserva de emergência',
       category: 'financial',
       status: 'active',
@@ -517,6 +521,8 @@ export function createDemoDb(): DemoDb {
     {
       ...goalBase,
       id: 'goal-portfolio',
+      color: 'violet',
+      icon: 'code',
       name: 'Publicar o primeiro projeto full stack no portfólio',
       category: 'professional',
       areaId: area('programacao'),
@@ -540,6 +546,8 @@ export function createDemoDb(): DemoDb {
     {
       ...goalBase,
       id: 'goal-bible',
+      color: 'amber',
+      icon: 'church',
       name: 'Ler a Bíblia inteira em um ano',
       category: 'spiritual',
       status: 'paused',
