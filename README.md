@@ -15,6 +15,38 @@ Este repositório é um monorepo com:
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
+## Sumário
+
+[O que dá para fazer](#o-que-dá-para-fazer) · [Telas](#telas) · [Como rodar](#como-rodar) · [Arquitetura](#arquitetura) ·
+[Segurança](#segurança) · [API](#api) · [Testes](#testes-e-qualidade) ·
+[Infraestrutura](#infraestrutura) · [Próximos passos](#próximos-passos) ·
+[Limitações](#limitações-conhecidas)
+
+---
+
+## O que dá para fazer
+
+| Tela | Para que serve |
+|---|---|
+| **Meu Dia** | Foco do dia, linha do tempo, atrasadas, hábitos de hoje, objetivos, humor, reflexão, post-its e atalhos |
+| **Agenda** | Compromissos em dia, semana ou mês, com repetição, conflitos marcados e Google Calendar opcional |
+| **Tarefas** | Quadro Kanban e lista, com prioridade, prazo, estimativa, área, projeto e objetivo |
+| **Projetos** | Progresso calculado pelas tarefas, links, logo e atividade do repositório no GitHub |
+| **Objetivos** | Avanço por marcos, quantidade, dinheiro guardado ou porcentagem, ligados a hábitos e tarefas |
+| **Hábitos** | Marcação diária, sequências, folgas e gráficos de evolução |
+
+O layout funciona no computador e no celular, com tema escuro e claro.
+
+## Telas
+
+![Meu Dia](docs/screenshots/meu-dia.png)
+
+| Agenda | Tarefas |
+|---|---|
+| ![Agenda da semana com conflitos marcados](docs/screenshots/agenda.png) | ![Quadro Kanban](docs/screenshots/tarefas.png) |
+| **Projetos** | **Hábitos** |
+| ![Projeto com atividade do GitHub](docs/screenshots/projetos.png) | ![Hábitos do dia e tabela do mês](docs/screenshots/habitos.png) |
+
 ---
 
 ## Como rodar
@@ -75,6 +107,17 @@ Há um selo "Modo demonstração" na interface.
 ---
 
 ## Arquitetura
+
+### Visão geral
+
+```mermaid
+flowchart LR
+    nav([Navegador]) --> web["Nginx + React<br/>porta 3000"]
+    web -->|/api| api["API Spring Boot<br/>porta 8080"]
+    api --> db[("PostgreSQL 17")]
+    api -.->|opcional| google["Google Calendar"]
+    api -.->|opcional| github["GitHub"]
+```
 
 ### MVC por assunto e por camada
 
@@ -276,11 +319,11 @@ Erros seguem o RFC 9457:
 
 ```bash
 cd Api-Ritmo
-./mvnw test                      # 132 testes unitários (rápidos, sem banco)
-./mvnw verify                    # + 51 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw test                      # 265 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 97 testes de integração (Testcontainers) + cobertura + Checkstyle
 ./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
 
-npm test                         # testes do front (Vitest)
+npm test                         # 124 testes do front (Vitest)
 npm run typecheck && npm run lint
 ```
 
@@ -291,6 +334,22 @@ npm run typecheck && npm run lint
 - **OWASP dependency-check** (perfil `quality`): falha com vulnerabilidade de severidade ≥ 7. Use `NVD_API_KEY` para baixar a base sem demora.
 - **ArchUnit**: as regras de arquitetura MVC viram teste.
 - Testes de segurança cobrem: cabeçalhos, rate limit, reuso de refresh token, isolamento entre usuários, política de senha e CORS.
+
+---
+
+## Infraestrutura
+
+Hoje o sistema roda em contêineres na própria máquina. A publicação na AWS está **planejada**, com
+EC2, RDS, S3, filas (SQS), Lambda e envio de e-mail (SES). O desenho, o backup e o custo estimado
+estão em [`docs/INFRA.md`](docs/INFRA.md).
+
+---
+
+## Próximos passos
+
+1. Mural dos Sonhos: fotos e sonhos ligados aos objetivos.
+2. Notificações com filas, confirmação de e-mail e relatório mensal.
+3. Publicação na AWS, com domínio próprio e HTTPS.
 
 ---
 
@@ -318,6 +377,7 @@ npm run typecheck && npm run lint
 - [`TASKS.md`](TASKS.md) — acompanhamento do desenvolvimento
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — como o código está organizado
 - [`docs/DATABASE.md`](docs/DATABASE.md) — modelo de dados
+- [`docs/INFRA.md`](docs/INFRA.md) — infraestrutura planejada na AWS
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/GITHUB.md`](docs/GITHUB.md) — como criar o GitHub App (passo a passo)
 - [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
