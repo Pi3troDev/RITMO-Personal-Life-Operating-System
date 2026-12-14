@@ -3,10 +3,10 @@ package br.com.pietroalves.dev.ritmo.common;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import br.com.pietroalves.dev.ritmo.task.Priority;
-import br.com.pietroalves.dev.ritmo.task.PriorityConverter;
-import br.com.pietroalves.dev.ritmo.task.StatusCategory;
-import br.com.pietroalves.dev.ritmo.task.StatusCategoryConverter;
+import br.com.pietroalves.dev.ritmo.task.model.Priority;
+import br.com.pietroalves.dev.ritmo.task.model.PriorityConverter;
+import br.com.pietroalves.dev.ritmo.task.model.StatusCategory;
+import br.com.pietroalves.dev.ritmo.task.model.StatusCategoryConverter;
 import org.junit.jupiter.api.Test;
 
 class DbEnumConverterTest {

@@ -13,8 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleAccessToken;
-import br.com.pietroalves.dev.ritmo.google.GoogleApi.GoogleTokens;
+import br.com.pietroalves.dev.ritmo.google.client.GoogleApi;
+import br.com.pietroalves.dev.ritmo.google.client.GoogleApi.GoogleAccessToken;
+import br.com.pietroalves.dev.ritmo.google.client.GoogleApi.GoogleTokens;
+import br.com.pietroalves.dev.ritmo.google.dto.GoogleEvent;
+import br.com.pietroalves.dev.ritmo.google.exception.GoogleApiException;
+import br.com.pietroalves.dev.ritmo.google.exception.GoogleAuthorizationRevokedException;
+import br.com.pietroalves.dev.ritmo.google.model.GoogleConnection;
+import br.com.pietroalves.dev.ritmo.google.repository.GoogleConnectionRepository;
 import br.com.pietroalves.dev.ritmo.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;

@@ -13,9 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.pietroalves.dev.ritmo.github.GitHubApi.Commit;
-import br.com.pietroalves.dev.ritmo.github.GitHubApi.GitHubTokens;
-import br.com.pietroalves.dev.ritmo.github.GitHubApi.RepoInfo;
+import br.com.pietroalves.dev.ritmo.github.client.GitHubApi;
+import br.com.pietroalves.dev.ritmo.github.client.GitHubApi.Commit;
+import br.com.pietroalves.dev.ritmo.github.client.GitHubApi.GitHubTokens;
+import br.com.pietroalves.dev.ritmo.github.client.GitHubApi.RepoInfo;
+import br.com.pietroalves.dev.ritmo.github.exception.GitHubApiException;
+import br.com.pietroalves.dev.ritmo.github.exception.GitHubAuthorizationRevokedException;
+import br.com.pietroalves.dev.ritmo.github.model.GitHubConnection;
+import br.com.pietroalves.dev.ritmo.github.repository.GitHubConnectionRepository;
 import br.com.pietroalves.dev.ritmo.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;

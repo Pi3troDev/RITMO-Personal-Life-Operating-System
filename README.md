@@ -76,9 +76,11 @@ Há um selo "Modo demonstração" na interface.
 
 ## Arquitetura
 
-### MVC por funcionalidade
+### MVC por assunto e por camada
 
-A API segue **MVC** com os pacotes organizados por funcionalidade (não por camada):
+A API segue **MVC**. Os pacotes são organizados por assunto e, dentro de cada um, por camada
+(`controller/`, `service/`, `repository/`, `model/`, `dto/`). Guia completo:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```
 br.com.pietroalves.dev.ritmo
@@ -86,6 +88,8 @@ br.com.pietroalves.dev.ritmo
 ├─ user/      perfil e preferências
 ├─ area/      áreas da vida (Trabalho, Estudos, Academia…)
 ├─ task/      quadro Kanban e tarefas
+├─ habit/     hábitos, registros diários e sequências
+├─ goal/      objetivos, marcos e progresso
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
 ├─ google/    conexão (opcional, só leitura) com o Google Calendar
@@ -96,7 +100,7 @@ br.com.pietroalves.dev.ritmo
 └─ common/    exceções, paginação, tratamento de erros
 ```
 
-Dentro de cada funcionalidade o fluxo é sempre o mesmo:
+Dentro de cada assunto o fluxo é sempre o mesmo:
 
 ```
 HTTP ─► Controller ─► Service ─► Repository ─► Entity (banco)
@@ -312,6 +316,7 @@ npm run typecheck && npm run lint
 
 - [`PROJECT.md`](PROJECT.md) — visão do produto e roadmap (parte técnica anterior à migração para Spring; veja o aviso no topo)
 - [`TASKS.md`](TASKS.md) — acompanhamento do desenvolvimento
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — como o código está organizado
 - [`docs/DATABASE.md`](docs/DATABASE.md) — modelo de dados
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/GITHUB.md`](docs/GITHUB.md) — como criar o GitHub App (passo a passo)

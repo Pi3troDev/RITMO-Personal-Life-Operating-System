@@ -15,7 +15,10 @@ SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run # http://localhost:8080  ·  S
 
 Sem o perfil `dev` a API exige `RITMO_JWT_SECRET` (32+ caracteres) e não sobe sem ele.
 
-## Estrutura (MVC por funcionalidade)
+## Estrutura (MVC por assunto e por camada)
+
+Cada pasta de assunto se divide em `controller/`, `service/`, `repository/`, `model/` e `dto/`
+(veja [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)). O resumo abaixo mostra o fluxo de cada um.
 
 ```
 src/main/java/br/com/pietroalves/dev/ritmo
@@ -49,16 +52,17 @@ src/main/resources
 ## Como adicionar uma funcionalidade nova
 
 1. **Migração:** crie `V<n>__descricao.sql` em `db/migration` (nunca edite uma migração já aplicada).
-2. **Entity + Repository:** sempre com `user_id`; toda consulta filtra pelo usuário logado.
-3. **DTOs:** `record` com Bean Validation (`@NotBlank`, `@Size`…). A entidade nunca sai pela API.
-4. **Service:** regra de negócio e `@Transactional`. Recurso de outro usuário → `ResourceNotFoundException` (404).
-5. **Controller:** só HTTP. Documente com `@Operation` para aparecer no Swagger.
+2. **Entity (`model/`) + Repository (`repository/`):** sempre com `user_id`; toda consulta filtra pelo usuário logado.
+3. **DTOs (`dto/`):** `record` com Bean Validation (`@NotBlank`, `@Size`…). A entidade nunca sai pela API.
+4. **Service (`service/`):** regra de negócio e `@Transactional`. Recurso de outro usuário → `ResourceNotFoundException` (404).
+5. **Controller (`controller/`):** só HTTP. Documente com `@Operation` para aparecer no Swagger.
 6. **Testes:** unitário do service (Mockito) + integração da rota (`extends IntegrationTest`), incluindo
    o caso "outro usuário não enxerga".
 
 O `ArchitectureTest` reprova o build se um controller usar repository direto, se um controller expuser
 entidade, se um service conhecer controller, se um repository for usado fora da camada de negócio, se
-um controller não terminar em `Controller` ou se houver injeção em campo.
+um controller não terminar em `Controller`, se uma classe estiver na pasta de outra camada ou se houver
+injeção em campo.
 
 ## Testes
 

@@ -2,11 +2,11 @@ package br.com.pietroalves.dev.ritmo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.pietroalves.dev.ritmo.area.Area;
-import br.com.pietroalves.dev.ritmo.area.AreaRepository;
+import br.com.pietroalves.dev.ritmo.area.model.Area;
+import br.com.pietroalves.dev.ritmo.area.repository.AreaRepository;
 import br.com.pietroalves.dev.ritmo.support.PostgresContainerSupport;
-import br.com.pietroalves.dev.ritmo.user.User;
-import br.com.pietroalves.dev.ritmo.user.UserRepository;
+import br.com.pietroalves.dev.ritmo.user.model.User;
+import br.com.pietroalves.dev.ritmo.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;

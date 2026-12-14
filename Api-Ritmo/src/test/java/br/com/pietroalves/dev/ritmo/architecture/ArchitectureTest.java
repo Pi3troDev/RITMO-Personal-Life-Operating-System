@@ -52,6 +52,37 @@ class ArchitectureTest {
             .that().areAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
             .should().haveSimpleNameEndingWith("Controller");
 
+    // Dentro de cada assunto, a pasta diz a camada.
+
+    @ArchTest
+    static final ArchRule controllersLiveInControllerFolders = classes()
+            .that().haveSimpleNameEndingWith("Controller")
+            .should().resideInAPackage("..controller..");
+
+    @ArchTest
+    static final ArchRule servicesLiveInServiceFolders = classes()
+            .that().haveSimpleNameEndingWith("Service")
+            .and().resideOutsideOfPackage("..security..")
+            .should().resideInAPackage("..service..");
+
+    @ArchTest
+    static final ArchRule repositoriesLiveInRepositoryFolders = classes()
+            .that().haveSimpleNameEndingWith("Repository")
+            .should().resideInAPackage("..repository..");
+
+    @ArchTest
+    static final ArchRule entitiesLiveInModelFolders = classes()
+            .that().areAnnotatedWith(jakarta.persistence.Entity.class)
+            .should().resideInAPackage("..model..");
+
+    @ArchTest
+    static final ArchRule requestsAndResponsesLiveInDtoFolders = classes()
+            .that().haveSimpleNameEndingWith("Request")
+            .or().haveSimpleNameEndingWith("Response")
+            .and().areTopLevelClasses()
+            .and().resideOutsideOfPackage("..common..")
+            .should().resideInAPackage("..dto..");
+
     @ArchTest
     static final ArchRule noFieldInjection = noClasses()
             .should().dependOnClassesThat().areAssignableTo(Autowired.class)
