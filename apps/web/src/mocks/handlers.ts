@@ -669,7 +669,7 @@ export const handlers = [
         return error(413, 'TOO_LARGE', 'A foto passa de 8 MB.');
       }
       const version = (db.dreamImages.get(dream.id)?.version ?? 0) + 1;
-      db.dreamImages.set(dream.id, { blob: file, version });
+      db.dreamImages.set(dream.id, { body: file, type: file.type, version });
       return HttpResponse.json(dreamResponse(dream));
     }),
   ),
@@ -678,7 +678,7 @@ export const handlers = [
     guarded(({ params }: { params: Record<string, unknown> }) => {
       const image = db.dreamImages.get(String(params.id));
       if (!image) return notFound();
-      return new HttpResponse(image.blob, { headers: { 'Content-Type': image.blob.type } });
+      return new HttpResponse(image.body, { headers: { 'Content-Type': image.type } });
     }),
   ),
   http.delete(

@@ -13,7 +13,17 @@ export type DreamRecord = Omit<Dream, 'progress' | 'hasImage' | 'imageVersion'>;
 export interface DreamDb {
   dreams: DreamRecord[];
   /** As fotos ficam só na memória do navegador e somem ao recarregar. */
-  dreamImages: Map<string, { blob: Blob; version: number }>;
+  dreamImages: Map<string, DreamImage>;
+}
+
+/**
+ * As fotos de exemplo são o texto do SVG, não um `Blob`: nos testes com Node 22 a resposta simulada
+ * não aceita o `Blob` do jsdom. A foto escolhida no navegador continua sendo um `Blob`.
+ */
+export interface DreamImage {
+  body: string | Blob;
+  type: string;
+  version: number;
 }
 
 /** `goalProgress`: o progresso do objetivo ligado, ou `null` sem objetivo. */
@@ -36,7 +46,7 @@ export function dreamOfDay(db: DreamDb, date: string): DreamRecord | undefined {
 }
 
 /** Uma paisagem simples: céu em degradê, um sol e duas serras. */
-function landscape(sky: string, horizon: string, land: string): Blob {
+function landscape(sky: string, horizon: string, land: string): DreamImage {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="${horizon}"/></linearGradient></defs>
 <rect width="900" height="1200" fill="url(#s)"/>
@@ -44,7 +54,7 @@ function landscape(sky: string, horizon: string, land: string): Blob {
 <path d="M0 880 240 560 470 820 660 640 900 900V1200H0Z" fill="${land}" fill-opacity=".65"/>
 <path d="M0 1000 300 780 560 1000 760 860 900 960V1200H0Z" fill="${land}"/>
 </svg>`;
-  return new Blob([svg], { type: 'image/svg+xml' });
+  return { body: svg, type: 'image/svg+xml', version: 1 };
 }
 
 export function createDreamData(now: Date): DreamDb {
@@ -96,10 +106,10 @@ export function createDreamData(now: Date): DreamDb {
       ),
     ],
     dreamImages: new Map([
-      ['dream-japan', { blob: landscape('#f7a8c4', '#fde2cf', '#8a4a6b'), version: 1 }],
-      ['dream-home', { blob: landscape('#4f8fd6', '#cbe6f7', '#2f6b4f'), version: 1 }],
-      ['dream-dev', { blob: landscape('#2b2356', '#b46ad6', '#171233'), version: 1 }],
-      ['dream-sea', { blob: landscape('#ff9a56', '#ffd98a', '#13718f'), version: 1 }],
+      ['dream-japan', landscape('#f7a8c4', '#fde2cf', '#8a4a6b')],
+      ['dream-home', landscape('#4f8fd6', '#cbe6f7', '#2f6b4f')],
+      ['dream-dev', landscape('#2b2356', '#b46ad6', '#171233')],
+      ['dream-sea', landscape('#ff9a56', '#ffd98a', '#13718f')],
     ]),
   };
 }
