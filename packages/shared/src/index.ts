@@ -5,6 +5,7 @@ export * from './schemas/task';
 export * from './schemas/event';
 export * from './schemas/habit';
 export * from './schemas/goal';
+export * from './schemas/dream';
 export * from './schemas/finance';
 export * from './schemas/day';
 export * from './schemas/capture';

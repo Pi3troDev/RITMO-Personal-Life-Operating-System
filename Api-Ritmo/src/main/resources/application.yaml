@@ -2,11 +2,12 @@ spring:
   application:
     name: RITMO-System
 
-  # Upload (só os logos de projetos e atalhos usam): 1 MB por arquivo.
+  # Upload. O limite vale para a API toda, então é o do maior envio: a foto de um sonho (8 MB). Os logos
+  # de projetos e atalhos continuam limitados a 1 MB pelo código (common/LogoImage).
   servlet:
     multipart:
-      max-file-size: 1MB
-      max-request-size: 1100KB
+      max-file-size: 8MB
+      max-request-size: 8300KB
 
   # Conexão com o PostgreSQL que sobe pelo docker-compose.yml.
   # Os valores com ${VAR:padrão} usam a variável de ambiente VAR se existir;
@@ -45,6 +46,9 @@ server:
   max-http-request-header-size: 16KB
   tomcat:
     max-http-form-post-size: 64KB
+    # Num envio grande demais, o servidor ainda lê o resto para o navegador receber o erro 413 em vez de
+    # ver a conexão cair.
+    max-swallow-size: 12MB
 
 ritmo:
   encryption:

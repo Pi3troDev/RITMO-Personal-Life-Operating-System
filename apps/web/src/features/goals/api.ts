@@ -13,13 +13,14 @@ export function useGoals({ enabled = true }: { enabled?: boolean } = {}) {
   });
 }
 
-/** Vínculos aparecem também nos hábitos, e a contagem de objetivos no Meu Dia. */
+/** Vínculos aparecem nos hábitos, no progresso dos sonhos e na contagem do Meu Dia. */
 function useInvalidateGoals() {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: ['goals'] });
     void queryClient.invalidateQueries({ queryKey: ['habits'] });
     void queryClient.invalidateQueries({ queryKey: ['day'] });
+    void queryClient.invalidateQueries({ queryKey: ['dreams'] });
   };
 }
 

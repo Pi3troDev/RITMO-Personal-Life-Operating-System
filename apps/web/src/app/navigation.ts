@@ -13,6 +13,7 @@ import {
   ListTodo,
   NotebookPen,
   Repeat,
+  Sparkles,
   Sun,
   Wallet,
   BookHeart,
@@ -65,6 +66,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/objetivos', label: 'Objetivos', icon: Compass, phase: 3, ready: true, description: 'Transforme o que você quer construir em marcos e hábitos.' },
       { path: '/habitos', label: 'Hábitos', icon: Repeat, phase: 3, ready: true, description: 'Consistência sustentável, sem punição.' },
+      { path: '/sonhos', label: 'Sonhos', icon: Sparkles, phase: 3, ready: true, description: 'O mural com as fotos do que você quer viver.' },
     ],
   },
   {
@@ -111,6 +113,7 @@ const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
   '/agenda',
   '/habitos',
   '/objetivos',
+  '/sonhos',
   '/estudos',
   '/projetos',
   '/configuracoes',

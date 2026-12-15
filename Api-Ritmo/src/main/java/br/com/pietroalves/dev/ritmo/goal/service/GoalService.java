@@ -78,6 +78,16 @@ public class GoalService {
         return respond(userId, goals.findByUserIdOrderByCreatedAt(userId));
     }
 
+    /** O progresso de cada objetivo do usuário: o mesmo número que a lista de objetivos mostra. */
+    @Transactional(readOnly = true)
+    public Map<UUID, Integer> progressByGoal(UUID userId) {
+        List<Goal> own = goals.findByUserIdOrderByCreatedAt(userId);
+        Map<UUID, List<GoalMilestone>> steps = stepsOf(own);
+        return own.stream()
+                .collect(Collectors.toMap(
+                        Goal::getId, goal -> progressOf(goal, steps.getOrDefault(goal.getId(), List.of()))));
+    }
+
     @Transactional
     public GoalResponse create(UUID userId, GoalRequest request) {
         if (goals.countByUserId(userId) >= MAX_PER_USER) {
@@ -169,8 +179,7 @@ public class GoalService {
 
     private List<GoalResponse> respond(UUID userId, List<Goal> list) {
         List<UUID> ids = list.stream().map(Goal::getId).toList();
-        Map<UUID, List<GoalMilestone>> steps = milestones.findByGoalIdInOrderByPosition(ids).stream()
-                .collect(Collectors.groupingBy(GoalMilestone::getGoalId));
+        Map<UUID, List<GoalMilestone>> steps = stepsOf(list);
         Map<UUID, List<UUID>> linked = habits.findByUserIdOrderByCreatedAt(userId).stream()
                 .filter(habit -> habit.getGoalId() != null)
                 .collect(Collectors.groupingBy(
@@ -193,6 +202,15 @@ public class GoalService {
                 .toList();
     }
 
+    private Map<UUID, List<GoalMilestone>> stepsOf(List<Goal> list) {
+        return milestones.findByGoalIdInOrderByPosition(list.stream().map(Goal::getId).toList()).stream()
+                .collect(Collectors.groupingBy(GoalMilestone::getGoalId));
+    }
+
+    private static int progressOf(Goal goal, List<GoalMilestone> steps) {
+        return goal.progress(steps.stream().filter(m -> m.getDoneAt() != null).count(), steps.size());
+    }
+
     private GoalResponse view(
             UUID userId,
             Goal goal,
@@ -200,7 +218,6 @@ public class GoalService {
             List<UUID> habitIds,
             List<Task> linkedTasks,
             Map<UUID, LocalDate> practised) {
-        long stepsDone = steps.stream().filter(m -> m.getDoneAt() != null).count();
         long finished = linkedTasks.stream().filter(t -> t.getStatus() == StatusCategory.DONE).count();
         GoalResponse.Metric metric = goal.getMetricKind() == null
                 ? null
@@ -218,7 +235,7 @@ public class GoalService {
                 LocalDate.ofInstant(goal.getCreatedAt(), zones.of(userId)),
                 goal.getTargetDate(),
                 goal.getProgressMode(),
-                goal.progress(stepsDone, steps.size()),
+                progressOf(goal, steps),
                 metric,
                 null,
                 steps.stream().map(GoalResponse.Milestone::from).toList(),

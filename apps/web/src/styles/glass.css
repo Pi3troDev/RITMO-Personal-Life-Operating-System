@@ -578,3 +578,26 @@
     mask-image: linear-gradient(215deg, #000, transparent 68%);
   }
 }
+
+/* ---------- Confete de um sonho realizado ------------------------------------------------ */
+
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 2.4s ease-in both;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26rem) rotate(540deg);
+  }
+}

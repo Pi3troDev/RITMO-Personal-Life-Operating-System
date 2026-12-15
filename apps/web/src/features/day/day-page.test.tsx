@@ -44,6 +44,7 @@ vi.mock('@/features/projects/api', async (original) => ({
   useProjects: () => ({ data: [] }),
 }));
 vi.mock('@/features/projects/github-api', () => ({ useGitHubStatus: () => ({ data: undefined }) }));
+vi.mock('@/features/dreams/api', () => ({ useDreamOfDay: () => ({ data: null }) }));
 vi.mock('@/features/goals/api', () => ({ useGoals: () => ({ data: [] }) }));
 vi.mock('@/features/studies/api', () => ({
   useStudySummary: () => ({ data: undefined }),
