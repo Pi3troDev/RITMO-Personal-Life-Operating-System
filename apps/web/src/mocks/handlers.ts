@@ -57,6 +57,8 @@ import {
 import { boardHandlers } from './boards';
 import { portfolioHandlers } from './portfolio';
 import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
+import { englishAgendaItems, englishHandlers, resetEnglish } from './english';
+import { cardHandlers, resetCardsDemo } from './english-cards';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
   studySessionsBetween,
@@ -287,6 +289,8 @@ let postIts: PostIt[] = [];
 export const handlers = [
   ...boardHandlers,
   ...portfolioHandlers,
+  ...englishHandlers,
+  ...cardHandlers,
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
@@ -300,6 +304,8 @@ export const handlers = [
     const parsed = registerInputSchema.safeParse(await request.json());
     if (!parsed.success) return invalid(parsed.error.issues);
     db = createDemoDb();
+    resetEnglish();
+    resetCardsDemo();
     db.user = { ...db.user, name: parsed.data.name, email: parsed.data.email };
     setSession(true);
     return HttpResponse.json({ accessToken: 'demo-token', user: db.user }, { status: 201 });
@@ -1029,7 +1035,9 @@ export const handlers = [
       const from = params.get('from');
       const to = params.get('to');
       if (!from || !to) return error(400, 'VALIDATION', 'Informe o período.');
-      return HttpResponse.json(agendaItems(db, from, to));
+      // As aulas de inglês de exemplo vêm como eventos do Google, só para ver (como na API real).
+      const items = [...agendaItems(db, from, to), ...englishAgendaItems(from, to)];
+      return HttpResponse.json(items.sort((x, y) => x.start.localeCompare(y.start)));
     }),
   ),
   http.post(

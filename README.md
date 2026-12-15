@@ -11,7 +11,7 @@ Este repositório é um monorepo com:
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
 > **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
-> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos** e o **Dev Space**. Os demais módulos (Finanças, Inglês…) têm tela pronta,
+> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos**, o **Dev Space** e o **Inglês**. Os demais módulos (Finanças, Leitura…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -36,6 +36,7 @@ Este repositório é um monorepo com:
 | **Hábitos** | Marcação diária, sequências, folgas e gráficos de evolução |
 | **Sonhos** | Mural com fotos que ganham cor conforme o progresso, modo inspiração e um sonho por dia no Meu Dia |
 | **Estudos** | O que foi estudado hoje, cronômetro de foco, trilhas e tópicos, evolução e sugestões de assuntos |
+| **Inglês** | Cartões com revisão espaçada, aulas de conversação lidas do Google Calendar, registro de prática, diário de escrita e ditado |
 | **Dev Space** | Mapa de habilidades, diário de bugs, quadro de fluxos e telas, ideias de projetos, vagas, painel do GitHub e portfólio público (opcional) |
 
 O layout funciona no computador e no celular, com tema escuro e claro.
@@ -138,6 +139,7 @@ br.com.pietroalves.dev.ritmo
 ├─ goal/      objetivos, marcos e progresso
 ├─ study/     trilhas, tópicos e sessões de estudo
 ├─ dream/     mural dos sonhos e tratamento das fotos
+├─ english/   cartões, prática, diário, aulas e resumo do Inglês
 ├─ devspace/  habilidades, bugs, ideias, vagas e quadros de fluxos
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
@@ -306,6 +308,11 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / PUT / DELETE | `/dev/boards/{id}` | Abre, salva ou apaga; salvar por cima de uma versão antiga é recusado (409) |
 | GET / PUT | `/dev/portfolio` | Configura o portfólio (desligado por padrão) |
 | GET | `/public/portfolios/{slug}` | **Pública**, com limite de tentativas: só o que o dono escolheu, sem e-mail; desligado responde 404 |
+| GET / POST / PUT / DELETE | `/english/cards` | Cartões de vocabulário (até 3000); `?due=` traz os vencidos |
+| POST | `/english/cards/{id}/review` | Avalia um cartão (de novo, difícil, bom ou fácil) e agenda a próxima revisão |
+| GET / POST / PUT / DELETE | `/english/practice`, `/english/entries`, `/english/classes` | Minutos de prática, diário de escrita e registro das aulas |
+| GET / PUT | `/english/settings` | Palavras-chave das aulas, meta semanal e nível |
+| GET | `/english/summary?date=` | Hoje, semana, sequência, cartões e últimos 84 dias |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -345,11 +352,11 @@ Erros seguem o RFC 9457:
 
 ```bash
 cd Api-Ritmo
-./mvnw test                      # 314 testes unitários (rápidos, sem banco)
-./mvnw verify                    # + 188 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw test                      # 380 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 245 testes de integração (Testcontainers) + cobertura + Checkstyle
 ./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
 
-npm test                         # 206 testes do front (Vitest)
+npm test                         # 307 testes do front e 18 do pacote shared (Vitest)
 npm run typecheck && npm run lint
 ```
 
@@ -380,9 +387,10 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Finanças, Inglês, Leitura, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Projetos e Configurações usam a API Spring.
+- **Módulos sem backend:** Finanças, Leitura, Saúde, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Inglês, Projetos e Configurações usam a API Spring.
 - **Mural dos Sonhos:** as fotos ficam no banco (depois vão para o S3) e não há como compartilhar o mural.
 - **Estudos:** o cronômetro fica no navegador (sobrevive a recarregar a página, não passa de um aparelho para outro). Não há módulos, aulas nem materiais, e as sugestões são uma lista fixa. A tela edita as sessões dos últimos 30 dias.
+- **Inglês:** as aulas vêm do Google Calendar (só leitura) e são achadas pelo título, com as palavras-chave das configurações. Não há reconhecimento de voz (enviaria áudio a terceiros): a pronúncia usa a voz do navegador. A revisão dos cartões usa uma variação simples do SM-2, com as mesmas contas no servidor e na tela. Lembretes antes da aula ainda não existem.
 - **Dev Space:** o catálogo de habilidades é fixo; o quadro não tem edição em tempo real com outras pessoas e, no celular, abre só para ver. O painel do GitHub mostra os 10 commits mais recentes de até 8 repositórios, sem mapa anual.
 - **Objetivos:** cada um tem cor, ícone, o motivo e um prazo opcional, e avança por etapas (marcos), por quantidade, por dinheiro guardado ou pela porcentagem que você informa. Hábitos e tarefas podem apontar para um objetivo. Projetos e reservas de finanças ainda não se ligam a ele.
 - **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Em **Evolução** ficam um anel por hábito, a linha mês a mês, os dias da semana mais fortes e o mapa do ano. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. No modo demonstração todos funcionam.
