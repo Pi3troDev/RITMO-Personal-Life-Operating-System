@@ -31,6 +31,8 @@ src/main/java/br/com/pietroalves/dev/ritmo
 ├─ study/     StudyController → serviços de trilha, tópico, sessão e resumo → repositórios; StudyCalendar
 ├─ dream/     DreamController → DreamService/DreamImageService → repositórios; DreamImageProcessor
 │              (regrava a foto sem metadados); DreamImageStore (onde a foto é guardada: hoje, o banco)
+├─ devspace/  Dev Space: habilidades, diário de bugs, ideias, vagas e quadros (controller → service →
+│              repositório para cada um); BoardDocumentValidator (regras do desenho), DevSpaceBodyLimit
 ├─ project/   ProjectController → ProjectService → repositórios
 ├─ agenda/    EventController/AgendaController → EventService/AgendaService → EventRepository;
 │              Recurrence (regra de repetição), ConflictDetector (blocos que se cruzam)
@@ -49,7 +51,7 @@ src/main/java/br/com/pietroalves/dev/ritmo
 src/main/resources
 ├─ application.yaml / application-dev.yaml
 └─ db/migration/  V1 (esquema), V2 (refresh_tokens), V3 (eventos), V4 (Google),
-                   V5 (projetos), V6 (GitHub), V7 (Meu Dia), V8 (cor e logo dos atalhos), V9 (post-its e reflexão), V10 (histórico de conclusões), V11 (hábitos), V12 (objetivos), V13 (estudos), V14 (Mural dos Sonhos)  ← Flyway
+                   V5 (projetos), V6 (GitHub), V7 (Meu Dia), V8 (cor e logo dos atalhos), V9 (post-its e reflexão), V10 (histórico de conclusões), V11 (hábitos), V12 (objetivos), V13 (estudos), V14 (Mural dos Sonhos), V15 (Dev Space)  ← Flyway
 ```
 
 ## Como adicionar uma funcionalidade nova

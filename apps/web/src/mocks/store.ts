@@ -20,6 +20,7 @@ import {
   type User,
 } from '@ritmo/shared';
 import { addDays, format, subDays, subMonths } from 'date-fns';
+import { createDevSpaceData, type DevSpaceDb } from './devspace';
 import { createDreamData, type DreamDb } from './dreams';
 import { createStudyData, type StudyDb } from './studies';
 
@@ -71,7 +72,7 @@ export interface ProjectRecord {
   createdAt: string;
 }
 
-export interface DemoDb extends StudyDb, DreamDb {
+export interface DemoDb extends StudyDb, DreamDb, DevSpaceDb {
   projects: ProjectRecord[];
   user: User;
   areas: Area[];
@@ -637,6 +638,7 @@ export function createDemoDb(): DemoDb {
   return {
     ...createStudyData(now, rng(84)),
     ...createDreamData(now),
+    ...createDevSpaceData(now),
     projects,
     user,
     areas,

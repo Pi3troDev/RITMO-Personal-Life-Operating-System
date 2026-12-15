@@ -31,6 +31,12 @@ import {
   studyTopicInputSchema,
   studyTrackInputSchema,
   STUDY_LIMITS,
+  devBugInputSchema,
+  devIdeaInputSchema,
+  devJobInputSchema,
+  devSkillInputSchema,
+  DEV_LIMITS,
+  type DevSkillInput,
   type StudySessionInput,
   type StudyTopicInput,
   type StudyTrackInput,
@@ -48,6 +54,7 @@ import {
   habitView,
   projectView,
 } from './domain';
+import { boardHandlers } from './boards';
 import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
@@ -56,6 +63,27 @@ import {
   studyTrackView,
   type StudyTrackRecord,
 } from './studies';
+
+/** Os campos da habilidade; `knownAt` é do servidor: nasce ao virar "já sei" e some ao sair. */
+function skillFields(input: DevSkillInput, knownAt: string | null) {
+  return {
+    catalogKey: input.catalogKey ?? null,
+    area: input.area,
+    name: input.name,
+    status: input.status,
+    knownAt: input.status === 'known' ? (knownAt ?? new Date().toISOString()) : null,
+  };
+}
+
+/** O projeto informado precisa existir. */
+const knownProject = (id: string | null | undefined) => !id || db.projects.some((p) => p.id === id);
+
+const skillBody = devSkillInputSchema.strict();
+const bugBody = devBugInputSchema.strict();
+const ideaBody = devIdeaInputSchema.strict();
+const jobBody = devJobInputSchema.strict();
+
+type Ctx = { request: Request; params: Record<string, unknown> };
 
 /** Os campos do formulário no formato guardado. */
 function habitFields(input: HabitInput) {
@@ -256,6 +284,7 @@ const shortcutLogos = new Map<string, Blob>();
 let postIts: PostIt[] = [];
 
 export const handlers = [
+  ...boardHandlers,
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
@@ -1055,6 +1084,194 @@ export const handlers = [
       const before = db.events.length;
       db.events = db.events.filter((e) => e.id !== params.id);
       return db.events.length === before ? notFound() : new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
+  // ---- dev space: habilidades ---------------------------------------------------------------
+  http.get(`${API}/dev/skills`, guarded(() => HttpResponse.json(db.devSkills))),
+  http.post(
+    `${API}/dev/skills`,
+    guarded(async ({ request }: Ctx) => {
+      const parsed = skillBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const key = parsed.data.catalogKey;
+      if (key && db.devSkills.some((s) => s.catalogKey === key)) {
+        return error(409, 'DUPLICATE', 'Esta habilidade já está no seu mapa.');
+      }
+      if (db.devSkills.length >= DEV_LIMITS.skills) {
+        return error(409, 'LIMIT', `O mapa comporta até ${DEV_LIMITS.skills} habilidades.`);
+      }
+      const created = {
+        id: newId('skill'),
+        createdAt: new Date().toISOString(),
+        ...skillFields(parsed.data, null),
+      };
+      db.devSkills.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/dev/skills/:id`,
+    guarded(async ({ request, params }: Ctx) => {
+      const skill = db.devSkills.find((s) => s.id === params.id);
+      if (!skill) return notFound();
+      const parsed = skillBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const key = parsed.data.catalogKey;
+      if (key && db.devSkills.some((s) => s !== skill && s.catalogKey === key)) {
+        return error(409, 'DUPLICATE', 'Esta habilidade já está no seu mapa.');
+      }
+      Object.assign(skill, skillFields(parsed.data, skill.knownAt));
+      return HttpResponse.json(skill);
+    }),
+  ),
+  http.delete(
+    `${API}/dev/skills/:id`,
+    guarded(({ params }: Ctx) => {
+      const before = db.devSkills.length;
+      db.devSkills = db.devSkills.filter((s) => s.id !== params.id);
+      return db.devSkills.length === before ? notFound() : new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
+  // ---- dev space: diário de bugs ------------------------------------------------------------
+  http.get(
+    `${API}/dev/bugs`,
+    guarded(() =>
+      HttpResponse.json([...db.devBugs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+    ),
+  ),
+  http.post(
+    `${API}/dev/bugs`,
+    guarded(async ({ request }: Ctx) => {
+      const parsed = bugBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (!knownProject(parsed.data.projectId)) return notFound();
+      if (db.devBugs.length >= DEV_LIMITS.bugs) {
+        return error(409, 'LIMIT', `O diário comporta até ${DEV_LIMITS.bugs} bugs.`);
+      }
+      const now = new Date().toISOString();
+      const { projectId = null, solvedOn = null } = parsed.data;
+      const created = {
+        ...parsed.data,
+        id: newId('bug'),
+        projectId,
+        solvedOn,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.devBugs.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/dev/bugs/:id`,
+    guarded(async ({ request, params }: Ctx) => {
+      const bug = db.devBugs.find((b) => b.id === params.id);
+      if (!bug) return notFound();
+      const parsed = bugBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (!knownProject(parsed.data.projectId)) return notFound();
+      const { projectId = null, solvedOn = null } = parsed.data;
+      Object.assign(bug, parsed.data, { projectId, solvedOn, updatedAt: new Date().toISOString() });
+      return HttpResponse.json(bug);
+    }),
+  ),
+  http.delete(
+    `${API}/dev/bugs/:id`,
+    guarded(({ params }: Ctx) => {
+      const before = db.devBugs.length;
+      db.devBugs = db.devBugs.filter((b) => b.id !== params.id);
+      return db.devBugs.length === before ? notFound() : new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
+  // ---- dev space: ideias --------------------------------------------------------------------
+  http.get(`${API}/dev/ideas`, guarded(() => HttpResponse.json(db.devIdeas))),
+  http.post(
+    `${API}/dev/ideas`,
+    guarded(async ({ request }: Ctx) => {
+      const parsed = ideaBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (!knownProject(parsed.data.projectId)) return notFound();
+      if (db.devIdeas.length >= DEV_LIMITS.ideas) {
+        return error(409, 'LIMIT', `Cabem até ${DEV_LIMITS.ideas} ideias.`);
+      }
+      const { projectId = null } = parsed.data;
+      const created = {
+        ...parsed.data,
+        id: newId('idea'),
+        projectId,
+        createdAt: new Date().toISOString(),
+      };
+      db.devIdeas.unshift(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/dev/ideas/:id`,
+    guarded(async ({ request, params }: Ctx) => {
+      const idea = db.devIdeas.find((i) => i.id === params.id);
+      if (!idea) return notFound();
+      const parsed = ideaBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (!knownProject(parsed.data.projectId)) return notFound();
+      const { projectId = null } = parsed.data;
+      Object.assign(idea, parsed.data, { projectId });
+      return HttpResponse.json(idea);
+    }),
+  ),
+  http.delete(
+    `${API}/dev/ideas/:id`,
+    guarded(({ params }: Ctx) => {
+      const before = db.devIdeas.length;
+      db.devIdeas = db.devIdeas.filter((i) => i.id !== params.id);
+      return db.devIdeas.length === before ? notFound() : new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
+  // ---- dev space: vagas ---------------------------------------------------------------------
+  http.get(`${API}/dev/jobs`, guarded(() => HttpResponse.json(db.devJobs))),
+  http.post(
+    `${API}/dev/jobs`,
+    guarded(async ({ request }: Ctx) => {
+      const parsed = jobBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (db.devJobs.length >= DEV_LIMITS.jobs) {
+        return error(409, 'LIMIT', `O quadro comporta até ${DEV_LIMITS.jobs} vagas.`);
+      }
+      const now = new Date().toISOString();
+      const { link = null, appliedOn = null } = parsed.data;
+      const created = {
+        ...parsed.data,
+        id: newId('job'),
+        link,
+        appliedOn,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.devJobs.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/dev/jobs/:id`,
+    guarded(async ({ request, params }: Ctx) => {
+      const job = db.devJobs.find((j) => j.id === params.id);
+      if (!job) return notFound();
+      const parsed = jobBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const { link = null, appliedOn = null } = parsed.data;
+      Object.assign(job, parsed.data, { link, appliedOn, updatedAt: new Date().toISOString() });
+      return HttpResponse.json(job);
+    }),
+  ),
+  http.delete(
+    `${API}/dev/jobs/:id`,
+    guarded(({ params }: Ctx) => {
+      const before = db.devJobs.length;
+      db.devJobs = db.devJobs.filter((j) => j.id !== params.id);
+      return db.devJobs.length === before ? notFound() : new HttpResponse(null, { status: 204 });
     }),
   ),
 

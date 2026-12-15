@@ -1,0 +1,268 @@
+/* Quadro de fluxos: React Flow com os tokens do tema (claro e escuro) e o desenho dos elementos. */
+.board-canvas .react-flow {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  --xy-minimap-background-color: var(--card);
+  --xy-minimap-mask-background-color: color-mix(in oklab, var(--background) 70%, transparent);
+  --xy-minimap-node-background-color: var(--muted-foreground);
+  --xy-selection-background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  --xy-selection-border: 1px dashed var(--primary);
+  --xy-attribution-background-color: transparent;
+}
+
+.board-canvas .react-flow__resize-control.handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--card);
+  border: 1.5px solid var(--primary);
+}
+
+.board-canvas .react-flow__resize-control.line {
+  border-color: var(--primary);
+}
+
+.board-canvas .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  border: 2px solid var(--card);
+  opacity: 0;
+  z-index: 5;
+}
+
+.board-canvas .react-flow__node:hover .react-flow__handle,
+.board-canvas .react-flow__node.selected .react-flow__handle,
+.board-canvas .react-flow.connecting .react-flow__handle,
+.board-canvas .react-flow__handle.connectingfrom {
+  opacity: 1;
+}
+
+.board-canvas[data-editable='false'] .react-flow__handle {
+  display: none;
+}
+
+/* No celular a edição é mais simples: sem alças, que cobririam o elemento. */
+@media (max-width: 767px) {
+  .board-canvas .react-flow__resize-control {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .board-canvas .react-flow__handle {
+    width: 18px;
+    height: 18px;
+  }
+  .board-canvas .react-flow__resize-control.handle {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.board-canvas .react-flow__node:focus-visible .board-node {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.board-node {
+  --fill: color-mix(in oklab, var(--tone) 14%, var(--card));
+  --line: var(--tone);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.board-node-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.board-node-label {
+  max-height: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.board-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.board-node-box {
+  background: var(--fill);
+  border: 1.75px solid var(--line);
+  border-radius: 10px;
+}
+
+.board-node-database .board-node-content {
+  padding-top: 24%;
+}
+
+.board-node-queue .board-node-content {
+  right: 30%;
+}
+
+.board-node-diamond .board-node-content {
+  padding: 14% 18%;
+}
+
+.board-node-cloud .board-node-content {
+  padding: 22% 14% 10%;
+}
+
+.board-node-note {
+  background: color-mix(in oklab, var(--tone) 24%, var(--card));
+  border-radius: 2px 2px 14px 2px;
+  box-shadow: var(--elevation-2);
+}
+
+.board-node-note .board-node-content {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px;
+  text-align: left;
+}
+
+.board-node-text .board-node-content {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.board-node-frame-phone,
+.board-node-frame-browser {
+  background: var(--card);
+  border: 2px solid color-mix(in oklab, var(--tone) 70%, var(--card));
+  box-shadow: var(--elevation-2);
+}
+
+.board-node-frame-phone {
+  border-width: 8px;
+  border-radius: 34px;
+}
+
+.board-node-frame-browser {
+  border-radius: 12px;
+}
+
+.board-node-frame-phone .board-node-content,
+.board-node-frame-browser .board-node-content {
+  align-items: flex-start;
+  padding-top: 26px;
+  font-weight: 600;
+}
+
+.board-node-frame-browser .board-node-content {
+  padding-top: 44px;
+}
+
+.board-phone-notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 34%;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--tone) 70%, var(--card));
+}
+
+.board-browser-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+  border-radius: 10px 10px 0 0;
+}
+
+.board-browser-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--muted-foreground);
+  opacity: 0.6;
+}
+
+.board-browser-bar b {
+  flex: 1;
+  height: 16px;
+  margin-left: 8px;
+  border-radius: 99px;
+  background: var(--card);
+}
+
+.board-node-button {
+  background: var(--tone);
+  border-radius: 10px;
+  color: var(--background);
+  font-weight: 600;
+}
+
+.board-node-input {
+  background: var(--background);
+  border: 1.5px solid color-mix(in oklab, var(--tone) 80%, var(--card));
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+
+.board-node-input .board-node-content {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.board-label-input {
+  width: 100%;
+  max-height: 100%;
+  resize: none;
+  border-radius: 6px;
+  border: 1.5px solid var(--ring);
+  background: var(--popover);
+  color: var(--foreground);
+  padding: 2px 6px;
+  font: inherit;
+  text-align: center;
+  field-sizing: content;
+}
+
+.board-edge-label {
+  position: absolute;
+  pointer-events: all;
+  z-index: 3;
+  max-width: 220px;
+  font-size: 12px;
+  color: var(--foreground);
+}
+
+.board-edge-label button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.board-edge-label[data-selected] button {
+  border-color: var(--primary);
+}
+
+.board-edge-label .board-label-input {
+  width: 180px;
+}
