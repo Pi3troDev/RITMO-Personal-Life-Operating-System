@@ -24,6 +24,7 @@ export interface RawOptions {
   body?: unknown;
   signal?: AbortSignal;
   token?: string;
+  cache?: RequestCache;
 }
 
 type Result<S> = S extends z.ZodType ? z.infer<S> : void;
@@ -92,6 +93,7 @@ async function send(method: string, path: string, options: RawOptions) {
       credentials: 'include',
       body: serialize(options.body),
       signal: options.signal,
+      cache: options.cache,
     });
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
@@ -180,7 +182,8 @@ export const api = {
   ) => request<S>('PATCH', path, { ...options, body }),
   delete: (path: string, options?: BodyOptions<undefined>) => request('DELETE', path, options),
   /** Baixa um arquivo que exige login (uma tag `<img src>` não enviaria o token). */
-  blob: async (path: string) => (await authorized('GET', path, {})).blob(),
+  blob: async (path: string, options: Pick<RawOptions, 'cache'> = {}) =>
+    (await authorized('GET', path, options)).blob(),
 };
 
 /** Message safe to show to the user for any thrown value. */

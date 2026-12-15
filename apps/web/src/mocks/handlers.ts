@@ -19,6 +19,10 @@ import {
   habitInputSchema,
   type HabitInput,
   goalInputSchema,
+  dreamInputSchema,
+  DREAM_IMAGE_TYPES,
+  DREAM_LIMITS,
+  type DreamInput,
   type Goal,
   type GoalInput,
   upsertReflectionInputSchema,
@@ -44,6 +48,7 @@ import {
   habitView,
   projectView,
 } from './domain';
+import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
   studySessionsBetween,
@@ -153,6 +158,26 @@ function sessionFields(input: StudySessionInput) {
       title: input.title,
       notes: input.notes ?? '',
     },
+  };
+}
+
+const dreamBody = dreamInputSchema.strict();
+
+function dreamResponse(dream: DreamRecord) {
+  const goal = db.goals.find((g) => g.id === dream.goalId);
+  return dreamView(db, dream, goal ? goalView(db, goal).progress : null);
+}
+
+/** Os campos do sonho no formato guardado; `null` quando o objetivo não existe. */
+function dreamFields(input: DreamInput, achievedAt: string | null) {
+  if (input.goalId && !db.goals.some((g) => g.id === input.goalId)) return null;
+  return {
+    title: input.title,
+    why: input.why,
+    targetDate: input.targetDate ?? null,
+    goalId: input.goalId ?? null,
+    manualProgress: input.manualProgress,
+    achievedAt: input.achieved ? (achievedAt ?? new Date().toISOString()) : null,
   };
 }
 
@@ -586,6 +611,84 @@ export const handlers = [
     }),
   ),
 
+  // ---- sonhos -------------------------------------------------------------------------------
+  http.get(`${API}/dreams`, guarded(() => HttpResponse.json(db.dreams.map(dreamResponse)))),
+  http.get(
+    `${API}/dreams/today`,
+    guarded(({ request }: { request: Request }) => {
+      const dream = dreamOfDay(db, dateParam(request));
+      return dream ? HttpResponse.json(dreamResponse(dream)) : new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.post(
+    `${API}/dreams`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = dreamBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (db.dreams.length >= DREAM_LIMITS.count) {
+        return error(409, 'LIMIT', `O mural comporta até ${DREAM_LIMITS.count} sonhos.`);
+      }
+      const fields = dreamFields(parsed.data, null);
+      if (!fields) return notFound();
+      const created = { id: newId('dream'), createdAt: new Date().toISOString(), ...fields };
+      db.dreams.push(created);
+      return HttpResponse.json(dreamResponse(created), { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/dreams/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const dream = db.dreams.find((d) => d.id === params.id);
+      const parsed = dreamBody.safeParse(await request.json());
+      if (!dream) return notFound();
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const fields = dreamFields(parsed.data, dream.achievedAt);
+      if (!fields) return notFound();
+      Object.assign(dream, fields);
+      return HttpResponse.json(dreamResponse(dream));
+    }),
+  ),
+  http.delete(
+    `${API}/dreams/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      db.dreams = db.dreams.filter((d) => d.id !== params.id);
+      db.dreamImages.delete(String(params.id));
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.put(
+    `${API}/dreams/:id/image`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const dream = db.dreams.find((d) => d.id === params.id);
+      if (!dream) return notFound();
+      const file = (await request.formData()).get('file');
+      if (!(file instanceof Blob) || !(DREAM_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+        return error(400, 'VALIDATION', 'Escolha uma foto em JPEG ou PNG.');
+      }
+      if (file.size > DREAM_LIMITS.imageBytes) {
+        return error(413, 'TOO_LARGE', 'A foto passa de 8 MB.');
+      }
+      const version = (db.dreamImages.get(dream.id)?.version ?? 0) + 1;
+      db.dreamImages.set(dream.id, { body: file, type: file.type, version });
+      return HttpResponse.json(dreamResponse(dream));
+    }),
+  ),
+  http.get(
+    `${API}/dreams/:id/image`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      const image = db.dreamImages.get(String(params.id));
+      if (!image) return notFound();
+      return new HttpResponse(image.body, { headers: { 'Content-Type': image.type } });
+    }),
+  ),
+  http.delete(
+    `${API}/dreams/:id/image`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      db.dreamImages.delete(String(params.id));
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
   // ---- goals --------------------------------------------------------------------------------
   http.get(`${API}/goals`, guarded(() => HttpResponse.json(db.goals.map((g) => goalView(db, g))))),
   http.patch(
@@ -635,6 +738,9 @@ export const handlers = [
       // Apagar o objetivo só solta o vínculo das trilhas.
       for (const track of db.studyTracks) {
         if (track.goalId === params.goalId) track.goalId = null;
+      }
+      for (const dream of db.dreams) {
+        if (dream.goalId === params.goalId) dream.goalId = null;
       }
       return new HttpResponse(null, { status: 204 });
     }),

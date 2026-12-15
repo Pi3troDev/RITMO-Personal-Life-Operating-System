@@ -20,6 +20,7 @@ import {
   type User,
 } from '@ritmo/shared';
 import { addDays, format, subDays, subMonths } from 'date-fns';
+import { createDreamData, type DreamDb } from './dreams';
 import { createStudyData, type StudyDb } from './studies';
 
 const iso = (d: Date) => d.toISOString();
@@ -70,7 +71,7 @@ export interface ProjectRecord {
   createdAt: string;
 }
 
-export interface DemoDb extends StudyDb {
+export interface DemoDb extends StudyDb, DreamDb {
   projects: ProjectRecord[];
   user: User;
   areas: Area[];
@@ -635,6 +636,7 @@ export function createDemoDb(): DemoDb {
 
   return {
     ...createStudyData(now, rng(84)),
+    ...createDreamData(now),
     projects,
     user,
     areas,

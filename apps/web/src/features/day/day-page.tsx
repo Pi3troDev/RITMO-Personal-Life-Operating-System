@@ -21,6 +21,7 @@ import { formatDuration, formatPercent } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
+import { DreamOfDayCard } from './dream-card';
 import { FocusCard } from './focus-card';
 import { GoalsCard } from './goals-card';
 import { HabitsCard } from './habits-card';
@@ -225,6 +226,9 @@ function TodayView() {
           </div>
           <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
             <StudiesCard />
+          </div>
+          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
+            <DreamOfDayCard />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <WeekPreview />
