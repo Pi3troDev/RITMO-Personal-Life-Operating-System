@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { dateSchema, dateTimeSchema, idSchema } from './common';
 import { paletteColorSchema } from './day';
 
-/** Estados de aula e de nó de roadmap: não iniciado / estudando / concluído. */
+/** Estados de uma aula: não iniciado / estudando / concluído. */
 export const learningStatusSchema = z.enum(['not_started', 'in_progress', 'done']);
 export type LearningStatus = z.infer<typeof learningStatusSchema>;
 
@@ -132,93 +132,6 @@ export const studySummarySchema = z.object({
   plannedTopics: z.array(studyTopicSchema),
 });
 export type StudySummary = z.infer<typeof studySummarySchema>;
-
-// ---- Dev Space --------------------------------------------------------------------------------
-
-export const devProjectStatusSchema = z.enum(['idea', 'planned', 'active', 'paused', 'completed']);
-
-export const roadmapNodeSchema = z.object({
-  id: idSchema,
-  devProjectId: idSchema,
-  parentId: idSchema.nullable(),
-  title: z.string(),
-  description: z.string().nullable(),
-  status: learningStatusSchema,
-  position: z.number(),
-});
-export type RoadmapNode = z.infer<typeof roadmapNodeSchema>;
-
-export const devProjectSchema = z.object({
-  id: idSchema,
-  name: z.string(),
-  description: z.string().nullable(),
-  status: devProjectStatusSchema,
-  repoUrl: z.string().nullable(),
-  demoUrl: z.string().nullable(),
-  stack: z.array(z.string()),
-  areaId: idSchema.nullable(),
-  goalId: idSchema.nullable(),
-  roadmapTotal: z.number().int(),
-  roadmapDone: z.number().int(),
-  /** 0–100: nós do roadmap concluídos ÷ total. */
-  progress: z.number().min(0).max(100),
-  createdAt: dateTimeSchema,
-});
-export type DevProject = z.infer<typeof devProjectSchema>;
-
-export const createDevProjectInputSchema = z.object({
-  name: z.string().trim().min(1, 'Dê um nome ao projeto').max(120),
-  description: z.string().max(5000).nullish(),
-  status: devProjectStatusSchema.optional(),
-  repoUrl: z.url().max(500).nullish(),
-  demoUrl: z.url().max(500).nullish(),
-  stack: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
-  areaId: idSchema.nullish(),
-  goalId: idSchema.nullish(),
-});
-export const updateDevProjectInputSchema = createDevProjectInputSchema.partial();
-
-export const devProjectDetailSchema = devProjectSchema.extend({
-  roadmap: z.array(roadmapNodeSchema),
-});
-export type DevProjectDetail = z.infer<typeof devProjectDetailSchema>;
-
-export const createRoadmapNodeInputSchema = z.object({
-  title: z.string().trim().min(1, 'Dê um título ao item').max(200),
-  description: z.string().max(5000).nullish(),
-  parentId: idSchema.nullish(),
-});
-export const updateRoadmapNodeInputSchema = createRoadmapNodeInputSchema.partial().extend({
-  status: learningStatusSchema.optional(),
-  position: z.number().optional(),
-});
-
-export const challengeDifficultySchema = z.enum(['easy', 'medium', 'hard']);
-export const challengeStatusSchema = z.enum(['todo', 'in_progress', 'solved', 'abandoned']);
-
-export const challengeSchema = z.object({
-  id: idSchema,
-  title: z.string(),
-  platform: z.string().nullable(),
-  url: z.string().nullable(),
-  difficulty: challengeDifficultySchema,
-  status: challengeStatusSchema,
-  notes: z.string().nullable(),
-  solvedAt: dateTimeSchema.nullable(),
-  createdAt: dateTimeSchema,
-});
-export type Challenge = z.infer<typeof challengeSchema>;
-
-export const createChallengeInputSchema = z.object({
-  title: z.string().trim().min(1, 'Dê um título ao desafio').max(200),
-  platform: z.string().trim().max(60).nullish(),
-  url: z.url().max(500).nullish(),
-  difficulty: challengeDifficultySchema.optional(),
-  notes: z.string().max(5000).nullish(),
-});
-export const updateChallengeInputSchema = createChallengeInputSchema.partial().extend({
-  status: challengeStatusSchema.optional(),
-});
 
 // ---- Anotações (ideias de dev, reflexões, anotações de leitura…) ------------------------------
 

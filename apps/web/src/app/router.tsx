@@ -14,6 +14,7 @@ const pages = {
   '/objetivos': () => import('@/features/goals/goals-page').then((m) => ({ Component: m.GoalsPage })),
   '/sonhos': () => import('@/features/dreams/dreams-page').then((m) => ({ Component: m.DreamsPage })),
   '/estudos': () => import('@/features/studies/studies-page').then((m) => ({ Component: m.StudiesPage })),
+  '/dev': () => import('@/features/devspace/devspace-page').then((m) => ({ Component: m.DevSpacePage })),
   '/configuracoes': () => import('@/features/profile/profile-page').then((m) => ({ Component: m.ProfilePage })),
   '/financas': () => import('@/features/finance/finance-page').then((m) => ({ Component: m.FinancePage })),
 } as const;
