@@ -36,7 +36,7 @@ Este repositório é um monorepo com:
 | **Hábitos** | Marcação diária, sequências, folgas e gráficos de evolução |
 | **Sonhos** | Mural com fotos que ganham cor conforme o progresso, modo inspiração e um sonho por dia no Meu Dia |
 | **Estudos** | O que foi estudado hoje, cronômetro de foco, trilhas e tópicos, evolução e sugestões de assuntos |
-| **Dev Space** | Mapa de habilidades, diário de bugs, quadro de fluxos e telas, ideias de projetos e vagas |
+| **Dev Space** | Mapa de habilidades, diário de bugs, quadro de fluxos e telas, ideias de projetos, vagas, painel do GitHub e portfólio público (opcional) |
 
 O layout funciona no computador e no celular, com tema escuro e claro.
 
@@ -304,6 +304,8 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / POST / PUT / DELETE | `/dev/jobs` | Candidaturas a vagas e em que etapa estão |
 | GET / POST | `/dev/boards` | Lista e cria quadros de fluxos (até 50) |
 | GET / PUT / DELETE | `/dev/boards/{id}` | Abre, salva ou apaga; salvar por cima de uma versão antiga é recusado (409) |
+| GET / PUT | `/dev/portfolio` | Configura o portfólio (desligado por padrão) |
+| GET | `/public/portfolios/{slug}` | **Pública**, com limite de tentativas: só o que o dono escolheu, sem e-mail; desligado responde 404 |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -343,8 +345,8 @@ Erros seguem o RFC 9457:
 
 ```bash
 cd Api-Ritmo
-./mvnw test                      # 310 testes unitários (rápidos, sem banco)
-./mvnw verify                    # + 186 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw test                      # 314 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 188 testes de integração (Testcontainers) + cobertura + Checkstyle
 ./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
 
 npm test                         # 206 testes do front (Vitest)
@@ -381,7 +383,7 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 - **Módulos sem backend:** Finanças, Inglês, Leitura, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Projetos e Configurações usam a API Spring.
 - **Mural dos Sonhos:** as fotos ficam no banco (depois vão para o S3) e não há como compartilhar o mural.
 - **Estudos:** o cronômetro fica no navegador (sobrevive a recarregar a página, não passa de um aparelho para outro). Não há módulos, aulas nem materiais, e as sugestões são uma lista fixa. A tela edita as sessões dos últimos 30 dias.
-- **Dev Space:** o catálogo de habilidades é fixo; o quadro não tem edição em tempo real com outras pessoas e, no celular, abre só para ver. Painel do GitHub e portfólio público ainda não existem.
+- **Dev Space:** o catálogo de habilidades é fixo; o quadro não tem edição em tempo real com outras pessoas e, no celular, abre só para ver. O painel do GitHub mostra os 10 commits mais recentes de até 8 repositórios, sem mapa anual.
 - **Objetivos:** cada um tem cor, ícone, o motivo e um prazo opcional, e avança por etapas (marcos), por quantidade, por dinheiro guardado ou pela porcentagem que você informa. Hábitos e tarefas podem apontar para um objetivo. Projetos e reservas de finanças ainda não se ligam a ele.
 - **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Em **Evolução** ficam um anel por hábito, a linha mês a mês, os dias da semana mais fortes e o mapa do ano. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. No modo demonstração todos funcionam.
 - **Meu Dia:** a aba *Hoje* traz foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As abas *Semana* e *Mês* mostram o que aconteceu, sem nota nem meta.

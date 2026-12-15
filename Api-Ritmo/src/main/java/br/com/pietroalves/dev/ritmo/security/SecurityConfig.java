@@ -83,6 +83,8 @@ public class SecurityConfig {
                         // Volta do Google: é uma navegação do navegador, sem token. A prova de quem é vem do state.
                         .requestMatchers(HttpMethod.GET, "/api/v1/integrations/google/callback").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/integrations/github/callback").permitAll()
+                        // Portfólio público: só leitura, e só o que o dono ligou.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/portfolios/*").permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
