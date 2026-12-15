@@ -1,4 +1,4 @@
-import { Briefcase, Bug, Lightbulb, Network, Sparkles } from 'lucide-react';
+import { Briefcase, Bug, Lightbulb, Network, Sparkles, GitBranch, Globe } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
@@ -7,6 +7,8 @@ import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import { BugsView } from './bugs-view';
 import { IdeasView } from './ideas-view';
 import { JobsView } from './jobs-view';
+import { GithubView } from './github-view';
+import { PortfolioView } from './portfolio-view';
 import { SkillsView } from './skills-view';
 
 /** O editor de quadros é pesado: só é baixado quando a aba é aberta. */
@@ -14,7 +16,7 @@ const BoardsView = lazy(() =>
   import('@/features/boards/boards-view').then((m) => ({ default: m.BoardsView })),
 );
 
-type View = 'habilidades' | 'bugs' | 'quadros' | 'ideias' | 'vagas';
+type View = 'habilidades' | 'bugs' | 'quadros' | 'ideias' | 'vagas' | 'github' | 'portfolio';
 
 const VIEWS: ViewTab<View>[] = [
   {
@@ -57,6 +59,22 @@ const VIEWS: ViewTab<View>[] = [
     tone: 'var(--violet)',
     to: '/dev?aba=vagas',
   },
+  {
+    value: 'github',
+    label: 'GitHub',
+    hint: 'Seus repositórios',
+    icon: GitBranch,
+    tone: 'var(--primary)',
+    to: '/dev?aba=github',
+  },
+  {
+    value: 'portfolio',
+    label: 'Portfólio',
+    hint: 'Sua página',
+    icon: Globe,
+    tone: 'var(--sky)',
+    to: '/dev?aba=portfolio',
+  },
 ];
 
 export function DevSpacePage() {
@@ -69,8 +87,8 @@ export function DevSpacePage() {
         title="Dev Space"
         description="O que você sabe, o que já resolveu e o que quer construir."
       />
-      {/* Cinco abas numa linha só quando há largura para isso. */}
-      <div className="mb-6 xl:[&>nav]:grid-cols-5">
+      {/* Sete abas: duas linhas quando há largura. */}
+      <div className="mb-6 xl:[&>nav]:grid-cols-4">
         <ViewTabs label="Seções do Dev Space" views={VIEWS} current={view} />
       </div>
       {view === 'bugs' ? (
@@ -83,6 +101,10 @@ export function DevSpacePage() {
         <IdeasView />
       ) : view === 'vagas' ? (
         <JobsView />
+      ) : view === 'github' ? (
+        <GithubView />
+      ) : view === 'portfolio' ? (
+        <PortfolioView />
       ) : (
         <SkillsView />
       )}

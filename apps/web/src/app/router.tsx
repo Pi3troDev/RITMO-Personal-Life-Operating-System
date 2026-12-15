@@ -28,6 +28,12 @@ const moduleRoutes = ALL_NAV_ITEMS.map((item) => {
 
 export const router = createBrowserRouter([
   {
+    path: '/p/:slug',
+    errorElement: <RouteError />,
+    lazy: () =>
+      import('@/features/portfolio/public-page').then((m) => ({ Component: m.PublicPortfolioPage })),
+  },
+  {
     element: <GuestOnly />,
     children: [
       {

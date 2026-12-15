@@ -176,3 +176,35 @@ export const devJobInputSchema = z.object({
   notes: z.string().max(4000, 'As anotações passam de 4000 caracteres.').default(''),
 });
 export type DevJobInput = z.infer<typeof devJobInputSchema>;
+
+// ---- Portfólio público ------------------------------------------------------------------------
+export const portfolioSettingsSchema = z.object({
+  slug: z.string(),
+  enabled: z.boolean(),
+  displayName: z.string(),
+  headline: z.string(),
+  bio: z.string(),
+  githubUrl: z.string(),
+  linkedinUrl: z.string(),
+  showSkills: z.boolean(),
+  projectIds: z.array(z.string()),
+});
+export type PortfolioSettings = z.infer<typeof portfolioSettingsSchema>;
+
+export const publicPortfolioSchema = z.object({
+  displayName: z.string(),
+  headline: z.string(),
+  bio: z.string(),
+  githubUrl: z.string(),
+  linkedinUrl: z.string(),
+  skills: z.array(z.object({ area: z.string(), name: z.string() })),
+  projects: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string().nullable(),
+      siteUrl: z.string().nullable(),
+      repositoryUrl: z.string().nullable(),
+    }),
+  ),
+});
+export type PublicPortfolio = z.infer<typeof publicPortfolioSchema>;

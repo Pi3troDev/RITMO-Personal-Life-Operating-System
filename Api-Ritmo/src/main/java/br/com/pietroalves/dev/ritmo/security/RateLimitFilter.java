@@ -24,6 +24,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Set<String> LIMITED_PATHS =
             Set.of("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh");
 
+    private static final String PUBLIC_PREFIX = "/api/v1/public/";
+
     private final RateLimiter rateLimiter;
 
     public RateLimitFilter(RateLimiter rateLimiter) {
@@ -32,6 +34,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        if (request.getRequestURI().startsWith(PUBLIC_PREFIX)) {
+            return false;
+        }
         return !HttpMethod.POST.matches(request.getMethod()) || !LIMITED_PATHS.contains(request.getRequestURI());
     }
 
@@ -39,7 +44,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String key = request.getRemoteAddr() + "|" + request.getRequestURI();
+        // Uma chave só para todas as páginas públicas: tentar adivinhar endereços não ganha cota nova.
+        String path = request.getRequestURI().startsWith(PUBLIC_PREFIX) ? PUBLIC_PREFIX : request.getRequestURI();
+        String key = request.getRemoteAddr() + "|" + path;
         if (rateLimiter.tryAcquire(key)) {
             chain.doFilter(request, response);
             return;

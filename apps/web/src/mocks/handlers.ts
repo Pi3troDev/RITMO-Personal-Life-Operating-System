@@ -55,6 +55,7 @@ import {
   projectView,
 } from './domain';
 import { boardHandlers } from './boards';
+import { portfolioHandlers } from './portfolio';
 import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
@@ -285,6 +286,7 @@ let postIts: PostIt[] = [];
 
 export const handlers = [
   ...boardHandlers,
+  ...portfolioHandlers,
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
