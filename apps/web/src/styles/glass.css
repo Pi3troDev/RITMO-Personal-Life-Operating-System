@@ -22,25 +22,26 @@
   height: 52vmax;
   border-radius: 50%;
   opacity: var(--aurora-opacity);
-  filter: blur(90px);
+  /* Sem `filter: blur`: o degradê já é macio, e desfocar 4 bolhas gigantes que se mexem refazia o
+     desfoque a cada quadro (a tela caía para ~9 quadros por segundo sem placa de vídeo). */
   will-change: transform;
   animation: aurora-drift 32s ease-in-out infinite alternate;
 }
 
 .aurora > i:nth-child(1) {
-  background: var(--aurora-1);
+  background: radial-gradient(closest-side, var(--aurora-1), transparent);
   left: -14vmax;
   top: -18vmax;
 }
 .aurora > i:nth-child(2) {
-  background: var(--aurora-2);
+  background: radial-gradient(closest-side, var(--aurora-2), transparent);
   right: -16vmax;
   top: -10vmax;
   animation-duration: 38s;
   animation-delay: -9s;
 }
 .aurora > i:nth-child(3) {
-  background: var(--aurora-3);
+  background: radial-gradient(closest-side, var(--aurora-3), transparent);
   left: 18vmax;
   bottom: -26vmax;
   width: 44vmax;
@@ -49,7 +50,7 @@
   animation-delay: -18s;
 }
 .aurora > i:nth-child(4) {
-  background: var(--aurora-4);
+  background: radial-gradient(closest-side, var(--aurora-4), transparent);
   right: -12vmax;
   bottom: -16vmax;
   width: 40vmax;
