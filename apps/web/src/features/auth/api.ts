@@ -2,6 +2,7 @@ import { authSessionSchema, type LoginInput, type RegisterInput } from '@ritmo/s
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, setAccessToken, setSessionExpiredHandler } from '@/lib/http';
 import { useEffect } from 'react';
+import { clearTimer } from '@/features/studies/timer';
 
 export const sessionKey = ['session'] as const;
 
@@ -66,6 +67,7 @@ export function useLogout() {
     mutationFn: () => api.post('/auth/logout'),
     onSettled: () => {
       setAccessToken(null);
+      clearTimer();
       queryClient.clear();
       queryClient.setQueryData(sessionKey, null);
     },

@@ -33,6 +33,7 @@ import { QuickAdd } from './quick-add';
 import { quoteOfTheDay } from './quotes';
 import { ReflectionCard } from './reflection-card';
 import { Shortcuts } from './shortcuts';
+import { StudiesCard } from './studies-card';
 import { Timeline } from './timeline';
 import { ViewSwitcher } from './view-switcher';
 
@@ -221,6 +222,9 @@ function TodayView() {
           </div>
           <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
             <GoalsCard />
+          </div>
+          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
+            <StudiesCard />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <WeekPreview />

@@ -22,7 +22,14 @@ export function ViewTabs<T extends string>({
   current: T;
 }) {
   return (
-    <nav aria-label={label} className={cn('grid gap-2 sm:gap-3', views.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+    <nav aria-label={label} className={cn(
+        'grid gap-2 sm:gap-3',
+        views.length === 2
+          ? 'grid-cols-2'
+          : views.length === 4
+            ? 'grid-cols-2 lg:grid-cols-4'
+            : 'grid-cols-3',
+      )}>
       {views.map(({ value, label: name, hint, icon: Icon, tone, to }) => {
         const active = value === current;
         return (

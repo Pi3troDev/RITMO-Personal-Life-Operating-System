@@ -23,6 +23,13 @@ import {
   type GoalInput,
   upsertReflectionInputSchema,
   upsertBudgetInputSchema,
+  studySessionInputSchema,
+  studyTopicInputSchema,
+  studyTrackInputSchema,
+  STUDY_LIMITS,
+  type StudySessionInput,
+  type StudyTopicInput,
+  type StudyTrackInput,
   type Task,
 } from '@ritmo/shared';
 import { eachDayOfInterval, format } from 'date-fns';
@@ -38,6 +45,12 @@ import {
   projectView,
 } from './domain';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
+import {
+  studySessionsBetween,
+  studySummary,
+  studyTrackView,
+  type StudyTrackRecord,
+} from './studies';
 
 /** Os campos do formulário no formato guardado. */
 function habitFields(input: HabitInput) {
@@ -88,6 +101,63 @@ function newGoal(input: GoalInput): Goal {
     createdAt: new Date().toISOString(),
   };
 }
+
+/** Como a API: campos desconhecidos são rejeitados. */
+const trackBody = studyTrackInputSchema.strict();
+const topicBody = studyTopicInputSchema.strict();
+const sessionBody = studySessionInputSchema.strict();
+
+/** Os campos da trilha no formato guardado; `null` quando o objetivo não existe. */
+function trackFields(input: StudyTrackInput, color: StudyTrackRecord['color']) {
+  if (input.goalId && !db.goals.some((g) => g.id === input.goalId)) return null;
+  return {
+    name: input.name,
+    description: input.description ?? null,
+    color: input.color ?? color,
+    goalId: input.goalId ?? null,
+    weeklyTargetMinutes: input.weeklyTargetMinutes ?? null,
+    status: input.status ?? ('active' as const),
+  };
+}
+
+function topicFields(input: StudyTopicInput, completedAt: string | null) {
+  const status = input.status ?? ('planned' as const);
+  return {
+    title: input.title,
+    status,
+    plannedFor: input.plannedFor ?? null,
+    link: input.link ?? null,
+    completedAt: status === 'done' ? (completedAt ?? new Date().toISOString()) : null,
+  };
+}
+
+/** Confere trilha, tópico e data como a API faz. Devolve os campos ou a resposta de erro. */
+function sessionFields(input: StudySessionInput) {
+  if (input.date > toDateKey(new Date())) {
+    return { error: error(400, 'VALIDATION', 'A data não pode estar no futuro.') };
+  }
+  const topic = input.topicId ? db.studyTopics.find((t) => t.id === input.topicId) : undefined;
+  if (input.topicId && !topic) return { error: notFound() };
+  if (topic && input.trackId && topic.trackId !== input.trackId) {
+    return { error: error(400, 'VALIDATION', 'O tópico é de outra trilha.') };
+  }
+  const trackId = topic?.trackId ?? input.trackId ?? null;
+  if (trackId && !db.studyTracks.some((t) => t.id === trackId)) return { error: notFound() };
+  if (topic?.status === 'planned') topic.status = 'studying';
+  return {
+    fields: {
+      trackId,
+      topicId: topic?.id ?? null,
+      date: input.date,
+      minutes: input.minutes,
+      title: input.title,
+      notes: input.notes ?? '',
+    },
+  };
+}
+
+const dateParam = (request: Request) =>
+  new URL(request.url).searchParams.get('date') ?? toDateKey(new Date());
 
 /** Cada hábito aponta para no máximo um objetivo; lista omitida mantém os vínculos. */
 function linkHabits(goalId: string, habitIds: string[] | undefined) {
@@ -562,6 +632,10 @@ export const handlers = [
     `${API}/goals/:goalId`,
     guarded(({ params }: { params: Record<string, unknown> }) => {
       db.goals = db.goals.filter((g) => g.id !== params.goalId);
+      // Apagar o objetivo só solta o vínculo das trilhas.
+      for (const track of db.studyTracks) {
+        if (track.goalId === params.goalId) track.goalId = null;
+      }
       return new HttpResponse(null, { status: 204 });
     }),
   ),
@@ -599,6 +673,155 @@ export const handlers = [
       const goal = db.goals.find((g) => g.id === params.goalId);
       if (!goal) return notFound();
       goal.milestones = goal.milestones.filter((m) => m.id !== params.milestoneId);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+
+  // ---- estudos ------------------------------------------------------------------------------
+  http.get(
+    `${API}/studies/summary`,
+    guarded(({ request }: { request: Request }) =>
+      HttpResponse.json(studySummary(db, dateParam(request))),
+    ),
+  ),
+  http.get(
+    `${API}/studies/tracks`,
+    guarded(({ request }: { request: Request }) =>
+      HttpResponse.json(db.studyTracks.map((t) => studyTrackView(db, t, dateParam(request)))),
+    ),
+  ),
+  http.post(
+    `${API}/studies/tracks`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = trackBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      if (db.studyTracks.length >= STUDY_LIMITS.tracks) {
+        return error(400, 'LIMIT', `O limite é de ${STUDY_LIMITS.tracks} trilhas.`);
+      }
+      const fields = trackFields(parsed.data, 'jade');
+      if (!fields) return notFound();
+      const created = { ...fields, id: newId('study'), createdAt: new Date().toISOString() };
+      db.studyTracks.push(created);
+      return HttpResponse.json(studyTrackView(db, created, toDateKey(new Date())), { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/studies/tracks/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = trackBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const track = db.studyTracks.find((t) => t.id === params.id);
+      const fields = track && trackFields(parsed.data, track.color);
+      if (!track || !fields) return notFound();
+      Object.assign(track, fields);
+      return HttpResponse.json(studyTrackView(db, track, toDateKey(new Date())));
+    }),
+  ),
+  http.delete(
+    `${API}/studies/tracks/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      if (!db.studyTracks.some((t) => t.id === params.id)) return notFound();
+      db.studyTracks = db.studyTracks.filter((t) => t.id !== params.id);
+      db.studyTopics = db.studyTopics.filter((t) => t.trackId !== params.id);
+      // As sessões ficam: o tempo estudado continua valendo.
+      for (const session of db.studySessions) {
+        if (session.trackId === params.id) Object.assign(session, { trackId: null, topicId: null });
+      }
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.get(
+    `${API}/studies/topics`,
+    guarded(({ request }: { request: Request }) => {
+      const trackId = new URL(request.url).searchParams.get('trackId');
+      return HttpResponse.json(db.studyTopics.filter((t) => !trackId || t.trackId === trackId));
+    }),
+  ),
+  http.post(
+    `${API}/studies/tracks/:trackId/topics`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = topicBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const trackId = String(params.trackId);
+      if (!db.studyTracks.some((t) => t.id === trackId)) return notFound();
+      if (db.studyTopics.filter((t) => t.trackId === trackId).length >= STUDY_LIMITS.topicsPerTrack) {
+        return error(400, 'LIMIT', `O limite é de ${STUDY_LIMITS.topicsPerTrack} tópicos por trilha.`);
+      }
+      const created = {
+        ...topicFields(parsed.data, null),
+        id: newId('topic'),
+        trackId,
+        createdAt: new Date().toISOString(),
+      };
+      db.studyTopics.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/studies/topics/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = topicBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const topic = db.studyTopics.find((t) => t.id === params.id);
+      if (!topic) return notFound();
+      Object.assign(topic, topicFields(parsed.data, topic.completedAt));
+      return HttpResponse.json(topic);
+    }),
+  ),
+  http.delete(
+    `${API}/studies/topics/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      if (!db.studyTopics.some((t) => t.id === params.id)) return notFound();
+      db.studyTopics = db.studyTopics.filter((t) => t.id !== params.id);
+      for (const session of db.studySessions) {
+        if (session.topicId === params.id) session.topicId = null;
+      }
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.get(
+    `${API}/studies/sessions`,
+    guarded(({ request }: { request: Request }) => {
+      const query = new URL(request.url).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '9999';
+      return HttpResponse.json(studySessionsBetween(db, from, to));
+    }),
+  ),
+  http.post(
+    `${API}/studies/sessions`,
+    guarded(async ({ request }: { request: Request }) => {
+      const parsed = sessionBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const result = sessionFields(parsed.data);
+      if (!result.fields) return result.error;
+      const created = {
+        ...result.fields,
+        id: newId('study-session'),
+        createdAt: new Date().toISOString(),
+      };
+      db.studySessions.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+  ),
+  http.put(
+    `${API}/studies/sessions/:id`,
+    guarded(async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+      const parsed = sessionBody.safeParse(await request.json());
+      if (!parsed.success) return invalid(parsed.error.issues);
+      const session = db.studySessions.find((s) => s.id === params.id);
+      if (!session) return notFound();
+      const result = sessionFields(parsed.data);
+      if (!result.fields) return result.error;
+      Object.assign(session, result.fields);
+      return HttpResponse.json(session);
+    }),
+  ),
+  http.delete(
+    `${API}/studies/sessions/:id`,
+    guarded(({ params }: { params: Record<string, unknown> }) => {
+      if (!db.studySessions.some((s) => s.id === params.id)) return notFound();
+      db.studySessions = db.studySessions.filter((s) => s.id !== params.id);
       return new HttpResponse(null, { status: 204 });
     }),
   ),
