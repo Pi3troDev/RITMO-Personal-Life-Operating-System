@@ -1,20 +1,10 @@
 import { z } from 'zod';
 import { dateSchema, dateTimeSchema, idSchema } from './common';
+import { paletteColorSchema } from './day';
 
 /** Estados de aula e de nó de roadmap: não iniciado / estudando / concluído. */
 export const learningStatusSchema = z.enum(['not_started', 'in_progress', 'done']);
 export type LearningStatus = z.infer<typeof learningStatusSchema>;
-
-export const resourceTypeSchema = z.enum([
-  'link',
-  'video',
-  'article',
-  'documentation',
-  'book',
-  'file',
-  'other',
-]);
-export type ResourceType = z.infer<typeof resourceTypeSchema>;
 
 export const noteScopeSchema = z.enum([
   'general',
@@ -28,125 +18,120 @@ export const noteScopeSchema = z.enum([
 export type NoteScope = z.infer<typeof noteScopeSchema>;
 
 // ---- Estudos ---------------------------------------------------------------------------------
+// Trilha: um assunto grande. Tópico: algo que se planeja estudar dentro dela. Sessão: o que foi
+// estudado num dia, com os minutos. Contrato de `/api/v1/studies`; o PUT substitui todos os campos.
 
-export const studyTrackKindSchema = z.enum(['track', 'course']);
-export const studyTrackStatusSchema = z.enum(['not_started', 'in_progress', 'paused', 'completed']);
+export const STUDY_LIMITS = { tracks: 50, topicsPerTrack: 200 } as const;
+
+export const studyTrackStatusSchema = z.enum(['active', 'paused', 'completed']);
 export type StudyTrackStatus = z.infer<typeof studyTrackStatusSchema>;
+
+export const studyTopicStatusSchema = z.enum(['planned', 'studying', 'done']);
+export type StudyTopicStatus = z.infer<typeof studyTopicStatusSchema>;
 
 export const studyTrackSchema = z.object({
   id: idSchema,
   name: z.string(),
-  kind: studyTrackKindSchema,
-  status: studyTrackStatusSchema,
   description: z.string().nullable(),
-  provider: z.string().nullable(),
-  url: z.string().nullable(),
-  areaId: idSchema.nullable(),
+  color: paletteColorSchema,
   goalId: idSchema.nullable(),
   weeklyTargetMinutes: z.number().int().positive().nullable(),
-  startedAt: dateSchema.nullable(),
-  completedAt: dateTimeSchema.nullable(),
-  lessonsTotal: z.number().int(),
-  lessonsDone: z.number().int(),
-  /** 0–100: aulas concluídas ÷ aulas da trilha. */
-  progress: z.number().min(0).max(100),
-  minutesStudied: z.number().int(),
-  minutesThisWeek: z.number().int(),
+  status: studyTrackStatusSchema,
+  minutesTotal: z.number().int().nonnegative(),
+  /** Minutos na semana (de segunda a domingo) da data pedida. */
+  minutesThisWeek: z.number().int().nonnegative(),
+  topicsTotal: z.number().int().nonnegative(),
+  topicsDone: z.number().int().nonnegative(),
   createdAt: dateTimeSchema,
 });
 export type StudyTrack = z.infer<typeof studyTrackSchema>;
 
-export const createStudyTrackInputSchema = z.object({
+export const studyTrackInputSchema = z.object({
   name: z.string().trim().min(1, 'Dê um nome à trilha').max(120),
-  kind: studyTrackKindSchema.optional(),
-  description: z.string().max(5000).nullish(),
-  provider: z.string().trim().max(80).nullish(),
-  url: z.url().max(500).nullish(),
-  areaId: idSchema.nullish(),
+  description: z.string().max(2000).nullish(),
+  color: paletteColorSchema.optional(),
   goalId: idSchema.nullish(),
   weeklyTargetMinutes: z
     .number()
     .int()
-    .positive()
-    .max(7 * 24 * 60)
+    .min(1, 'A meta precisa ser de pelo menos 1 minuto')
+    .max(7 * 24 * 60, 'A meta passa do tempo que a semana tem')
     .nullish(),
-});
-export type CreateStudyTrackInput = z.infer<typeof createStudyTrackInputSchema>;
-
-export const updateStudyTrackInputSchema = createStudyTrackInputSchema.partial().extend({
   status: studyTrackStatusSchema.optional(),
 });
-export type UpdateStudyTrackInput = z.infer<typeof updateStudyTrackInputSchema>;
+export type StudyTrackInput = z.infer<typeof studyTrackInputSchema>;
 
-export const studyModuleSchema = z.object({
+export const studyTopicSchema = z.object({
   id: idSchema,
   trackId: idSchema,
-  name: z.string(),
-  position: z.number(),
-});
-export type StudyModule = z.infer<typeof studyModuleSchema>;
-
-export const createStudyModuleInputSchema = z.object({
-  name: z.string().trim().min(1, 'Dê um nome ao módulo').max(120),
-});
-export const updateStudyModuleInputSchema = createStudyModuleInputSchema
-  .partial()
-  .extend({ position: z.number().optional() });
-
-export const lessonSchema = z.object({
-  id: idSchema,
-  trackId: idSchema,
-  moduleId: idSchema.nullable(),
   title: z.string(),
-  status: learningStatusSchema,
-  durationMinutes: z.number().int().positive().nullable(),
-  notes: z.string().nullable(),
-  position: z.number(),
+  status: studyTopicStatusSchema,
+  plannedFor: dateSchema.nullable(),
+  link: z.string().nullable(),
+  /** Preenchido pelo servidor ao concluir. */
   completedAt: dateTimeSchema.nullable(),
-});
-export type Lesson = z.infer<typeof lessonSchema>;
-
-export const createLessonInputSchema = z.object({
-  title: z.string().trim().min(1, 'Dê um título à aula').max(200),
-  moduleId: idSchema.nullish(),
-  durationMinutes: z
-    .number()
-    .int()
-    .positive()
-    .max(24 * 60)
-    .nullish(),
-  notes: z.string().max(5000).nullish(),
-});
-export const updateLessonInputSchema = createLessonInputSchema.partial().extend({
-  status: learningStatusSchema.optional(),
-  position: z.number().optional(),
-});
-
-export const resourceSchema = z.object({
-  id: idSchema,
-  trackId: idSchema.nullable(),
-  title: z.string(),
-  type: resourceTypeSchema,
-  url: z.string().nullable(),
-  notes: z.string().nullable(),
   createdAt: dateTimeSchema,
 });
-export type Resource = z.infer<typeof resourceSchema>;
+export type StudyTopic = z.infer<typeof studyTopicSchema>;
 
-export const createResourceInputSchema = z.object({
-  title: z.string().trim().min(1, 'Dê um título ao material').max(200),
-  type: resourceTypeSchema.optional(),
-  url: z.url().max(500).nullish(),
-  notes: z.string().max(5000).nullish(),
+export const studyTopicInputSchema = z.object({
+  title: z.string().trim().min(1, 'Dê um título ao tópico').max(200),
+  status: studyTopicStatusSchema.optional(),
+  plannedFor: dateSchema.nullish(),
+  link: z
+    .url({ protocol: /^https?$/, error: 'O link precisa começar com http:// ou https://' })
+    .max(500)
+    .nullish(),
 });
-export const updateResourceInputSchema = createResourceInputSchema.partial();
+export type StudyTopicInput = z.infer<typeof studyTopicInputSchema>;
 
-export const studyTrackDetailSchema = studyTrackSchema.extend({
-  modules: z.array(studyModuleSchema),
-  lessons: z.array(lessonSchema),
-  resources: z.array(resourceSchema),
+export const studySessionSchema = z.object({
+  id: idSchema,
+  trackId: idSchema.nullable(),
+  topicId: idSchema.nullable(),
+  date: dateSchema,
+  minutes: z.number().int().positive(),
+  title: z.string(),
+  notes: z.string(),
+  createdAt: dateTimeSchema,
 });
-export type StudyTrackDetail = z.infer<typeof studyTrackDetailSchema>;
+export type StudySession = z.infer<typeof studySessionSchema>;
+
+export const studySessionInputSchema = z.object({
+  title: z.string().trim().min(1, 'Conte o que você estudou').max(200),
+  trackId: idSchema.nullish(),
+  /** Sem `trackId`, o servidor usa a trilha do tópico. */
+  topicId: idSchema.nullish(),
+  minutes: z
+    .number('Informe os minutos')
+    .int('Use minutos inteiros')
+    .min(1, 'Informe pelo menos 1 minuto')
+    .max(24 * 60, 'Um dia tem no máximo 1440 minutos'),
+  date: dateSchema,
+  notes: z.string().max(4000).optional(),
+});
+export type StudySessionInput = z.infer<typeof studySessionInputSchema>;
+
+export const studyDaySchema = z.object({
+  date: dateSchema,
+  minutes: z.number().int().nonnegative(),
+});
+export type StudyDay = z.infer<typeof studyDaySchema>;
+
+export const studySummarySchema = z.object({
+  date: dateSchema,
+  minutesToday: z.number().int().nonnegative(),
+  minutesThisWeek: z.number().int().nonnegative(),
+  /** Soma das metas das trilhas ativas; 0 quando nenhuma tem meta. */
+  weeklyTargetMinutes: z.number().int().nonnegative(),
+  streakDays: z.number().int().nonnegative(),
+  /** Os últimos 84 dias até `date`, todos presentes, do mais antigo para o mais novo. */
+  days: z.array(studyDaySchema),
+  sessionsToday: z.array(studySessionSchema),
+  /** Tópicos não concluídos que estão em estudo ou planejados até `date`. */
+  plannedTopics: z.array(studyTopicSchema),
+});
+export type StudySummary = z.infer<typeof studySummarySchema>;
 
 // ---- Dev Space --------------------------------------------------------------------------------
 

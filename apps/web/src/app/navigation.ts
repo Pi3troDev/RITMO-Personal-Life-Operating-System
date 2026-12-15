@@ -71,7 +71,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
     label: 'Desenvolvimento',
     tone: 'sky',
     items: [
-      { path: '/estudos', label: 'Estudos', icon: GraduationCap, phase: 3, ready: false, description: 'Trilhas, aulas, sessões com cronômetro e metas semanais.' },
+      { path: '/estudos', label: 'Estudos', icon: GraduationCap, phase: 3, ready: true, description: 'O que estudar, sessões com cronômetro e metas semanais.' },
       { path: '/dev', label: 'Dev Space', icon: Code, phase: 3, ready: false, description: 'Projetos, roadmaps, cursos e portfólio.' },
       { path: '/ingles', label: 'Inglês', icon: Languages, phase: 3, ready: false, description: 'Vocabulário, frases e prática de listening, reading, speaking e writing.' },
       { path: '/leitura', label: 'Leitura', icon: BookOpen, phase: 3, ready: false, description: 'Sua biblioteca pessoal, progresso e citações.' },
@@ -111,6 +111,7 @@ const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
   '/agenda',
   '/habitos',
   '/objetivos',
+  '/estudos',
   '/projetos',
   '/configuracoes',
 ]);

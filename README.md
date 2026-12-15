@@ -11,7 +11,7 @@ Este repositório é um monorepo com:
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
 > **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
-> projetos** (com Google Calendar e GitHub opcionais), **Hábitos** e **Objetivos**. Os demais módulos (Finanças, Estudos…) têm tela pronta,
+> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos** e **Estudos**. Os demais módulos (Finanças, Inglês…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -34,6 +34,7 @@ Este repositório é um monorepo com:
 | **Projetos** | Progresso calculado pelas tarefas, links, logo e atividade do repositório no GitHub |
 | **Objetivos** | Avanço por marcos, quantidade, dinheiro guardado ou porcentagem, ligados a hábitos e tarefas |
 | **Hábitos** | Marcação diária, sequências, folgas e gráficos de evolução |
+| **Estudos** | O que foi estudado hoje, cronômetro de foco, trilhas e tópicos, evolução e sugestões de assuntos |
 
 O layout funciona no computador e no celular, com tema escuro e claro.
 
@@ -133,6 +134,7 @@ br.com.pietroalves.dev.ritmo
 ├─ task/      quadro Kanban e tarefas
 ├─ habit/     hábitos, registros diários e sequências
 ├─ goal/      objetivos, marcos e progresso
+├─ study/     trilhas, tópicos e sessões de estudo
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
 ├─ google/    conexão (opcional, só leitura) com o Google Calendar
@@ -280,6 +282,13 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | PUT | `/goals/{id}/progress` | Atualiza o número atual (ou a porcentagem informada) |
 | POST | `/goals/{id}/milestones` | Acrescenta um marco (até 50 por objetivo) |
 | PATCH / DELETE | `/goals/{id}/milestones/{milestoneId}` | Conclui, edita ou apaga um marco |
+| GET / POST | `/studies/tracks` | Lista (com o tempo da semana) e cria trilhas (até 50 por conta) |
+| PUT / DELETE | `/studies/tracks/{id}` | Edita ou apaga; apagar leva os tópicos e mantém o tempo estudado |
+| POST | `/studies/tracks/{id}/topics` | Acrescenta um tópico (até 200 por trilha) |
+| GET / PUT / DELETE | `/studies/topics`, `/studies/topics/{id}` | Lista, edita ou apaga tópicos |
+| GET / POST | `/studies/sessions` | Sessões de um período (1 a 400 dias) e registro (até 50 por dia; data futura é recusada) |
+| PUT / DELETE | `/studies/sessions/{id}` | Corrige ou apaga uma sessão |
+| GET | `/studies/summary?date=` | Hoje, semana contra a meta, dias seguidos, últimos 84 dias e o que está planejado |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -319,16 +328,16 @@ Erros seguem o RFC 9457:
 
 ```bash
 cd Api-Ritmo
-./mvnw test                      # 265 testes unitários (rápidos, sem banco)
-./mvnw verify                    # + 97 testes de integração (Testcontainers) + cobertura + Checkstyle
+./mvnw test                      # 271 testes unitários (rápidos, sem banco)
+./mvnw verify                    # + 109 testes de integração (Testcontainers) + cobertura + Checkstyle
 ./mvnw verify -Pquality          # + SpotBugs e OWASP dependency-check
 
-npm test                         # 124 testes do front (Vitest)
+npm test                         # 145 testes do front (Vitest)
 npm run typecheck && npm run lint
 ```
 
 - Os testes de integração sobem um **PostgreSQL 17 de verdade** em contêiner (Testcontainers). Precisa de Docker rodando.
-- **JaCoCo** reprova o build se a cobertura de linhas ficar abaixo de **90%** (hoje ~97%).
+- **JaCoCo** reprova o build se a cobertura de linhas ficar abaixo de **90%** (hoje ~98%).
 - **Checkstyle** (`Api-Ritmo/config/checkstyle.xml`) roda no `verify`, inclusive sobre os testes.
 - **SpotBugs** (perfil `quality`): análise estática de bugs.
 - **OWASP dependency-check** (perfil `quality`): falha com vulnerabilidade de severidade ≥ 7. Use `NVD_API_KEY` para baixar a base sem demora.
@@ -355,7 +364,8 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Finanças, Estudos, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Projetos e Configurações usam a API Spring.
+- **Módulos sem backend:** Finanças, Inglês, Leitura, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Estudos, Projetos e Configurações usam a API Spring.
+- **Estudos:** o cronômetro fica no navegador (sobrevive a recarregar a página, não passa de um aparelho para outro). Não há módulos, aulas nem materiais, e as sugestões são uma lista fixa. A tela edita as sessões dos últimos 30 dias.
 - **Objetivos:** cada um tem cor, ícone, o motivo e um prazo opcional, e avança por etapas (marcos), por quantidade, por dinheiro guardado ou pela porcentagem que você informa. Hábitos e tarefas podem apontar para um objetivo. Projetos e reservas de finanças ainda não se ligam a ele.
 - **Hábitos:** todos aparecem em cartões (os de hoje primeiro) e um toque marca o dia; cada hábito tem a própria página, com números e calendário; a tabela do mês corrige o passado. Em **Evolução** ficam um anel por hábito, a linha mês a mês, os dias da semana mais fortes e o mapa do ano. Folga não conta nem quebra a sequência, e mudar os dias ou pausar não reescreve o que já passou. No modo demonstração todos funcionam.
 - **Meu Dia:** a aba *Hoje* traz foco, linha do tempo, tarefas atrasadas, atalhos, uma frase por dia (365, em `apps/web/src/features/day/quotes.ts`), humor e reflexão, post-its e os projetos em andamento (até 3). As abas *Semana* e *Mês* mostram o que aconteceu, sem nota nem meta.
