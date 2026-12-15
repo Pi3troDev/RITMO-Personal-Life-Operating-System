@@ -154,64 +154,6 @@ export const createNoteInputSchema = z.object({
 });
 export const updateNoteInputSchema = createNoteInputSchema.partial();
 
-// ---- Inglês -----------------------------------------------------------------------------------
-
-export const vocabularyKindSchema = z.enum(['word', 'phrase']);
-export const vocabularyStatusSchema = z.enum(['new', 'learning', 'mastered']);
-
-export const vocabularyItemSchema = z.object({
-  id: idSchema,
-  kind: vocabularyKindSchema,
-  term: z.string(),
-  meaning: z.string(),
-  example: z.string().nullable(),
-  status: vocabularyStatusSchema,
-  tags: z.array(z.string()),
-  reviewCount: z.number().int(),
-  lastReviewedAt: dateTimeSchema.nullable(),
-  /** Reservado para a revisão espaçada (fora da primeira versão): hoje nunca é preenchido. */
-  nextReviewAt: dateTimeSchema.nullable(),
-  createdAt: dateTimeSchema,
-});
-export type VocabularyItem = z.infer<typeof vocabularyItemSchema>;
-
-export const createVocabularyInputSchema = z.object({
-  kind: vocabularyKindSchema.optional(),
-  term: z.string().trim().min(1, 'Informe a palavra ou frase').max(200),
-  meaning: z.string().trim().min(1, 'Informe o significado').max(500),
-  example: z.string().max(500).nullish(),
-  tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
-});
-export const updateVocabularyInputSchema = createVocabularyInputSchema.partial().extend({
-  status: vocabularyStatusSchema.optional(),
-});
-
-export const listVocabularyQuerySchema = z.object({
-  kind: vocabularyKindSchema.optional(),
-  status: vocabularyStatusSchema.optional(),
-  q: z.string().trim().max(100).optional(),
-});
-
-export const englishSummarySchema = z.object({
-  weekStart: dateSchema,
-  minutesBySkill: z.object({
-    listening: z.number().int(),
-    reading: z.number().int(),
-    speaking: z.number().int(),
-    writing: z.number().int(),
-    untagged: z.number().int(),
-  }),
-  totalMinutes: z.number().int(),
-  practiceDays: z.number().int(),
-  weeklyTargetMinutes: z.number().int().nullable(),
-  vocabulary: z.object({
-    new: z.number().int(),
-    learning: z.number().int(),
-    mastered: z.number().int(),
-  }),
-});
-export type EnglishSummary = z.infer<typeof englishSummarySchema>;
-
 // ---- Metas por período ------------------------------------------------------------------------
 
 export const targetScopeSchema = z.enum([

@@ -22,3 +22,5 @@ export * from './schemas/devspace';
 export * from './schemas/board';
 export * from './schemas/github';
 export * from './schemas/performance';
+export * from './schemas/english';
+export * from './schemas/english-cards';

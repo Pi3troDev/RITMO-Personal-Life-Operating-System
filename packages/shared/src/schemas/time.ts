@@ -104,12 +104,3 @@ export const listTimeEntriesQuerySchema = z.object({
   areaId: idSchema.optional(),
 });
 export type ListTimeEntriesQuery = z.infer<typeof listTimeEntriesQuerySchema>;
-
-export const englishSkillSchema = z.enum(['listening', 'reading', 'speaking', 'writing']);
-export type EnglishSkill = z.infer<typeof englishSkillSchema>;
-export const ENGLISH_SKILL_LABELS: Record<EnglishSkill, string> = {
-  listening: 'Listening',
-  reading: 'Reading',
-  speaking: 'Speaking',
-  writing: 'Writing',
-};
