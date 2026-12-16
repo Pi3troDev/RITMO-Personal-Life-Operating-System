@@ -1,0 +1,75 @@
+# RITMO em produção na AWS: front + API numa EC2, banco no RDS (fora daqui).
+#
+#   cp .env.production.example .env     # e preencha (o guia está em docs/DEPLOY.md)
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Diferenças para o docker-compose.yml de desenvolvimento:
+#  - Não há contêiner de banco: a API fala com o RDS (DB_URL no .env).
+#  - A rede "backend", que não tem saída para fora, não existe: ela impediria a API de chegar ao RDS.
+#  - A API não publica porta nenhuma: só o Nginx (porta 80) recebe tráfego, e ele repassa /api.
+#  - Quem decide quem chega na porta 80 é o *security group* da EC2, não este arquivo.
+
+services:
+  api:
+    build: ./Api-Ritmo
+    environment:
+      # ":?" faz o compose recusar subir com a variável vazia: nada de padrão esquecido.
+      DB_URL: ${DB_URL:?defina DB_URL no .env (endpoint do RDS)}
+      DB_USER: ${DB_USER:?defina DB_USER no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      RITMO_JWT_SECRET: ${RITMO_JWT_SECRET:?defina RITMO_JWT_SECRET no .env (32+ caracteres)}
+      RITMO_COOKIE_SECURE: ${RITMO_COOKIE_SECURE:-true}
+      RITMO_ALLOWED_ORIGINS: ${RITMO_ALLOWED_ORIGINS:?defina RITMO_ALLOWED_ORIGINS no .env}
+      RITMO_FRONTEND_URL: ${RITMO_FRONTEND_URL:?defina RITMO_FRONTEND_URL no .env}
+      RITMO_SWAGGER_ENABLED: "false"
+      # Integrações opcionais: vazio = desligadas.
+      RITMO_ENCRYPTION_KEY: ${RITMO_ENCRYPTION_KEY:-}
+      RITMO_GOOGLE_CLIENT_ID: ${RITMO_GOOGLE_CLIENT_ID:-}
+      RITMO_GOOGLE_CLIENT_SECRET: ${RITMO_GOOGLE_CLIENT_SECRET:-}
+      RITMO_GOOGLE_REDIRECT_URI: ${RITMO_GOOGLE_REDIRECT_URI:-}
+      RITMO_GITHUB_CLIENT_ID: ${RITMO_GITHUB_CLIENT_ID:-}
+      RITMO_GITHUB_CLIENT_SECRET: ${RITMO_GITHUB_CLIENT_SECRET:-}
+      RITMO_GITHUB_APP_SLUG: ${RITMO_GITHUB_APP_SLUG:-}
+      RITMO_GITHUB_REDIRECT_URI: ${RITMO_GITHUB_REDIRECT_URI:-}
+      # O Nginx está na frente: confiamos no cabeçalho de IP que ELE define.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    expose:
+      - "8080"
+    networks: [app]
+    restart: unless-stopped
+    # A EC2 pequena tem 2 GB: o limite impede a API de engolir a máquina (a JVM usa 75% dele).
+    mem_limit: 900m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:8080"
+    networks: [app]
+    restart: unless-stopped
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  app:
