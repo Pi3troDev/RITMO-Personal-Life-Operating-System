@@ -225,14 +225,29 @@ Abra `http://IP-DA-EC2` no navegador, **de casa** (o firewall só deixa o seu IP
 
 ## Aula 7: atualizar o sistema
 
+Depois de um merge na `main`, entre na EC2 (Session Manager) e rode **um comando**:
+
 ```bash
 cd ~/RITMO-Personal-Life-Operating-System
-git pull
-docker compose -f docker-compose.prod.yml up -d --build
+./scripts/deploy.sh
 ```
 
-Fica fora do ar por cerca de um minuto. As migrações do banco rodam sozinhas quando a API sobe e **não têm volta**:
-antes de uma mudança grande, tire um *snapshot* manual do RDS (**RDS** → o banco → **Actions** → **Take snapshot**).
+O script faz, nesta ordem, e **para no primeiro problema**:
+1. **Confere o ambiente:** existe o `.env`, o Docker responde, a máquina está na `main` e não há alteração local.
+2. **Baixa o código** (`git pull`, só avanço sem conflito) e mostra o que chegou. Se não há nada novo, avisa e termina.
+3. **Avisa se há migração nova do banco.** Elas rodam sozinhas quando a API sobe e **não têm volta**, então o script
+   pergunta se você já tirou o *snapshot* do RDS (**RDS** → o banco → **Ações** → **Tirar snapshot**). Responda `n`
+   para cancelar: o código novo já foi baixado, mas os contêineres não são trocados.
+4. **Reconstrói e recria** os contêineres (a API fica fora do ar por cerca de um minuto) e **espera a API ficar
+   saudável**. Se não ficar, mostra o final do log e o comando para voltar à versão anterior.
+
+Opções: `--yes` (não pergunta; use depois do *snapshot*), `--force` (reconstrói mesmo sem código novo, por exemplo
+depois de mudar o `.env`) e `--help`.
+
+**Isso não é automático.** Subir para o GitHub **não** atualiza a AWS: a máquina só muda quando você roda o script.
+Atualizar sozinho a cada merge exige uma etapa a mais (publicação automática pelo GitHub Actions), nas próximas aulas.
+
+Sem o script, o equivalente manual é `git pull` e `docker compose -f docker-compose.prod.yml up -d --build`.
 
 ## Aula 8: economizar e desmontar
 
