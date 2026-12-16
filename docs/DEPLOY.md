@@ -3,7 +3,9 @@
 Guia para colocar o sistema no ar, feito **à mão, pelo console da AWS**, para aprender o que cada peça faz.
 Os nomes dos botões podem mudar um pouco; o que vale é a ideia de cada passo.
 
-> **Situação:** guia de aprendizado. Sem domínio ainda, então **só com dados de teste** (veja "Regras do começo").
+> **Situação:** testado e funcionando (EC2 + RDS, em 15/12/2026). Sem domínio ainda, então **só com dados de
+> teste** (veja "Regras do começo"). Uma versão em PDF, com os conceitos e os erros que apareceram, está em
+> [`DEPLOY-AWS-passo-a-passo.pdf`](DEPLOY-AWS-passo-a-passo.pdf).
 > O desenho final, com filas, S3 e e-mail, está em [`INFRA.md`](INFRA.md).
 
 ## O que vamos montar
@@ -135,44 +137,87 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-**Docker Compose** (o Amazon Linux não traz): baixe do repositório oficial `docker/compose`, **na versão mais recente da
-página de *releases***, e confira o *checksum* antes de usar.
+**Docker Compose e Buildx** (o Amazon Linux não traz): baixe do repositório oficial de cada um, **na versão mais
+recente da página de *releases***, e confira o *checksum* antes de instalar. Cada `sha256sum` precisa dizer `OK`;
+se disser `FAILED`, pare e não instale.
 
 ```bash
-V=vX.Y.Z    # troque pela versão da página github.com/docker/compose/releases
+C=vX.Y.Z    # versão em github.com/docker/compose/releases   (no teste: v5.8.1)
+B=vX.Y.Z    # versão em github.com/docker/buildx/releases    (no teste: v0.39.1)
 cd /tmp
-curl -SLO https://github.com/docker/compose/releases/download/$V/docker-compose-linux-x86_64
-curl -SLO https://github.com/docker/compose/releases/download/$V/docker-compose-linux-x86_64.sha256
-sha256sum -c docker-compose-linux-x86_64.sha256      # tem que dizer: OK
+curl -SLO https://github.com/docker/compose/releases/download/$C/docker-compose-linux-x86_64
+curl -SLO https://github.com/docker/compose/releases/download/$C/docker-compose-linux-x86_64.sha256
+sha256sum -c docker-compose-linux-x86_64.sha256                    # tem que dizer: OK
+curl -SLO https://github.com/docker/buildx/releases/download/$B/buildx-$B.linux-amd64
+curl -SLO https://github.com/docker/buildx/releases/download/$B/checksums.txt
+sha256sum -c --ignore-missing checksums.txt                        # tem que dizer: OK
 sudo mkdir -p /usr/local/lib/docker/cli-plugins
 sudo install -m 755 docker-compose-linux-x86_64 /usr/local/lib/docker/cli-plugins/docker-compose
-docker compose version
+sudo install -m 755 buildx-$B.linux-amd64 /usr/local/lib/docker/cli-plugins/docker-buildx
+cd ~
+docker --version && docker compose version && docker buildx version && git --version && free -h | grep Swap
 ```
+
+**Dica ao colar no terminal do navegador:** cole um bloco por vez e confira se não apareceu `command not found`.
+Se a linha começar com um `❯` (vem junto na cópia), apague-o antes do Enter.
 
 ## Aula 6: colocar o sistema no ar
 
+Antes, tenha à mão: o **endpoint do RDS** (só o nome, `ritmo-db.xxxx.us-east-2.rds.amazonaws.com`, **sem** `http://`
+e **sem** `/` no final), o **IPv4 público** da EC2 e a **senha do banco** (gerada com `openssl rand -hex 24`).
+
 ```bash
 git clone https://github.com/Pi3troDev/RITMO-Personal-Life-Operating-System.git
-cd RITMO-Personal-Life-Operating-System
+cd ~/RITMO-Personal-Life-Operating-System
 cp .env.production.example .env
-nano .env                    # preencha (veja abaixo)
+```
+
+O segredo do JWT é gerado dentro da máquina e gravado sem aparecer na tela:
+
+```bash
+sed -i "s|^RITMO_JWT_SECRET=.*|RITMO_JWT_SECRET=$(openssl rand -base64 48)|" .env
+```
+
+Os seus dados: o terminal **pergunta** e você responde (só o valor, sem aspas). Rode **uma linha por vez**. A senha
+é invisível de propósito: cole **uma vez** e aperte Enter **uma vez**.
+
+```bash
+read -p "Endpoint do RDS: " H
+read -p "IPv4 publico da EC2: " IP
+read -s -p "Senha do banco: " P; echo
+sed -i "s|SEU-ENDPOINT|$H|; s|^DB_USER=.*|DB_USER=ritmo_admin|" .env
+sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$P|; s|SEU-IP|$IP|g" .env
 chmod 600 .env
 ```
 
-No `.env`:
-- `DB_URL`: troque `SEU-ENDPOINT` pelo endpoint do RDS (deixe `?sslmode=require`).
-- `DB_USER`: `ritmo_admin`. `DB_PASSWORD`: a senha do RDS.
-- `RITMO_JWT_SECRET`: gere com `openssl rand -base64 48`.
-- `RITMO_ALLOWED_ORIGINS` e `RITMO_FRONTEND_URL`: `http://` + o IP público da EC2.
-- `RITMO_COOKIE_SECURE=false` (só porque ainda não há HTTPS).
-
-Suba:
+Confira **sem mostrar segredos** (as saídas esperadas estão nos comentários):
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build     # a primeira vez leva uns 10 minutos
-docker compose -f docker-compose.prod.yml ps
-docker compose -f docker-compose.prod.yml logs api | grep -iE "flyway|started|error"
+ls -l .env                                   # começa com -rw-------
+git status --short                           # o .env NÃO pode aparecer
+grep -c '^DB_PASSWORD=.' .env                # 1
+grep '^DB_URL=' .env | sed -E 's#//[^:]+#//<ENDPOINT>#'
+                                             # DB_URL=jdbc:postgresql://<ENDPOINT>:5432/ritmo?sslmode=require
 ```
+
+O que ficou no `.env`:
+- `DB_URL`, `DB_USER`, `DB_PASSWORD`: o banco do RDS (a conexão é cifrada, `sslmode=require`).
+- `RITMO_ALLOWED_ORIGINS`: `http://` + o IP público da EC2.
+- `RITMO_FRONTEND_URL` e as `..._REDIRECT_URI`: **vazios**. A API só aceita `https` (ou `http` em localhost) nesses
+  endereços, então com o IP ela se recusaria a iniciar. Vazio vale o padrão, e eles só importam quando as integrações
+  do Google e do GitHub forem ligadas, junto com o domínio e o HTTPS.
+- `RITMO_COOKIE_SECURE=false` (só porque ainda não há HTTPS).
+
+Suba (em segundo plano, para a construção não morrer se a conexão do navegador cair):
+
+```bash
+nohup docker compose -f docker-compose.prod.yml up -d --build > ~/build.log 2>&1 &
+tail -f ~/build.log          # Ctrl+C só para de olhar; a primeira vez leva uns 10 minutos
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs api --tail 100 | grep -E "Caused by|ERROR|Flyway|Started" | cut -c1-200
+```
+
+O `ps` deve mostrar `api` **healthy** e `web` **Up**. Se a API cair, o `grep` do log diz o motivo.
 
 Abra `http://IP-DA-EC2` no navegador, **de casa** (o firewall só deixa o seu IP) e crie uma conta de teste.
 
@@ -203,7 +248,14 @@ antes de uma mudança grande, tire um *snapshot* manual do RDS (**RDS** → o ba
 | A página abre, mas o login falha | `RITMO_ALLOWED_ORIGINS` não bate com o endereço digitado | Use exatamente `http://IP` no `.env` e reinicie |
 | A API não sobe e o log fala de conexão | Firewall do banco ou endpoint errado | Confira a regra de `ritmo-db-sg` e o `DB_URL` |
 | A API reinicia sozinha | Falta de memória | Confira o swap e `docker stats` |
+| Log: `Driver ... claims to not accept jdbcUrl` | `DB_URL` com `http://` ou `/` sobrando no endpoint | Tire-os: `sed -i -E 's#jdbc:postgresql://https?://#jdbc:postgresql://#; s#/:5432#:5432#' .env` |
+| Log: `... deve ser https (ou http em localhost)` | `RITMO_FRONTEND_URL` ou `..._REDIRECT_URI` com `http://IP` | Deixe-os vazios no `.env` e recrie: `docker compose -f docker-compose.prod.yml up -d --force-recreate` |
+| `web` não inicia (`api ... unhealthy`) | O Nginx só sobe depois que a API fica saudável | Veja o log da API |
+| Botão **Conectar** cinza | Nenhuma instância marcada, ou a sessão anterior ainda não liberou | Marque a caixinha da instância e atualize a página |
 | Botão do Session Manager desabilitado | Falta o papel na instância | Confira o `ritmo-ec2-role` na EC2 |
+| `Encerrar` na janela do terminal | Só encerra a **sessão**; a máquina continua | Reconecte pelo **Conectar** |
+| `Encerrar instância` (menu **Estado da instância**) | **Apaga a máquina** e tudo que está nela | Nunca use, a não ser para desmontar. Prefira **Parar** |
+| Cada colagem na senha invisível soma | O campo não mostra o que entrou | Cancele com `Ctrl+C`, apague o `.env` e refaça |
 
 ## Depois (próximas aulas)
 
