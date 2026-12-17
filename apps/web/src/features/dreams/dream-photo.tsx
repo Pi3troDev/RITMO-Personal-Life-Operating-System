@@ -1,36 +1,9 @@
 import type { Dream } from '@ritmo/shared';
 import { ImageOff, Sparkles } from 'lucide-react';
-import { useCallback } from 'react';
+import { BlobImage } from '@/components/shared/blob-image';
 import { cn } from '@/lib/utils';
 import { useDreamImage } from './api';
 import { photoFilter } from './summary';
-
-/**
- * Mostra um arquivo em memória. A URL `blob:` é criada quando a `<img>` entra na tela e liberada
- * quando ela sai (ou quando o arquivo muda).
- */
-export function BlobImage({
-  blob,
-  alt,
-  className,
-  style,
-}: {
-  blob: Blob;
-  alt: string;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const attach = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img) return;
-      const url = URL.createObjectURL(blob);
-      img.src = url;
-      return () => URL.revokeObjectURL(url);
-    },
-    [blob],
-  );
-  return <img ref={attach} alt={alt} className={className} style={style} />;
-}
 
 const BACKDROPS = [
   ['var(--violet)', 'var(--sky)'],

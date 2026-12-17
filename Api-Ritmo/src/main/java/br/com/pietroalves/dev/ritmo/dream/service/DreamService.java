@@ -3,6 +3,7 @@ package br.com.pietroalves.dev.ritmo.dream.service;
 import br.com.pietroalves.dev.ritmo.common.ConflictException;
 import br.com.pietroalves.dev.ritmo.common.InvalidRequestException;
 import br.com.pietroalves.dev.ritmo.common.ResourceNotFoundException;
+import br.com.pietroalves.dev.ritmo.common.image.PhotoProcessor;
 import br.com.pietroalves.dev.ritmo.dream.dto.DreamRequest;
 import br.com.pietroalves.dev.ritmo.dream.dto.DreamResponse;
 import br.com.pietroalves.dev.ritmo.dream.model.Dream;
@@ -106,7 +107,7 @@ public class DreamService {
         require(userId, dreamId);
     }
 
-    /** Guarda uma foto que já passou pelo {@link DreamImageProcessor}. */
+    /** Guarda uma foto que já passou pelo {@link PhotoProcessor}. */
     @Transactional
     public DreamResponse storeImage(UUID userId, UUID dreamId, byte[] jpeg) {
         Dream dream = require(userId, dreamId);

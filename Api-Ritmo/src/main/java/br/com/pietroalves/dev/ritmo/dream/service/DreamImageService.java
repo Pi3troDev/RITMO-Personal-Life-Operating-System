@@ -1,5 +1,6 @@
 package br.com.pietroalves.dev.ritmo.dream.service;
 
+import br.com.pietroalves.dev.ritmo.common.image.PhotoProcessor;
 import br.com.pietroalves.dev.ritmo.dream.dto.DreamResponse;
 import java.util.UUID;
 import org.springframework.core.io.InputStreamSource;
@@ -13,9 +14,9 @@ import org.springframework.stereotype.Service;
 public class DreamImageService {
 
     private final DreamService dreams;
-    private final DreamImageProcessor processor;
+    private final PhotoProcessor processor;
 
-    public DreamImageService(DreamService dreams, DreamImageProcessor processor) {
+    public DreamImageService(DreamService dreams, PhotoProcessor processor) {
         this.dreams = dreams;
         this.processor = processor;
     }

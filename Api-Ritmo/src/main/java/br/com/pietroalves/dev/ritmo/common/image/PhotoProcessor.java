@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.dream.service;
+package br.com.pietroalves.dev.ritmo.common.image;
 
 import br.com.pietroalves.dev.ritmo.common.InvalidRequestException;
 import java.awt.Color;
@@ -29,7 +29,7 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Component;
 
 /**
- * Transforma o arquivo enviado em um JPEG novo: orientação aplicada, no máximo 1600 px no maior lado e
+ * Transforma o arquivo enviado em um JPEG novo: orientação aplicada, tamanho reduzido (1600 px por padrão) e
  * sem nenhum metadado (as fotos de celular levam, por exemplo, o GPS de onde foram tiradas). O arquivo
  * original nunca é guardado.
  *
@@ -38,7 +38,7 @@ import org.springframework.stereotype.Component;
  * arquivo temporário.
  */
 @Component
-public class DreamImageProcessor {
+public class PhotoProcessor {
 
     /** 8 MB. */
     static final int MAX_BYTES = 8 * 1024 * 1024;
@@ -65,10 +65,15 @@ public class DreamImageProcessor {
 
     /** Valida e regrava a imagem; recusa com 400 o que não for um JPEG ou PNG aceitável. */
     public byte[] process(InputStreamSource source) {
+        return process(source, MAX_OUTPUT_SIDE);
+    }
+
+    /** Como {@link #process(InputStreamSource)}, mas reduzindo até {@code maxSide} pixels no maior lado. */
+    public byte[] process(InputStreamSource source, int maxSide) {
         // A vez é pega antes de ler o arquivo: quem espera não ocupa memória.
         turn.acquireUninterruptibly();
         try {
-            return convert(read(source));
+            return convert(read(source), maxSide);
         } finally {
             turn.release();
         }
@@ -82,7 +87,7 @@ public class DreamImageProcessor {
         }
     }
 
-    private static byte[] convert(byte[] file) {
+    private static byte[] convert(byte[] file, int maxSide) {
         if (file.length == 0) {
             throw new InvalidRequestException("Envie um arquivo de imagem.");
         }
@@ -101,7 +106,7 @@ public class DreamImageProcessor {
         } else {
             throw new InvalidRequestException("Formato não aceito. Use JPG ou PNG.");
         }
-        return encode(orient(shrink(decoded), orientation));
+        return encode(orient(shrink(decoded, maxSide), orientation));
     }
 
     private static boolean startsWith(byte[] file, byte[] signature) {
@@ -164,11 +169,11 @@ public class DreamImageProcessor {
     }
 
     /** Reduz até o maior lado caber, e devolve sempre uma imagem RGB sobre fundo branco. */
-    private static BufferedImage shrink(BufferedImage decoded) {
+    private static BufferedImage shrink(BufferedImage decoded, int maxSide) {
         BufferedImage current = decoded.getColorModel().getColorSpace().getType() == ColorSpace.TYPE_GRAY
                 ? grayToRgb(decoded)
                 : decoded;
-        double factor = Math.min(1.0, (double) MAX_OUTPUT_SIDE / Math.max(current.getWidth(), current.getHeight()));
+        double factor = Math.min(1.0, (double) maxSide / Math.max(current.getWidth(), current.getHeight()));
         int width = (int) Math.max(1, Math.round(current.getWidth() * factor));
         int height = (int) Math.max(1, Math.round(current.getHeight() * factor));
         // Reduzir pela metade várias vezes preserva a nitidez melhor do que um salto só.

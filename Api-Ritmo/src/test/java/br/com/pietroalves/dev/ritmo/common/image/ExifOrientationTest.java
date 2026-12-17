@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.dream.service;
+package br.com.pietroalves.dev.ritmo.common.image;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

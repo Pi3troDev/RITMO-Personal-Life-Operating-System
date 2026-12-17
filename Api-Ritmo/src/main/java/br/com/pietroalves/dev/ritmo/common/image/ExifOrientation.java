@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.dream.service;
+package br.com.pietroalves.dev.ritmo.common.image;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
