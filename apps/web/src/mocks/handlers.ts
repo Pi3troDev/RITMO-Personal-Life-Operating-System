@@ -59,6 +59,7 @@ import { portfolioHandlers } from './portfolio';
 import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
 import { englishAgendaItems, englishHandlers, resetEnglish } from './english';
 import { cardHandlers, resetCardsDemo } from './english-cards';
+import { readingHandlers, resetReading } from './reading';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
   studySessionsBetween,
@@ -291,6 +292,7 @@ export const handlers = [
   ...portfolioHandlers,
   ...englishHandlers,
   ...cardHandlers,
+  ...readingHandlers,
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
@@ -306,6 +308,7 @@ export const handlers = [
     db = createDemoDb();
     resetEnglish();
     resetCardsDemo();
+    resetReading();
     db.user = { ...db.user, name: parsed.data.name, email: parsed.data.email };
     setSession(true);
     return HttpResponse.json({ accessToken: 'demo-token', user: db.user }, { status: 201 });

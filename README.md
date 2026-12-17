@@ -11,7 +11,7 @@ Este repositório é um monorepo com:
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
 > **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
-> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos**, o **Dev Space** e o **Inglês**. Os demais módulos (Finanças, Leitura…) têm tela pronta,
+> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos**, o **Dev Space**, o **Inglês** e a **Leitura**. Os demais módulos (Finanças, Saúde…) têm tela pronta,
 > mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
@@ -37,6 +37,7 @@ Este repositório é um monorepo com:
 | **Sonhos** | Mural com fotos que ganham cor conforme o progresso, modo inspiração e um sonho por dia no Meu Dia |
 | **Estudos** | O que foi estudado hoje, cronômetro de foco, trilhas e tópicos, evolução e sugestões de assuntos |
 | **Inglês** | Cartões com revisão espaçada, aulas de conversação lidas do Google Calendar, registro de prática, diário de escrita e ditado |
+| **Leitura** | Estante com capas, página em que parou, ritmo e previsão de término, páginas por dia, citações e nota |
 | **Dev Space** | Mapa de habilidades, diário de bugs, quadro de fluxos e telas, ideias de projetos, vagas, painel do GitHub e portfólio público (opcional) |
 
 O layout funciona no computador e no celular, com tema escuro e claro.
@@ -140,6 +141,7 @@ br.com.pietroalves.dev.ritmo
 ├─ study/     trilhas, tópicos e sessões de estudo
 ├─ dream/     mural dos sonhos e tratamento das fotos
 ├─ english/   cartões, prática, diário, aulas e resumo do Inglês
+├─ reading/   estante, avanço da leitura, capas e citações
 ├─ devspace/  habilidades, bugs, ideias, vagas e quadros de fluxos
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
@@ -313,6 +315,13 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / POST / PUT / DELETE | `/english/practice`, `/english/entries`, `/english/classes` | Minutos de prática, diário de escrita e registro das aulas |
 | GET / PUT | `/english/settings` | Palavras-chave das aulas, meta semanal e nível |
 | GET | `/english/summary?date=` | Hoje, semana, sequência, cartões e últimos 84 dias |
+| GET / POST | `/books` | Lista e adiciona livros (até 300 por conta) |
+| PUT / DELETE | `/books/{id}` | Edita dados, situação e nota, ou apaga (leva capa, histórico e citações) |
+| PUT | `/books/{id}/progress` | Informa a página atual; registra o que foi lido hoje |
+| GET / PUT / DELETE | `/books/{id}/cover` | Capa em JPEG ou PNG até 8 MB, regravada pelo servidor sem metadados |
+| GET / DELETE | `/books/{id}/logs` | Histórico de leitura, um registro por dia |
+| GET / POST / DELETE | `/books/{id}/quotes` | Citações guardadas do livro |
+| GET | `/books/summary` | Páginas hoje e na semana, dias seguidos, lidos no ano e últimos 14 dias |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -387,7 +396,8 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Finanças, Leitura, Saúde, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Inglês, Projetos e Configurações usam a API Spring.
+- **Módulos sem backend:** Finanças, Saúde, Espiritualidade, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Inglês, Leitura, Projetos e Configurações usam a API Spring.
+- **Leitura:** o sistema não hospeda nem distribui livros; cada um cadastra os seus, com um link opcional. Não há leitor de PDF, e a sequência conta dias em que a página avançou.
 - **Mural dos Sonhos:** as fotos ficam no banco (depois vão para o S3) e não há como compartilhar o mural.
 - **Estudos:** o cronômetro fica no navegador (sobrevive a recarregar a página, não passa de um aparelho para outro). Não há módulos, aulas nem materiais, e as sugestões são uma lista fixa. A tela edita as sessões dos últimos 30 dias.
 - **Inglês:** as aulas vêm do Google Calendar (só leitura) e são achadas pelo título, com as palavras-chave das configurações. Não há reconhecimento de voz (enviaria áudio a terceiros): a pronúncia usa a voz do navegador. A revisão dos cartões usa uma variação simples do SM-2, com as mesmas contas no servidor e na tela. Lembretes antes da aula ainda não existem.
