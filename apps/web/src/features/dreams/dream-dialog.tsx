@@ -2,6 +2,7 @@ import { DREAM_IMAGE_TYPES, DREAM_LIMITS, dreamInputSchema, type Dream } from '@
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
+import { BlobImage } from '@/components/shared/blob-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,7 +10,7 @@ import { useGoals } from '@/features/goals/api';
 import { DATE_MIN, Field, FormDialog, NativeSelect } from '@/features/studies/form-dialog';
 import { errorMessage } from '@/lib/http';
 import { useDeleteDream, useSaveDream } from './api';
-import { BlobImage, DreamPhoto } from './dream-photo';
+import { DreamPhoto } from './dream-photo';
 import { photoFilter } from './summary';
 
 /** A foto como ela vai aparecer no mural, já com o preto e branco do progresso atual. */

@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DreamOfDayCard } from '@/features/day/dream-card';
-import { BlobImage } from './dream-photo';
+import { BlobImage } from '@/components/shared/blob-image';
 import { DreamsPage } from './dreams-page';
 import { InspirationMode, SLIDE_MS } from './inspiration-mode';
 import { dreamDateText, photoFilter } from './summary';

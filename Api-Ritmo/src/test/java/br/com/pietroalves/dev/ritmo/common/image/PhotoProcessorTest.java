@@ -1,4 +1,4 @@
-package br.com.pietroalves.dev.ritmo.dream.service;
+package br.com.pietroalves.dev.ritmo.common.image;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -19,9 +19,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.core.io.ByteArrayResource;
 
-class DreamImageProcessorTest {
+class PhotoProcessorTest {
 
-    private final DreamImageProcessor processor = new DreamImageProcessor();
+    private final PhotoProcessor processor = new PhotoProcessor();
 
     private BufferedImage process(byte[] file) {
         return TestImages.read(processor.process(new ByteArrayResource(file)));
@@ -127,8 +127,8 @@ class DreamImageProcessorTest {
 
     @Test
     void readsVeryLargePhotosSkippingPixels() {
-        assertThat(DreamImageProcessor.subsampling(4032, 3024)).isEqualTo(1);
-        assertThat(DreamImageProcessor.subsampling(7000, 5000)).isEqualTo(2);
+        assertThat(PhotoProcessor.subsampling(4032, 3024)).isEqualTo(1);
+        assertThat(PhotoProcessor.subsampling(7000, 5000)).isEqualTo(2);
         BufferedImage source = new BufferedImage(6000, 4000, BufferedImage.TYPE_BYTE_BINARY);
 
         BufferedImage image = process(TestImages.png(source));
@@ -206,7 +206,7 @@ class DreamImageProcessorTest {
 
     @Test
     void refusesFilesOver8Megabytes() {
-        byte[] huge = Arrays.copyOf(TestImages.png(TestImages.quadrants(16, 16)), DreamImageProcessor.MAX_BYTES + 1);
+        byte[] huge = Arrays.copyOf(TestImages.png(TestImages.quadrants(16, 16)), PhotoProcessor.MAX_BYTES + 1);
 
         assertRefused(huge, "8 MB");
     }
