@@ -30,7 +30,7 @@ function Stat({
   color: PaletteColor;
 }) {
   return (
-    <li style={paletteTone(color)} className="tinted p-4">
+    <li style={paletteTone(color)} className="surface p-4">
       <Icon className="size-5 text-[var(--tone)]" aria-hidden />
       <p className="eyebrow mt-2">{label}</p>
       <p className="text-2xl font-semibold tabular">{value}</p>
@@ -54,7 +54,7 @@ function Panel({
     <section
       aria-labelledby={id}
       style={{ ...paletteTone(color), '--grain': '12%' } as React.CSSProperties}
-      className="tinted min-w-0 p-4 sm:p-5"
+      className="surface min-w-0 p-4 sm:p-5"
     >
       <h2 id={id} className="mb-3 text-sm font-semibold">
         {title}

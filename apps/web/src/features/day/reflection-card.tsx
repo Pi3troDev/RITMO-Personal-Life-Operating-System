@@ -55,7 +55,7 @@ export function ReflectionCard({ date, reflection }: { date: string; reflection:
       </h2>
       <div className="mt-3 grid grid-cols-5 gap-1.5">
         {(Object.keys(MOODS) as Mood[]).map((mood) => {
-          const { icon: Icon, tone } = MOODS[mood];
+          const { icon: Icon } = MOODS[mood];
           const active = current.mood === mood;
           return (
             <button
@@ -64,14 +64,13 @@ export function ReflectionCard({ date, reflection }: { date: string; reflection:
               aria-pressed={active}
               disabled={save.isPending}
               title={MOOD_LABELS[mood]}
-              style={{ '--tone': tone } as React.CSSProperties}
               // Um toque grava o humor sem mexer no que já foi escrito; tocar de novo desmarca.
               onClick={() => persist({ ...current, mood: active ? null : mood }, 'Humor registrado')}
               className={cn(
-                'flex aspect-square items-center justify-center rounded-2xl border transition-all hover:-translate-y-0.5 hover:text-[var(--tone)]',
+                'flex h-11 items-center justify-center rounded-lg border transition-colors hover:bg-accent hover:text-foreground',
                 active
-                  ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] text-[var(--tone)] shadow-[0_8px_18px_-10px_var(--tone)]'
-                  : 'border-border/60 text-muted-foreground',
+                  ? 'border-primary bg-primary-soft text-primary'
+                  : 'border-border text-muted-foreground',
               )}
             >
               <Icon className="size-6" aria-hidden />
@@ -85,7 +84,7 @@ export function ReflectionCard({ date, reflection }: { date: string; reflection:
       </p>
 
       {current.learned ? (
-        <p className="mt-3 line-clamp-3 border-l-2 border-primary/50 pl-3 text-sm">{current.learned}</p>
+        <p className="mt-3 line-clamp-3 border-l-2 border-border pl-3 text-sm">{current.learned}</p>
       ) : null}
       <Button variant="outline" size="sm" className="mt-3 w-full" onClick={openDialog}>
         <NotebookPen aria-hidden />

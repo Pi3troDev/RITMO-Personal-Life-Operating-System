@@ -5,20 +5,6 @@ import { cn } from '@/lib/utils';
 import { useDreamImage } from './api';
 import { photoFilter } from './summary';
 
-const BACKDROPS = [
-  ['var(--violet)', 'var(--sky)'],
-  ['var(--coral)', 'var(--amber)'],
-  ['var(--primary)', 'var(--sky)'],
-  ['var(--area-ingles)', 'var(--violet)'],
-] as const;
-
-/** Sem foto, um degradê próprio de cada sonho, para o mural não ficar com buracos. */
-function backdrop(id: string) {
-  const sum = [...id].reduce((total, char) => total + char.charCodeAt(0), 0);
-  const [from, to] = BACKDROPS[sum % BACKDROPS.length]!;
-  return `linear-gradient(140deg, ${from}, ${to})`;
-}
-
 /** A foto de um sonho, cobrindo o espaço que o pai reservar (o pai precisa ser `relative`). */
 export function DreamPhoto({
   dream,
@@ -50,10 +36,10 @@ export function DreamPhoto({
       aria-hidden={!image.isError}
       className={cn(
         box,
-        'flex items-center justify-center text-white/80',
+        'flex items-center justify-center bg-muted text-muted-foreground',
         loading && 'animate-pulse',
       )}
-      style={{ background: backdrop(dream.id), filter }}
+      style={{ filter }}
     >
       {image.isError ? (
         <span className="flex flex-col items-center gap-1 text-xs">
@@ -61,7 +47,7 @@ export function DreamPhoto({
           Não foi possível carregar a foto
         </span>
       ) : (
-        <Sparkles className="size-10" />
+        <Sparkles className="size-8" aria-hidden />
       )}
     </div>
   );

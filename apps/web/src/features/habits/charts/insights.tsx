@@ -31,9 +31,7 @@ function Panel({
   return (
     <section
       aria-labelledby={id}
-      className={`tinted p-4 sm:p-5 ${className ?? ''}`}
-      // Textura bem fraca atrás de gráfico, para não competir com as marcas.
-      style={{ '--grain': '13%' } as React.CSSProperties}
+      className={`surface p-4 sm:p-5 ${className ?? ''}`}
     >
       <h2 id={id} className="flex items-center gap-2 text-sm font-semibold">
         <Icon className="size-4 text-[var(--tone)]" aria-hidden />

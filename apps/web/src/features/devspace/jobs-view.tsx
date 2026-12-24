@@ -143,8 +143,8 @@ function Column({
       aria-label={JOB_STATUS_LABELS[status]}
       style={paletteTone(STATUS_COLORS[status])}
       className={cn(
-        'flex w-[82vw] max-w-80 shrink-0 snap-start flex-col gap-2 rounded-2xl border bg-[color-mix(in_oklab,var(--tone)_8%,transparent)] p-2 sm:w-64 lg:w-auto lg:max-w-none lg:min-w-48 lg:flex-1',
-        isOver && 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_18%,transparent)]',
+        'flex w-[82vw] max-w-80 shrink-0 snap-start flex-col gap-2 rounded-xl border border-border bg-background p-2 sm:w-64 lg:w-auto lg:max-w-none lg:min-w-48 lg:flex-1',
+        isOver && 'border-[var(--tone)] bg-card',
       )}
     >
       <h2 className="flex items-center gap-2 px-1 pt-1 text-sm font-semibold">

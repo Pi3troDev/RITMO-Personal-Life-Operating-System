@@ -99,11 +99,11 @@ export function Kanban({ board, tasks }: { board: Board; tasks: Task[] }) {
               type="button"
               style={toneStyle(token)}
               onClick={() => show(column.id)}
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-(--tone-line) bg-(--tone-wash) px-3 text-xs font-medium text-(--tone-ink)"
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
             >
               <Icon className="size-4" aria-hidden />
               {column.name}
-              <span className="rounded-full bg-(--tone-soft) px-1.5 tabular">{count}</span>
+              <span className="rounded-md bg-muted px-1.5 text-muted-foreground tabular">{count}</span>
             </button>
           );
         })}

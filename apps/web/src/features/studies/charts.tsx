@@ -53,7 +53,7 @@ export function WeekBars({ weeks, target }: { weeks: StudyWeek[]; target: number
                       'w-full rounded-t-md',
                       reached || current
                         ? 'bg-[var(--tone)]'
-                        : 'bg-[color-mix(in_oklab,var(--tone)_48%,transparent)]',
+                        : 'bg-(--tone)/50',
                     )}
                     style={{
                       height: `${Math.max(week.minutes ? 3 : 1, (week.minutes / max) * 100)}%`,

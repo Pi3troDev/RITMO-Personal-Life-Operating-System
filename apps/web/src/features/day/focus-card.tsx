@@ -3,7 +3,6 @@ import { Plus, Target } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AreaLabel } from '@/components/shared/area-dot';
-import { areaColorVar } from '@/lib/area-color';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -29,25 +28,12 @@ function FocusItem({ item, index, onToggle }: { item: DayItem; index: number; on
   return (
     <li
       className={cn(
-        'surface relative flex min-h-28 flex-col justify-between gap-3 overflow-hidden p-4 transition-all duration-300 hover:-translate-y-1',
+        'surface flex min-h-28 flex-col justify-between gap-3 p-4',
         done && 'opacity-60',
       )}
-      style={
-        {
-          '--tone': areaColorVar(area?.color),
-          background:
-            'radial-gradient(16rem 7rem at 0% 0%, color-mix(in oklab, var(--tone) 24%, transparent), transparent 70%), linear-gradient(145deg, rgb(255 255 255 / 0.07), transparent 50%), color-mix(in oklab, var(--card) 62%, transparent)',
-          boxShadow: 'inset 0 1px 0 var(--glass-highlight), 0 14px 34px -18px var(--tone)',
-        } as React.CSSProperties
-      }
     >
-      <span
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-[3px]"
-        style={{ background: 'linear-gradient(90deg, var(--tone), transparent)' }}
-      />
       <div className="flex items-start gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary tabular">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-semibold text-muted-foreground tabular">
           {index + 1}
         </span>
         <p className={cn('flex-1 text-sm font-medium leading-snug', done && 'line-through decoration-muted-foreground/50')}>
@@ -142,7 +128,7 @@ export function FocusCard({ date, items, focusTaskIds, onToggle }: FocusCardProp
               type="button"
               onClick={openPicker}
               disabled={candidates.length === 0}
-              className="flex min-h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-card hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="size-4" aria-hidden />
               {candidates.length === 0 ? 'Crie uma tarefa para hoje' : 'Escolher prioridade'}

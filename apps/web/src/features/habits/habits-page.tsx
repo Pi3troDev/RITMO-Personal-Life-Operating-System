@@ -29,8 +29,8 @@ const BRUSHES = [
 ] as const;
 
 const VIEWS: ViewTab<'marcar' | 'evolucao'>[] = [
-  { value: 'marcar', label: 'Marcar', hint: 'Hoje e o mês', icon: SquareCheck, tone: 'var(--primary)', to: '/habitos' },
-  { value: 'evolucao', label: 'Evolução', hint: 'Seus gráficos', icon: TrendingUp, tone: 'var(--violet)', to: '/habitos?visao=evolucao' },
+  { value: 'marcar', label: 'Marcar', hint: 'Hoje e o mês', icon: SquareCheck, to: '/habitos' },
+  { value: 'evolucao', label: 'Evolução', hint: 'Seus gráficos', icon: TrendingUp, to: '/habitos?visao=evolucao' },
 ];
 
 /**
@@ -68,7 +68,7 @@ function TemplateGallery({
   }
 
   return (
-    <section aria-labelledby="starters-title" className="surface-hero p-6">
+    <section aria-labelledby="starters-title" className="surface p-6">
       {habits.length > 0 ? (
         <Button variant="outline" size="sm" className="mb-4" onClick={onBack}>
           <ArrowLeft aria-hidden /> Voltar
@@ -91,9 +91,9 @@ function TemplateGallery({
                 type="button"
                 disabled={added || save.isPending}
                 onClick={() => add(template)}
-                className="tinted flex w-full items-center gap-3 p-4 text-left transition-transform enabled:hover:-translate-y-1 disabled:opacity-60"
+                className="surface flex w-full items-center gap-3 p-4 text-left disabled:opacity-60"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tone)] text-background">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-[var(--tone)]">
                   <HabitIcon name={template.icon} className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">

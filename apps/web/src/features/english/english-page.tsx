@@ -7,7 +7,7 @@ import { toDateKey } from '@/lib/dates';
 import { useNow } from '@/lib/use-now';
 import { useEnglishSettings, useEnglishSummary } from './api';
 import { ClassesView } from './classes/classes-view';
-import { EnglishTabs, type EnglishTab } from './english-tabs';
+import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import { PracticeView } from './practice/practice-view';
 import { TodayView } from './today/today-view';
 
@@ -19,20 +19,19 @@ const CardsView = lazy(() => import('./cards/cards-view').then((m) => ({ default
 
 type Tab = 'hoje' | 'revisar' | 'vocabulario' | 'aulas' | 'pratica';
 
-function tabs(dueToday: number | undefined): EnglishTab<Tab>[] {
+function tabs(dueToday: number | undefined): ViewTab<Tab>[] {
   return [
-    { value: 'hoje', label: 'Hoje', hint: 'Seu painel', icon: Sparkles, tone: 'var(--primary)', to: '/ingles' },
+    { value: 'hoje', label: 'Hoje', hint: 'Seu painel', icon: Sparkles, to: '/ingles' },
     {
       value: 'revisar',
       label: 'Revisar',
       hint: dueToday === undefined ? 'Cartões do dia' : `${dueToday} para hoje`,
       icon: Layers,
-      tone: 'var(--violet)',
       to: '/ingles?aba=revisar',
     },
-    { value: 'vocabulario', label: 'Vocabulário', hint: 'Palavras e frases', icon: BookText, tone: 'var(--sky)', to: '/ingles?aba=vocabulario' },
-    { value: 'aulas', label: 'Aulas', hint: 'Da sua agenda', icon: CalendarCheck, tone: 'var(--amber)', to: '/ingles?aba=aulas' },
-    { value: 'pratica', label: 'Prática', hint: 'Minutos e diário', icon: PenLine, tone: 'var(--coral)', to: '/ingles?aba=pratica' },
+    { value: 'vocabulario', label: 'Vocabulário', hint: 'Palavras e frases', icon: BookText, to: '/ingles?aba=vocabulario' },
+    { value: 'aulas', label: 'Aulas', hint: 'Da sua agenda', icon: CalendarCheck, to: '/ingles?aba=aulas' },
+    { value: 'pratica', label: 'Prática', hint: 'Minutos e diário', icon: PenLine, to: '/ingles?aba=pratica' },
   ];
 }
 
@@ -75,7 +74,7 @@ export function EnglishPage() {
         description="Cartões para revisar, aulas da sua agenda e prática de escuta, leitura, fala e escrita."
       />
       <div className="mb-6">
-        <EnglishTabs tabs={list} current={tab} />
+        <ViewTabs label="Seções do Inglês" views={list} current={tab} />
       </div>
       {content}
     </>

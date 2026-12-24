@@ -7,15 +7,11 @@ import {
 } from '@ritmo/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  CheckCircle2,
-  Clock,
   Download,
-  Flame,
   KeyRound,
   LogOut,
   Moon,
   Sun,
-  Target,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useState } from 'react';
@@ -45,7 +41,7 @@ function initialsOf(name: string) {
     .join('');
 }
 
-/** Avatar com anel em gradiente; as iniciais vêm do nome. */
+/** Avatar com as iniciais do nome. */
 export function ProfileAvatar({
   name,
   className = 'size-9 text-xs',
@@ -55,42 +51,18 @@ export function ProfileAvatar({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 rounded-full p-[2px] ${className}`}
-      style={{
-        background:
-          'conic-gradient(from 210deg, var(--primary), var(--sky), var(--violet), var(--coral), var(--primary))',
-      }}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-muted font-semibold tracking-tight ${className}`}
     >
-      <span className="flex size-full items-center justify-center rounded-full bg-card font-semibold tracking-tight">
-        {initialsOf(name)}
-      </span>
+      {initialsOf(name)}
     </span>
   );
 }
 
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: typeof Clock;
-  label: string;
-  value: string;
-  tone: string;
-}) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="surface flex items-center gap-3 p-4">
-      <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: `color-mix(in oklab, ${tone} 18%, transparent)`, color: tone }}
-      >
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-        <p className="text-lg font-semibold tabular">{value}</p>
-      </div>
+    <div className="surface p-4">
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-lg font-semibold tabular">{value}</p>
     </div>
   );
 }
@@ -107,28 +79,20 @@ function WeekSummary() {
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
       <Stat
-        icon={CheckCircle2}
         label="Tarefas feitas"
         value={m ? String(m.tasksCompleted) : '—'}
-        tone="var(--primary)"
       />
       <Stat
-        icon={Clock}
         label="Tempo"
         value={m ? formatDuration(m.trackedMinutes) : '—'}
-        tone="var(--sky)"
       />
       <Stat
-        icon={Flame}
         label="Hábitos"
         value={m?.habits.rate != null ? formatPercent(m.habits.rate) : '—'}
-        tone="var(--coral)"
       />
       <Stat
-        icon={Target}
         label="Objetivos"
         value={m ? String(m.goals.length) : '—'}
-        tone="var(--violet)"
       />
     </section>
   );
@@ -297,10 +261,10 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-5">
-      <section className="surface-hero rise flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:text-left">
+      <section className="surface rise flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:text-left">
         <ProfileAvatar name={user.name} className="size-24 text-3xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-serif text-3xl tracking-tight">{user.name}</h1>
+          <h1 className="truncate text-3xl font-semibold tracking-tight">{user.name}</h1>
           <p className="truncate text-sm text-muted-foreground">{user.email}</p>
           <p className="mt-1 text-xs text-subtle-foreground">
             No RITMO desde {since} · {user.timezone.replace('_', ' ')}

@@ -426,7 +426,7 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 - [`docs/INFRA.md`](docs/INFRA.md) — infraestrutura planejada na AWS
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/GITHUB.md`](docs/GITHUB.md) — como criar o GitHub App (passo a passo)
-- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — design system
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN.md) — design system
 - [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API
 
 ---

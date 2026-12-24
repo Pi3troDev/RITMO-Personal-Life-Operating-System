@@ -7,11 +7,10 @@ export interface ViewTab<T extends string> {
   label: string;
   hint: string;
   icon: LucideIcon;
-  tone: string;
   to: string;
 }
 
-/** As visões de uma tela, grandes o bastante para não passarem despercebidas. São links de verdade. */
+/** As visões de uma tela, como abas sublinhadas. São links de verdade. */
 export function ViewTabs<T extends string>({
   label,
   views,
@@ -22,44 +21,26 @@ export function ViewTabs<T extends string>({
   current: T;
 }) {
   return (
-    <nav aria-label={label} className={cn(
-        'grid gap-2 sm:gap-3',
-        views.length === 2
-          ? 'grid-cols-2'
-          : views.length === 4
-            ? 'grid-cols-2 lg:grid-cols-4'
-            : 'grid-cols-3',
-      )}>
-      {views.map(({ value, label: name, hint, icon: Icon, tone, to }) => {
+    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+      {views.map(({ value, label: name, hint, icon: Icon, to }) => {
         const active = value === current;
         return (
           <Link
             key={value}
             to={to}
             replace
+            title={hint}
             aria-current={active ? 'page' : undefined}
-            style={{ '--tone': tone } as React.CSSProperties}
             className={cn(
-              'flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-all hover:-translate-y-0.5 sm:flex-row sm:gap-3 sm:text-left',
+              '-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:-outline-offset-2',
               active
-                ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_18%,var(--card))] shadow-[0_12px_28px_-18px_var(--tone)]'
-                : 'border-border bg-card hover:border-[var(--tone)]',
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
             )}
           >
-            <span
-              className={cn(
-                'flex size-10 shrink-0 items-center justify-center rounded-xl',
-                active
-                  ? 'bg-[var(--tone)] text-background'
-                  : 'bg-[color-mix(in_oklab,var(--tone)_20%,transparent)] text-[var(--tone)]',
-              )}
-            >
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold sm:text-base">{name}</span>
-              <span className="block text-xs text-muted-foreground max-sm:sr-only">{hint}</span>
-            </span>
+            <Icon className={cn('size-4', active && 'text-primary')} aria-hidden />
+            {name}
+            <span className="sr-only">{hint}</span>
           </Link>
         );
       })}

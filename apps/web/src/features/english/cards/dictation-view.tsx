@@ -1,5 +1,5 @@
 import { AlertTriangle, Check, Headphones, RotateCw, Turtle, Volume2, X } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { paletteTone } from '@/components/shared/palette';
 import { ProgressBar } from '@/components/shared/progress';
@@ -43,7 +43,7 @@ function Words({ tokens, wrongHint }: { tokens: DictationToken[]; wrongHint: str
             className={cn(
               'rounded px-1',
               t.ok
-                ? 'bg-[color-mix(in_oklab,var(--primary)_18%,transparent)]'
+                ? 'bg-primary-soft'
                 : 'bg-destructive/15 text-destructive underline decoration-wavy underline-offset-4',
             )}
           >
@@ -136,8 +136,7 @@ function Round({
       <div className="mx-auto max-w-2xl space-y-4" style={paletteTone('violet')}>
         <section
           aria-labelledby="dictation-done"
-          className="tinted space-y-4 p-6 text-center"
-          style={{ '--grain': '25%' } as CSSProperties}
+          className="surface space-y-4 p-6 text-center"
         >
           <Headphones className="mx-auto size-10 text-[var(--tone)]" aria-hidden />
           <div>
@@ -192,7 +191,7 @@ function Round({
         <ProgressBar value={percent} label="Progresso da rodada" />
       </div>
 
-      <section aria-label="Ditado" className="tinted space-y-4 p-4 sm:p-6" style={{ '--grain': '20%' } as CSSProperties}>
+      <section aria-label="Ditado" className="surface space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap gap-2">
           <Button type="button" className="max-lg:min-h-11" onClick={() => play('normal')}>
             <Volume2 aria-hidden /> Ouvir
@@ -296,9 +295,9 @@ export function DictationView() {
       {supported ? null : (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-[var(--amber)] p-3 text-sm"
+          className="flex items-start gap-2 rounded-xl border border-warning/50 p-3 text-sm"
         >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[var(--amber)]" aria-hidden />
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <p>
             Este navegador não tem voz para ler em inglês, então o ditado não funciona aqui. Tente o
             Chrome, o Edge ou o Safari.
@@ -314,8 +313,7 @@ export function DictationView() {
       ) : (
         <section
           aria-labelledby="dictation-intro"
-          className="tinted space-y-4 p-6 text-center"
-          style={{ '--grain': '25%' } as CSSProperties}
+          className="surface space-y-4 p-6 text-center"
         >
           <Headphones className="mx-auto size-10 text-[var(--tone)]" aria-hidden />
           <div>

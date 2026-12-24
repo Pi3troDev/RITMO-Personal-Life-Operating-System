@@ -14,7 +14,7 @@ import {
 import { cn } from '@/lib/utils';
 import { dueState } from './due';
 import { ChecklistProgress, DueChip, GoalFact, PriorityTag, ProjectFact, TaskFacts } from './task-meta';
-import { COLUMN_TONES, PRIORITY_TONES, toneStyle } from './tones';
+import { COLUMN_TONES, toneStyle } from './tones';
 import { useTaskContext } from './use-task-context';
 
 const HANDLE =
@@ -34,7 +34,6 @@ export function CardFace({
 }) {
   const { area, project, goal } = useTaskContext(task);
   const done = task.status === 'done';
-  const priority = !done && task.priority !== 'none' ? PRIORITY_TONES[task.priority] : null;
   const due = dueState(task);
   const hasFacts = !!(
     task.estimateMinutes ||
@@ -48,15 +47,11 @@ export function CardFace({
   return (
     <article
       className={cn(
-        'relative flex flex-col gap-2 overflow-hidden rounded-lg border border-foreground/10 bg-card p-3 shadow-sm transition-shadow hover:shadow-md dark:bg-secondary',
-        due === 'overdue' && 'border-coral/70 dark:border-coral/60',
+        'flex flex-col gap-2 overflow-hidden rounded-lg border border-border bg-card p-3 transition-colors hover:border-input',
+        due === 'overdue' && 'border-destructive/50',
         className,
       )}
     >
-      {priority ? (
-        <span aria-hidden style={toneStyle(priority.token)} className="absolute inset-y-0 left-0 w-1 bg-(--tone)" />
-      ) : null}
-
       <div className="flex min-h-6 items-center gap-1.5">
         {handle ?? (
           <span className={HANDLE} aria-hidden>
@@ -87,7 +82,7 @@ export function CardFace({
       <ChecklistProgress checklist={task.checklist} />
 
       {hasFacts ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-foreground/10 pt-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2">
           <TaskFacts task={task} />
         </div>
       ) : null}

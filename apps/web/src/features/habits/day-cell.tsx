@@ -63,11 +63,11 @@ export function DayCell({
         )
       }
       className={cn(
-        'flex items-center justify-center rounded-lg border text-[11px] font-semibold tabular transition-transform hover:scale-110 disabled:pointer-events-none disabled:opacity-25',
+        'flex items-center justify-center rounded-lg border text-[11px] font-semibold tabular disabled:pointer-events-none disabled:opacity-25',
         status === 'done' && 'border-[var(--tone)] bg-[var(--tone)] text-background',
-        status === 'partial' && 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_35%,transparent)]',
+        status === 'partial' && 'border-[var(--tone)] bg-muted',
         status === 'skipped' && 'border-dashed border-muted-foreground/70 text-muted-foreground',
-        !status && expected && 'border-[color-mix(in_oklab,var(--tone)_40%,transparent)] hover:bg-[color-mix(in_oklab,var(--tone)_18%,transparent)]',
+        !status && expected && 'border-border hover:bg-accent',
         !status && !expected && 'border-transparent bg-foreground/[0.03]',
         numbered && 'flex-col gap-0.5 text-sm',
         numbered && date === today && 'ring-2 ring-foreground',

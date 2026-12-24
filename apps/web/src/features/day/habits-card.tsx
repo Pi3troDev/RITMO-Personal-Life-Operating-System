@@ -18,7 +18,7 @@ export function HabitsCard({ items, onToggle }: { items: DayItem[]; onToggle: (i
     <section aria-labelledby="habits-title" className="surface p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="habits-title" className="flex items-center gap-2 text-sm font-semibold">
-          <Repeat className="size-4 text-[var(--violet)]" aria-hidden />
+          <Repeat className="size-4 text-muted-foreground" aria-hidden />
           Hábitos de hoje
           <span className="font-normal text-muted-foreground tabular">
             {done}/{counted.length}
@@ -41,23 +41,23 @@ export function HabitsCard({ items, onToggle }: { items: DayItem[]; onToggle: (i
                 onClick={() => onToggle(item)}
                 aria-pressed={complete}
                 className={cn(
-                  'inline-flex h-11 items-center gap-2 rounded-full border pl-1.5 pr-4 text-sm font-medium transition-all active:scale-95',
+                  'inline-flex h-10 items-center gap-2 rounded-lg border pl-1.5 pr-3 text-sm font-medium transition-colors',
                   complete
-                    ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_26%,transparent)]'
-                    : 'border-border hover:border-[var(--tone)]',
+                    ? 'border-border bg-muted'
+                    : 'border-border hover:bg-accent',
                   off && 'opacity-60',
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-8 items-center justify-center rounded-full',
+                    'flex size-7 items-center justify-center rounded-md',
                     complete
                       ? 'bg-[var(--tone)] text-background'
-                      : 'bg-[color-mix(in_oklab,var(--tone)_20%,transparent)] text-[var(--tone)]',
+                      : 'text-[var(--tone)]',
                   )}
                 >
                   {complete ? (
-                    <Check className="size-4 animate-in zoom-in-50" strokeWidth={3} aria-hidden />
+                    <Check className="size-4" strokeWidth={3} aria-hidden />
                   ) : off ? (
                     <Moon className="size-4" aria-hidden />
                   ) : (

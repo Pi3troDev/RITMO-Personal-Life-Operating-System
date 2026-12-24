@@ -1,32 +1,14 @@
 import type { ReadingSummary } from '@ritmo/shared';
-import { BookCheck, BookOpen, Flame, type LucideIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { formatShortDate, fromDateKey, WEEKDAY_INITIAL } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
-function Tile({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  hint: string;
-  tone: string;
-}) {
+function Tile({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <div className="surface flex items-center gap-3 p-4" style={{ '--tone': tone } as React.CSSProperties}>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_oklab,var(--tone)_20%,transparent)] text-[var(--tone)]">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-xs text-muted-foreground">{label}</span>
-        <span className="block text-2xl font-semibold tabular leading-tight">{value}</span>
-        <span className="block truncate text-xs text-muted-foreground">{hint}</span>
-      </span>
+    <div className="surface p-4">
+      <span className="block text-xs text-muted-foreground">{label}</span>
+      <span className="block text-2xl font-semibold leading-tight tabular">{value}</span>
+      <span className="block truncate text-xs text-muted-foreground">{hint}</span>
     </div>
   );
 }
@@ -60,7 +42,7 @@ function PagesChart({ days }: { days: ReadingSummary['days'] }) {
                 aria-hidden
                 className={cn(
                   'w-full max-w-6 rounded-t-[4px]',
-                  day.pages === 0 ? 'bg-foreground/10' : 'bg-[var(--area-leitura)]',
+                  day.pages === 0 ? 'bg-foreground/10' : 'bg-primary',
                   i < days.length - 1 && day.pages > 0 && 'opacity-70 group-hover:opacity-100',
                 )}
                 style={{ height: day.pages === 0 ? 3 : `${Math.max(6, (day.pages / max) * 72)}%` }}
@@ -81,25 +63,19 @@ export function ReadingStats({ summary }: { summary: ReadingSummary }) {
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
         <Tile
-          icon={BookOpen}
           label="Páginas hoje"
           value={summary.pagesToday}
           hint={`${summary.pagesLast7} nos últimos 7 dias`}
-          tone="var(--area-leitura)"
         />
         <Tile
-          icon={Flame}
           label="Dias seguidos"
           value={summary.streakDays}
           hint={summary.streakDays > 0 ? 'lendo sem parar' : 'comece hoje'}
-          tone="var(--coral)"
         />
         <Tile
-          icon={BookCheck}
           label="Lidos no ano"
           value={summary.finishedThisYear}
           hint="livros terminados"
-          tone="var(--violet)"
         />
       </div>
       <PagesChart days={summary.days} />

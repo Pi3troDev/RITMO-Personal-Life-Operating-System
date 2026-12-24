@@ -34,7 +34,7 @@ export function Shelf({ books, onOpen }: { books: Book[]; onOpen: (book: Book) =
   return (
     <section aria-labelledby="shelf-title" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="shelf-title" className="font-serif text-2xl">
+        <h2 id="shelf-title" className="text-xl font-semibold tracking-tight">
           Sua estante
         </h2>
         <label className="relative w-full sm:w-64">
@@ -62,10 +62,10 @@ export function Shelf({ books, onOpen }: { books: Book[]; onOpen: (book: Book) =
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
               className={cn(
-                'min-h-9 rounded-full border px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 max-lg:min-h-11',
+                'min-h-9 rounded-lg border px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 max-lg:min-h-11',
                 filter === value
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card hover:border-primary',
+                  ? 'border-primary bg-primary-soft text-foreground'
+                  : 'border-border bg-card hover:bg-accent',
               )}
             >
               {label} <span className="tabular opacity-70">{count}</span>
@@ -88,22 +88,17 @@ export function Shelf({ books, onOpen }: { books: Book[]; onOpen: (book: Book) =
                 aria-label={`Abrir ${book.title}`}
                 className="group block rounded-lg px-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/60 sm:px-3"
               >
-                <span className="block transition-transform duration-300 motion-safe:group-hover:-translate-y-2 motion-safe:group-hover:-rotate-1">
+                <span className="block transition-opacity group-hover:opacity-85">
                   <BookCover book={book} />
                 </span>
               </button>
-              {/* A prateleira: cada livro desenha o seu pedaço, e juntos viram uma tábua só. */}
-              <span
-                aria-hidden
-                className="block h-2.5 bg-gradient-to-b from-[#a9764a] to-[#5f3f26] shadow-[0_10px_14px_-6px_rgb(0_0_0/0.55)]"
-              />
               <div className="px-2 pt-2 sm:px-3">
                 <p className="line-clamp-2 text-sm font-medium leading-snug">{book.title}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs" style={{ color: STATUS[book.status].tone }}>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                   {STATUS[book.status].label}
                   {book.status === 'reading' || book.status === 'paused' ? ` · ${book.progress}%` : null}
                   {book.rating ? (
-                    <span className="ml-1 inline-flex items-center gap-0.5 text-[var(--amber)]">
+                    <span className="ml-1 inline-flex items-center gap-0.5 ">
                       <Star className="size-3 fill-current" aria-hidden /> {book.rating}
                     </span>
                   ) : null}

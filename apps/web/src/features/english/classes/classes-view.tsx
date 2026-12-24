@@ -56,7 +56,7 @@ function UpcomingList({ items, now }: { items: AgendaItem[]; now: Date }) {
         return (
           <li
             key={item.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card/60 p-3"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border p-3"
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{item.title}</p>
@@ -79,7 +79,7 @@ function PendingList({ items, onRegister }: { items: AgendaItem[]; onRegister: (
       {items.map((item) => (
         <li
           key={item.id}
-          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[color-mix(in_oklab,var(--amber)_40%,var(--border))] bg-[color-mix(in_oklab,var(--amber)_8%,transparent)] p-3"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-muted p-3"
         >
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{item.title}</p>
@@ -98,7 +98,7 @@ function History({ classes, onEdit }: { classes: EnglishClass[]; onEdit: (c: Eng
   return (
     <ul className="space-y-2">
       {classes.map((c) => (
-        <li key={c.id} className="flex items-start gap-3 rounded-xl border bg-card/60 p-3">
+        <li key={c.id} className="flex items-start gap-3 rounded-xl border p-3">
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
               <span className="truncate">{c.title}</span>
@@ -196,7 +196,7 @@ export function ClassesView({ settings, today }: { settings: EnglishSettings; to
           <>
             <section aria-labelledby="classes-pending-title">
               <h2 id="classes-pending-title" className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <ClipboardPen className="size-4 text-[var(--amber)]" aria-hidden /> Para registrar
+                <ClipboardPen className="size-4 text-muted-foreground" aria-hidden /> Para registrar
                 <span className="font-normal text-muted-foreground tabular">{toRegister.length}</span>
               </h2>
               {toRegister.length === 0 ? (

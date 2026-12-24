@@ -62,45 +62,39 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="relative isolate min-h-dvh lg:flex lg:h-dvh lg:gap-2.5 lg:overflow-hidden lg:p-2.5">
-      <div className="aurora" aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
+    <div className="min-h-dvh bg-background lg:flex lg:h-dvh lg:overflow-hidden">
       <a
         href="#conteudo"
-        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-50 rounded-md bg-primary-fill px-3 py-2 text-sm text-primary-fill-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         Ir para o conteúdo
       </a>
 
       <aside
         className={cn(
-          'glass relative hidden shrink-0 overflow-hidden rounded-2xl transition-[width] duration-[var(--duration-base)] ease-out lg:block',
+          'hidden shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width] duration-[var(--duration-base)] ease-out lg:block',
           collapsed ? 'w-[4.25rem]' : 'w-sidebar',
         )}
       >
         <Sidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </aside>
 
-      <div className="glass-panel relative flex min-w-0 flex-1 flex-col lg:overflow-hidden lg:rounded-2xl lg:border lg:border-[var(--glass-border)] lg:shadow-[inset_0_1px_0_var(--glass-highlight),0_30px_80px_-30px_var(--glass-shadow)]">
+      <div className="flex min-w-0 flex-1 flex-col lg:overflow-hidden">
         {DEMO_MODE ? (
-          <div className="bg-warning-soft/80 px-4 py-1 text-center text-[11px] text-foreground backdrop-blur">
+          <div className="border-b border-border px-4 py-1 text-center text-[11px] text-muted-foreground">
             <strong className="font-medium">Modo demonstração</strong> · dados de exemplo, nada é
             salvo no servidor
           </div>
         ) : null}
 
-        <header className="glass-bar sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-4 pt-[env(safe-area-inset-top)] lg:px-7">
+        <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-border bg-background px-4 pt-[env(safe-area-inset-top)] lg:px-7">
           <div className="lg:hidden">
             <Logo />
           </div>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="glass relative hidden h-9 w-72 items-center gap-2.5 rounded-full px-3.5 text-[13px] text-muted-foreground transition-all hover:-translate-y-px hover:text-foreground lg:flex"
+            className="hidden h-9 w-72 items-center gap-2.5 rounded-lg border border-border bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:flex"
           >
             <Search className="size-3.5" aria-hidden />
             <span className="flex-1 text-left">Buscar ou ir para…</span>
@@ -120,11 +114,11 @@ export function AppShell() {
             </Button>
             <Button
               onClick={() => setCaptureOpen(true)}
-              className="hidden h-9 gap-1.5 rounded-full pl-3.5 pr-3 lg:inline-flex"
+              className="hidden h-9 gap-1.5 pl-3 pr-2.5 lg:inline-flex"
             >
               <Plus aria-hidden />
               Adicionar
-              <kbd className="ml-1 rounded-md border border-primary-foreground/25 px-1.5 py-px font-sans text-[10px]">
+              <kbd className="ml-1 rounded-md border border-primary-fill-foreground/30 px-1.5 py-px font-sans text-[10px]">
                 A
               </kbd>
             </Button>
@@ -133,7 +127,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main id="conteudo" className="scrollbar-glass flex-1 lg:overflow-y-auto">
+        <main id="conteudo" className="scrollbar-thin flex-1 lg:overflow-y-auto">
           <div className="mx-auto w-full max-w-content px-4 py-6 pb-32 lg:px-8 lg:py-8 lg:pb-12">
             <Outlet />
           </div>

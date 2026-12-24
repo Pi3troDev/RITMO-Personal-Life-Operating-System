@@ -18,12 +18,12 @@ function EmptyWall({ onCreate }: { onCreate: () => void }) {
   return (
     <section
       aria-labelledby="empty-dreams-title"
-      className="surface-hero flex flex-col items-center px-6 py-16 text-center"
+      className="surface flex flex-col items-center px-6 py-16 text-center"
     >
-      <span className="flex size-16 items-center justify-center rounded-3xl bg-[color-mix(in_oklab,var(--violet)_22%,transparent)] text-[var(--violet)]">
+      <span className="flex size-16 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <Sparkles className="size-8" aria-hidden />
       </span>
-      <h2 id="empty-dreams-title" className="mt-5 font-serif text-3xl leading-tight">
+      <h2 id="empty-dreams-title" className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
         O que você quer viver?
       </h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">

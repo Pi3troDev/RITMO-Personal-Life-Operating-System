@@ -14,7 +14,6 @@ import { DeleteTasksDialog } from './delete-tasks-dialog';
 import { Kanban } from './kanban';
 import { NewTaskDialog } from './new-task-dialog';
 import { TaskMeta } from './task-meta';
-import { PRIORITY_TONES, toneStyle } from './tones';
 
 const VIEWS: { value: TaskView; label: string; empty: string }[] = [
   { value: 'all', label: 'Todas', empty: 'Nenhuma tarefa ainda. Crie a primeira com “Nova tarefa”.' },
@@ -30,13 +29,7 @@ function TaskRow({ task }: { task: Task }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <li className="group relative flex items-start gap-3 rounded-lg px-3 py-3 hover:bg-muted/50">
-      {!done && task.priority !== 'none' ? (
-        <span
-          aria-hidden
-          style={toneStyle(PRIORITY_TONES[task.priority].token)}
-          className="absolute inset-y-2 left-0 w-1 rounded-full bg-(--tone)"
-        />
-      ) : null}
+      
       <Checkbox
         checked={done}
         className="mt-0.5 size-5 rounded-full"

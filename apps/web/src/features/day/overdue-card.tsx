@@ -17,11 +17,11 @@ export function OverdueCard({ date, items }: { date: string; items: DayItem[] })
   return (
     <section
       aria-labelledby="overdue-title"
-      className="rounded-2xl border border-[color-mix(in_oklab,var(--amber)_35%,transparent)] bg-[color-mix(in_oklab,var(--amber)_9%,transparent)] p-4"
+      className="surface p-4"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="overdue-title" className="flex items-center gap-2 text-sm font-semibold">
-          <History className="size-4 text-[var(--amber)]" aria-hidden />
+          <History className="size-4 text-warning" aria-hidden />
           Ficaram para trás
           <span className="text-xs font-normal text-muted-foreground tabular">{items.length}</span>
         </h2>

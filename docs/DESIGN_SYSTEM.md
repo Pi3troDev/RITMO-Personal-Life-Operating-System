@@ -1,5 +1,7 @@
 # RITMO — Design System
 
+> **Substituído.** O guia visual em vigor é [DESIGN.md](DESIGN.md). Este arquivo fica só como registro da proposta anterior.
+
 > **Status:** proposta para aprovação. Nada aqui foi implementado ainda.
 > **Para ver a direção:** abra `docs/design/preview.html` no navegador (tela Meu Dia nos temas escuro e claro, do desktop ao celular, com a folha de tokens logo abaixo). O arquivo é uma referência visual com dados de exemplo, não código do produto.
 > **Para quem implementa a Fase 1:** a seção 11 traz o CSS pronto para colar; as seções 5, 6 e 10 dizem o que construir; a seção 13 lista o que ainda depende de resposta do dono do produto.

@@ -51,7 +51,7 @@ function TopicRow({
     save.mutate({ id: topic.id, input: topicInput(topic, changes) }, { onError: showError });
 
   return (
-    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-card/70 p-2">
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl p-2">
       <div className="min-w-0 flex-1 basis-40">
         <p className={cn('text-sm font-medium', done && 'text-muted-foreground line-through')}>
           {topic.title}
@@ -184,7 +184,7 @@ function TrackCard({
       aria-label={track.name}
       style={paletteTone(track.color)}
       className={cn(
-        'tinted flex flex-col gap-4 p-4 sm:p-5',
+        'surface flex flex-col gap-4 p-4 sm:p-5',
         track.status === 'paused' && 'opacity-75',
       )}
     >

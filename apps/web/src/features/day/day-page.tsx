@@ -2,12 +2,6 @@ import type { DayItem, DayOverview } from '@ritmo/shared';
 import {
   CalendarCheck,
   CalendarClock,
-  Clock,
-  Gauge,
-  History,
-  ListChecks,
-  Repeat,
-  type LucideIcon,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -38,32 +32,12 @@ import { StudiesCard } from './studies-card';
 import { Timeline } from './timeline';
 import { ViewSwitcher } from './view-switcher';
 
-function Metric({
-  label,
-  value,
-  hint,
-  icon: Icon,
-  tone,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  icon: LucideIcon;
-  tone: string;
-}) {
+function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div
-      className="glass relative flex min-w-0 flex-col items-start gap-2 rounded-2xl p-3 transition-transform duration-300 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:gap-3"
-      style={{ '--tone': tone } as React.CSSProperties}
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] text-[var(--tone)] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_16px_-6px_var(--tone)]">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <div className="min-w-0 max-w-full">
-        <p className="eyebrow truncate">{label}</p>
-        <p className="whitespace-nowrap text-xl font-semibold leading-tight tabular">{value}</p>
-        {hint ? <p className="text-xs text-muted-foreground tabular">{hint}</p> : null}
-      </div>
+    <div className="min-w-0">
+      <p className="eyebrow truncate">{label}</p>
+      <p className="mt-1 whitespace-nowrap text-xl font-semibold leading-tight tabular">{value}</p>
+      {hint ? <p className="text-xs text-muted-foreground tabular">{hint}</p> : null}
     </div>
   );
 }
@@ -81,20 +55,20 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
   const done = counted.filter((i) => i.status === 'done').length;
 
   return (
-    <section className="surface-hero p-5 sm:p-7">
+    <section className="surface p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="eyebrow">{formatLongDate(new Date())}</p>
-          <h1 className="mt-2 bg-gradient-to-br from-foreground via-foreground to-foreground/60 bg-clip-text font-serif text-[34px] leading-[1.05] tracking-tight text-transparent sm:text-5xl">
+          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">
             {greeting()}
             {firstName ? `, ${firstName}` : ''}
           </h1>
-          <figure className="mt-4 max-w-lg border-l-2 border-primary/60 pl-3">
-            <blockquote className="font-serif text-lg italic leading-snug text-foreground/90">{quote}</blockquote>
-            <figcaption className="eyebrow mt-1">Frase de hoje</figcaption>
+          <figure className="mt-3 max-w-lg">
+            <blockquote className="text-sm leading-relaxed text-muted-foreground">{quote}</blockquote>
+            <figcaption className="sr-only">Frase de hoje</figcaption>
           </figure>
           {next ? (
-            <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-medium">
+            <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-md border border-border px-2.5 py-1 text-xs font-medium">
               <CalendarClock className="size-3.5 shrink-0 text-primary" aria-hidden />
               <span className="truncate">
                 A seguir, {formatTime(new Date(next.start!))} · {next.title}
@@ -117,14 +91,12 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric label="Compromissos" value={String(s.eventsCount)} icon={CalendarClock} tone="var(--sky)" />
+      <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+        <Metric label="Compromissos" value={String(s.eventsCount)} />
         <Metric
           label="Tarefas"
           value={`${s.tasksDone}/${s.tasksDone + s.tasksPending}`}
           hint="concluídas"
-          icon={ListChecks}
-          tone="var(--primary)"
         />
         {/* Hábitos, tempo registrado e objetivos ainda só existem no modo demonstração. */}
         {DEMO_MODE ? (
@@ -133,15 +105,11 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
               label="Hábitos"
               value={`${s.habitsDone}/${s.habitsScheduled}`}
               hint="hoje"
-              icon={Repeat}
-              tone="var(--violet)"
             />
             <Metric
               label="Tempo dedicado"
               value={formatDuration(s.spentMinutes)}
               hint={`${s.activeGoals} objetivos ativos`}
-              icon={Clock}
-              tone="var(--coral)"
             />
           </>
         ) : (
@@ -150,10 +118,8 @@ function Hero({ overview, firstName }: { overview: DayOverview; firstName?: stri
               label="Planejado"
               value={formatDuration(s.plannedMinutes)}
               hint={`de ${formatDuration(s.capacityMinutes)}`}
-              icon={Gauge}
-              tone="var(--violet)"
             />
-            <Metric label="Para trás" value={String(overdue)} hint="com prazo vencido" icon={History} tone="var(--amber)" />
+            <Metric label="Para trás" value={String(overdue)} hint="com prazo vencido" />
           </>
         )}
       </dl>

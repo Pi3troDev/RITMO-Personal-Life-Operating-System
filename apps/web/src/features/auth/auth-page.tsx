@@ -15,174 +15,39 @@ import { Label } from '@/components/ui/label';
 import { RitmoSymbol, RitmoWordmark } from '@/components/brand/ritmo-logo';
 import { DEMO_MODE } from '@/lib/env';
 import { errorMessage } from '@/lib/http';
-import { cn } from '@/lib/utils';
 import { useLogin, useRegister } from './api';
-
-const RINGS = [
-  { r: 46, w: 5, len: 190, color: 'var(--primary)', speed: '26s', turn: '360deg', delay: '0.1s' },
-  { r: 38, w: 5, len: 127, color: 'var(--violet)', speed: '34s', turn: '-360deg', delay: '0.25s' },
-  { r: 30, w: 5, len: 110, color: 'var(--sky)', speed: '22s', turn: '360deg', delay: '0.4s' },
-  { r: 22, w: 5, len: 60, color: 'var(--coral)', speed: '18s', turn: '-360deg', delay: '0.55s' },
-] as const;
-
-const CHIPS = [
-  { label: 'Hábitos', color: 'var(--violet)', pos: 'left-0 top-[12%]' },
-  { label: 'Foco do dia', color: 'var(--primary)', pos: 'right-0 top-[4%]' },
-  { label: 'Objetivos', color: 'var(--sky)', pos: '-right-2 bottom-[18%]' },
-  { label: 'Finanças', color: 'var(--coral)', pos: 'left-2 bottom-[6%]' },
-] as const;
-
-/** Anéis do dia girando em volta do símbolo do RITMO. */
-function Rings({ size }: { size?: string }) {
-  return (
-    <div
-      className="auth-rings"
-      style={size ? ({ '--rings-size': size } as React.CSSProperties) : undefined}
-      aria-hidden
-    >
-      <svg viewBox="0 0 100 100">
-        {RINGS.map((ring) => (
-          <g key={ring.r}>
-            <circle className="auth-ring-track" cx="50" cy="50" r={ring.r} strokeWidth={ring.w} />
-            <circle
-              className="auth-ring"
-              cx="50"
-              cy="50"
-              r={ring.r}
-              strokeWidth={ring.w}
-              stroke={ring.color}
-              style={
-                {
-                  color: ring.color,
-                  '--len': ring.len,
-                  '--speed': ring.speed,
-                  '--turn': ring.turn,
-                  '--delay': ring.delay,
-                } as React.CSSProperties
-              }
-            />
-          </g>
-        ))}
-      </svg>
-      <div className="auth-core absolute inset-0 flex items-center justify-center">
-        <RitmoSymbol className="h-auto w-[24%] text-foreground" />
-      </div>
-      {size
-        ? null
-        : CHIPS.map((chip, i) => (
-            <span
-              key={chip.label}
-              className={cn(
-                'auth-chip glass rounded-full px-3 py-1.5 text-xs font-medium',
-                chip.pos,
-              )}
-              style={{ '--i': i } as React.CSSProperties}
-            >
-              <span
-                className="mr-1.5 inline-block size-1.5 rounded-full align-middle"
-                style={{ background: chip.color, boxShadow: `0 0 10px ${chip.color}` }}
-              />
-              {chip.label}
-            </span>
-          ))}
-    </div>
-  );
-}
 
 function AuthLayout({
   title,
   subtitle,
   children,
   footer,
-  shake,
 }: {
   title: string;
   subtitle: string;
   children: React.ReactNode;
   footer: React.ReactNode;
-  shake?: boolean;
 }) {
   return (
-    <div className="auth-stage">
-      <div className="aurora" aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="auth-grid" aria-hidden />
-
-      <div className="mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-10 px-5 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-10">
-        {/* Vitrine (desktop) */}
-        <section className="hidden lg:block">
-          <div
-            className="rise flex items-center gap-4 text-foreground"
-            style={{ '--i': 0 } as React.CSSProperties}
-          >
-            <RitmoSymbol className="h-12 w-auto shrink-0" />
-            <RitmoWordmark className="h-[1.375rem] w-auto shrink-0" />
-          </div>
-          <h2
-            className="rise mt-10 font-serif text-5xl leading-[1.1] tracking-tight xl:text-6xl"
-            style={{ '--i': 1 } as React.CSSProperties}
-          >
-            Seu dia, no seu{' '}
-            <span className="auth-words">
-              <span style={{ '--i': 0 } as React.CSSProperties} className="auth-gradient-text">
-                ritmo.
-              </span>
-              <span style={{ '--i': 1 } as React.CSSProperties} className="auth-gradient-text">
-                foco.
-              </span>
-              <span style={{ '--i': 2 } as React.CSSProperties} className="auth-gradient-text">
-                tempo.
-              </span>
-            </span>
-          </h2>
-          <p
-            className="rise mt-5 max-w-md text-base text-muted-foreground"
-            style={{ '--i': 2 } as React.CSSProperties}
-          >
-            Tempo, hábitos, objetivos e dinheiro em um só lugar — para você viver de acordo com o
-            que quer construir.
+    <div className="flex min-h-dvh items-center justify-center bg-background px-5 py-10">
+      <main className="w-full max-w-sm">
+        <div className="mb-8 flex items-center justify-center gap-3 text-foreground">
+          <RitmoSymbol className="h-9 w-auto shrink-0" />
+          <RitmoWordmark className="h-4 w-auto shrink-0" />
+        </div>
+        <div className="surface p-6 sm:p-7">
+          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+          <div className="mt-6">{children}</div>
+          <p className="mt-5 text-center text-sm text-muted-foreground">{footer}</p>
+        </div>
+        {DEMO_MODE ? (
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Modo demonstração: qualquer e-mail válido e senha com 8+ caracteres entram com dados de
+            exemplo.
           </p>
-          <div
-            className="rise mt-10 flex justify-center pr-10"
-            style={{ '--i': 3 } as React.CSSProperties}
-          >
-            <Rings />
-          </div>
-        </section>
-
-        {/* Formulário */}
-        <section className="mx-auto w-full max-w-md">
-          <div className="mb-6 flex flex-col items-center gap-5 lg:hidden">
-            <Rings size="9.5rem" />
-            <RitmoWordmark className="h-5 w-auto text-foreground" />
-            <p className="text-center font-serif text-2xl tracking-tight">
-              Seu dia, no seu <span className="auth-gradient-text">ritmo.</span>
-            </p>
-          </div>
-          <div
-            className={cn(
-              'auth-card glass-strong rise rounded-3xl p-6 sm:p-8',
-              shake && 'auth-shake',
-            )}
-            style={{ '--i': 2 } as React.CSSProperties}
-          >
-            <h1 className="font-serif text-3xl tracking-tight">{title}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
-            <div className="mt-6">{children}</div>
-            <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>
-            {DEMO_MODE ? (
-              <p className="mt-5 rounded-lg border bg-warning-soft px-3 py-2 text-center text-xs">
-                Modo demonstração: qualquer e-mail válido e senha com 8+ caracteres entram com dados
-                de exemplo.
-              </p>
-            ) : null}
-          </div>
-        </section>
-      </div>
+        ) : null}
+      </main>
     </div>
   );
 }
@@ -201,7 +66,7 @@ function Field({
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <div className="relative [&_input]:h-12 [&_input]:rounded-xl [&_input]:pl-10 [&_input]:text-base">
+      <div className="relative [&_input]:h-11 [&_input]:pl-10">
         <Icon
           className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
@@ -237,7 +102,7 @@ function PasswordInput(props: React.ComponentProps<typeof Input>) {
 
 function SubmitButton({ pending, idle, busy }: { pending: boolean; idle: string; busy: string }) {
   return (
-    <Button type="submit" className="h-12 w-full rounded-xl text-base" disabled={pending}>
+    <Button type="submit" className="h-11 w-full" disabled={pending}>
       {pending ? (
         <>
           <span
@@ -268,7 +133,6 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Bem-vindo de volta"
-      shake={login.isError}
       subtitle="Entre para continuar de onde parou."
       footer={
         <>
@@ -324,7 +188,6 @@ export function RegisterPage() {
   return (
     <AuthLayout
       title="Crie sua conta"
-      shake={signUp.isError}
       subtitle="Um só lugar para tempo, hábitos, objetivos e dinheiro."
       footer={
         <>

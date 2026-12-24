@@ -1,0 +1,72 @@
+/*
+ * Superfícies e detalhes compartilhados do RITMO. Tudo plano: fundo sólido, borda de 1px e nenhuma
+ * sombra colorida. Como e quando usar: docs/DESIGN.md.
+ */
+
+/* Cartão de conteúdo. */
+@utility surface {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+/* Nomes antigos, iguais a `surface`: existem só para telas escritas antes do redesign. */
+@utility surface-hero {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+@utility tinted {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+/* Sobrelinha: rótulo curto acima de um valor ou de um grupo. */
+@utility eyebrow {
+  font-size: var(--text-2xs);
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--subtle-foreground);
+}
+
+/* Entrada discreta dos blocos da página; `--i` escalona o atraso. */
+@utility rise {
+  animation: rise var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---------- Confete de um sonho realizado ou livro terminado ----------------------------- */
+
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 2.4s ease-in both;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26rem) rotate(540deg);
+  }
+}

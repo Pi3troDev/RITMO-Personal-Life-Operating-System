@@ -9,8 +9,9 @@ import { useCreatePostIt, useDeletePostIt, usePostIts, useUpdatePostIt } from '.
 import { ColorPicker } from '@/components/shared/color-picker';
 import { paletteTone } from '@/components/shared/palette';
 
+// A cor escolhida aparece só no filete de cima: distingue os post-its sem pintar o papel.
 const PAPER =
-  'relative flex min-h-40 flex-col rounded-xl rounded-br-3xl border border-[color-mix(in_oklab,var(--tone)_40%,transparent)] bg-[color-mix(in_oklab,var(--tone)_22%,var(--card))] p-3 shadow-[0_12px_24px_-18px_var(--tone)]';
+  'relative flex min-h-40 flex-col rounded-xl border border-border border-t-2 border-t-(--tone) bg-card p-3';
 
 const ICON_BUTTON =
   'flex size-7 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-foreground/10 hover:text-foreground max-sm:size-9';
@@ -67,7 +68,7 @@ function Editor({
   );
 }
 
-function Note({ note, tilt }: { note: PostIt; tilt: string }) {
+function Note({ note }: { note: PostIt }) {
   const update = useUpdatePostIt();
   const remove = useDeletePostIt();
   const [editing, setEditing] = useState(false);
@@ -95,7 +96,7 @@ function Note({ note, tilt }: { note: PostIt; tilt: string }) {
   return (
     <li
       style={paletteTone(note.color)}
-      className={cn('group transition-transform duration-200 hover:rotate-0', tilt)}
+      className="group"
       onMouseLeave={() => setConfirming(false)}
     >
       <article className={cn(PAPER, 'h-full')}>
@@ -135,7 +136,6 @@ function Note({ note, tilt }: { note: PostIt; tilt: string }) {
   );
 }
 
-const TILTS = ['-rotate-1', 'rotate-1', '-rotate-[0.5deg]', 'rotate-[0.5deg]'];
 
 export function PostItWall() {
   const { data: notes } = usePostIts();
@@ -145,12 +145,12 @@ export function PostItWall() {
   return (
     <section aria-labelledby="notes-title" className="surface p-4">
       <h2 id="notes-title" className="mb-4 flex items-center gap-2 text-sm font-semibold">
-        <StickyNote className="size-4 text-[var(--amber)]" aria-hidden />
+        <StickyNote className="size-4 text-muted-foreground" aria-hidden />
         Post-its
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
-        {(notes ?? []).map((note, index) => (
-          <Note key={note.id} note={note} tilt={TILTS[index % TILTS.length]!} />
+        {(notes ?? []).map((note) => (
+          <Note key={note.id} note={note} />
         ))}
         <li>
           {adding ? (
@@ -169,7 +169,7 @@ export function PostItWall() {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-xl rounded-br-3xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-[var(--amber)] hover:text-foreground"
+              className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
             >
               <Plus className="size-5" aria-hidden />
               Novo post-it

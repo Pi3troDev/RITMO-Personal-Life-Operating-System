@@ -150,7 +150,7 @@ export function FocusTimer({
   return (
     <section
       aria-labelledby="focus-title"
-      className="tinted p-5"
+      className="surface p-5"
       style={paletteTone(color ?? 'violet')}
     >
       <h2 id="focus-title" className="mb-3 flex items-center gap-2 text-sm font-semibold">

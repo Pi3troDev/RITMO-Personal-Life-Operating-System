@@ -78,10 +78,10 @@ export function NextClassCard({
   return (
     <section
       aria-labelledby="next-class-title"
-      className="tinted flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5"
+      className="surface flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5"
       style={paletteTone('amber')}
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_24%,transparent)] text-[var(--tone)]">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-[var(--tone)]">
         <CalendarClock className="size-5" aria-hidden />
       </span>
       <div className="min-w-[12rem] flex-1">

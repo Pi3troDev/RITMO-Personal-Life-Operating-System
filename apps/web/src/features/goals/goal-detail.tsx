@@ -114,7 +114,7 @@ function Milestones({ goal }: { goal: Goal }) {
         </p>
       ) : null}
       {/* A linha liga os marcos, como um caminho. */}
-      <ol className="relative space-y-1 before:absolute before:inset-y-3 before:left-[11px] before:w-px before:bg-[color-mix(in_oklab,var(--tone)_40%,transparent)]">
+      <ol className="relative space-y-1 before:absolute before:inset-y-3 before:left-[11px] before:w-px before:bg-muted">
         {goal.milestones.map((milestone) => (
           <li
             key={milestone.id}
@@ -412,7 +412,7 @@ export function GoalDetail({
         </Button>
       </div>
 
-      <section className="tinted flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:text-left">
+      <section className="surface flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:text-left">
         <ProgressRing
           value={goal.progress / 100}
           size={132}
@@ -428,7 +428,7 @@ export function GoalDetail({
             {GOAL_CATEGORY_LABELS[goal.category]}
           </p>
           {goal.description ? (
-            <blockquote className="mt-2 font-serif text-xl italic leading-snug">
+            <blockquote className="mt-2 text-lg leading-snug">
               “{goal.description}”
             </blockquote>
           ) : null}

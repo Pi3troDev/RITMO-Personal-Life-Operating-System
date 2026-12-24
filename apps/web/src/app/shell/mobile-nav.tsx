@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS, MOBILE_TAB_PATHS } from '../navigation';
-import { useLiquid } from '@/lib/use-liquid';
 import { Sidebar } from './sidebar';
 
 function Tab({ path }: { path: string }) {
@@ -36,7 +35,6 @@ function Tab({ path }: { path: string }) {
 export function MobileNav({ onCapture }: { onCapture: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [first, second, third] = MOBILE_TAB_PATHS;
-  const liquid = useLiquid<HTMLDivElement>('x');
 
   return (
     <>
@@ -45,8 +43,7 @@ export function MobileNav({ onCapture }: { onCapture: () => void }) {
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <div
-          ref={liquid}
-          className="glass-strong pointer-events-auto relative mx-auto flex h-16 max-w-md items-stretch rounded-[22px] px-1.5"
+          className="pointer-events-auto relative mx-auto flex h-16 max-w-md items-stretch rounded-2xl border border-border bg-popover px-1.5 shadow-lg"
         >
           <Tab path={first} />
           <Tab path={second} />
@@ -55,11 +52,7 @@ export function MobileNav({ onCapture }: { onCapture: () => void }) {
               type="button"
               onClick={onCapture}
               aria-label="Adicionar rápido"
-              className="-mt-8 flex size-14 items-center justify-center rounded-full border border-white/45 text-primary-foreground shadow-[0_12px_30px_-6px_var(--primary),inset_0_1px_0_rgb(255_255_255/0.6)] transition-transform active:scale-95"
-              style={{
-                background:
-                  'linear-gradient(135deg, color-mix(in oklab, var(--primary) 88%, white), var(--primary) 45%, color-mix(in oklab, var(--primary) 50%, var(--violet)))',
-              }}
+              className="flex size-11 items-center justify-center rounded-xl bg-primary-fill text-primary-fill-foreground transition-colors active:bg-primary-fill-hover"
             >
               <Plus className="size-6" aria-hidden />
             </button>

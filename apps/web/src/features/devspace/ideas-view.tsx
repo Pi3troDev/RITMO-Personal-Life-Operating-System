@@ -117,7 +117,7 @@ function IdeaCard({ idea, onEdit }: { idea: DevIdea; onEdit: () => void }) {
   }
 
   return (
-    <li className="tinted flex flex-col gap-3 p-4" style={paletteTone('amber')}>
+    <li className="surface flex flex-col gap-3 p-4" style={paletteTone('amber')}>
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 font-semibold break-words">{idea.title}</h2>
         <Button

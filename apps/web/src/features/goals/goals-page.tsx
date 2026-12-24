@@ -23,7 +23,7 @@ const FILTERS: { value: GoalStatus; label: string }[] = [
 /** Sugestões: preenchem o formulário, para a pessoa ajustar antes de criar. */
 function Suggestions({ onPick }: { onPick: (draft: GoalInput) => void }) {
   return (
-    <section aria-labelledby="suggestions-title" className="surface-hero p-6">
+    <section aria-labelledby="suggestions-title" className="surface p-6">
       <Compass className="size-7 text-primary" aria-hidden />
       <h2 id="suggestions-title" className="mt-3 text-lg font-semibold">
         Sugestões
@@ -37,9 +37,9 @@ function Suggestions({ onPick }: { onPick: (draft: GoalInput) => void }) {
             <button
               type="button"
               onClick={() => onPick(draft)}
-              className="tinted flex w-full items-center gap-3 p-4 text-left transition-transform hover:-translate-y-1"
+              className="surface flex w-full items-center gap-3 p-4 text-left"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--tone)] text-background">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-[var(--tone)]">
                 <GoalIcon name={draft.icon} className="size-5" />
               </span>
               <span className="min-w-0">

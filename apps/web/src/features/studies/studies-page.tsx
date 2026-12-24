@@ -39,7 +39,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Hoje',
     hint: 'Feito e planejado',
     icon: CalendarCheck,
-    tone: 'var(--primary)',
     to: '/estudos',
   },
   {
@@ -47,7 +46,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Plano',
     hint: 'Trilhas e tópicos',
     icon: ListTree,
-    tone: 'var(--sky)',
     to: '/estudos?visao=plano',
   },
   {
@@ -55,7 +53,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Evolução',
     hint: 'Seus gráficos',
     icon: TrendingUp,
-    tone: 'var(--violet)',
     to: '/estudos?visao=evolucao',
   },
   {
@@ -63,7 +60,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'O que estudar',
     hint: 'Sugestões',
     icon: Lightbulb,
-    tone: 'var(--amber)',
     to: '/estudos?visao=catalogo',
   },
 ];
@@ -80,9 +76,9 @@ function TimerPill({ timer }: { timer: StudyTimer }) {
   return (
     <Link
       to="/estudos"
-      className="flex min-h-10 items-center gap-2 rounded-full border border-[var(--violet)] px-3 text-sm font-medium tabular"
+      className="flex min-h-10 items-center gap-2 rounded-full border border-border px-3 text-sm font-medium tabular"
     >
-      <Timer className="size-4 text-[var(--violet)]" aria-hidden />
+      <Timer className="size-4 text-muted-foreground" aria-hidden />
       <span className="sr-only">Voltar ao cronômetro: </span>
       {clock}
     </Link>

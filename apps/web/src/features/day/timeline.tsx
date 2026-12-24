@@ -85,7 +85,7 @@ function NowMarker({ now }: { now: Date }) {
   return (
     <li role="separator" aria-label="Agora" className="flex items-center gap-2 px-2 py-1">
       <span className="w-11 text-[11px] font-semibold text-primary tabular">{formatTime(now)}</span>
-      <span aria-hidden className="size-2 rounded-full bg-primary ring-4 ring-primary/15" />
+      <span aria-hidden className="size-2 rounded-full bg-primary" />
       <span aria-hidden className="h-px flex-1 bg-primary/40" />
       <span className="text-[11px] font-medium text-primary">agora</span>
     </li>

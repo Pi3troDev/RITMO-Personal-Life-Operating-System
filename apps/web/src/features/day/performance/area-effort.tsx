@@ -24,21 +24,21 @@ export function AreaEffort({ areas }: { areas: Performance['areas'] }) {
           <li
             key={entry.areaId ?? 'sem-area'}
             style={{ '--tone': areaColorVar(area?.color) } as React.CSSProperties}
-            className="rounded-xl border border-[color-mix(in_oklab,var(--tone)_35%,transparent)] bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] p-3"
+            className="rounded-lg border border-border p-3"
           >
             <p className="flex items-center gap-2 text-sm">
               <span
                 aria-hidden
-                className="size-2.5 shrink-0 rounded-full bg-[var(--tone)] shadow-[0_0_8px_var(--tone)]"
+                className="size-2.5 shrink-0 rounded-full bg-(--tone)"
               />
               <span className="min-w-0 flex-1 truncate font-semibold">
                 {area?.name ?? 'Sem área'}
               </span>
               <span className="text-base font-semibold tabular">{share}%</span>
             </p>
-            <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-foreground/10">
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-foreground/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[color-mix(in_oklab,var(--tone)_55%,transparent)] to-[var(--tone)]"
+                className="h-full rounded-full bg-(--tone)"
                 style={{ width: `${share}%` }}
               />
             </div>
