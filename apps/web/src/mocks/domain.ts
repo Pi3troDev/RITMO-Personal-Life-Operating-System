@@ -3,12 +3,10 @@
  * (habits, goals, finance, day); they are reproduced here only so the demo responds like the API.
  */
 import {
-  type Account,
   type AgendaItem,
   type CalendarEvent,
   type DayItem,
   type DayOverview,
-  type FinanceOverview,
   type Goal,
   type Habit,
   type Project,
@@ -21,26 +19,11 @@ import {
   parseISO,
   startOfDay,
   subDays,
-  subMonths,
 } from 'date-fns';
+import { accountBalances } from './finance';
 import type { DemoDb, HabitRecord, ProjectRecord } from './store';
 
 const key = (d: Date) => format(d, 'yyyy-MM-dd');
-
-export function accountBalances(db: DemoDb): Account[] {
-  return db.accounts.map((account) => {
-    let balance = account.initialBalanceCents;
-    for (const t of db.transactions) {
-      if (t.type === 'income' && t.accountId === account.id) balance += t.amountCents;
-      if (t.type === 'expense' && t.accountId === account.id) balance -= t.amountCents;
-      if (t.type === 'transfer') {
-        if (t.accountId === account.id) balance -= t.amountCents;
-        if (t.toAccountId === account.id) balance += t.amountCents;
-      }
-    }
-    return { ...account, balanceCents: balance };
-  });
-}
 
 export function habitView(db: DemoDb, record: HabitRecord, today = new Date()): Habit {
   const checks = new Map(
@@ -114,67 +97,6 @@ export function goalView(db: DemoDb, goal: Goal): Goal {
     progress: Math.round(progress),
     openTaskCount: Math.max(goal.openTaskCount, linkedTasks.filter((t) => t.status !== 'done').length),
     doneTaskCount: Math.max(goal.doneTaskCount, linkedTasks.filter((t) => t.status === 'done').length),
-  };
-}
-
-export function financeOverview(db: DemoDb, month: string): FinanceOverview {
-  const accounts = accountBalances(db);
-  const inMonth = (date: string) => date.startsWith(month);
-  const monthStart = `${month}-01`;
-
-  let incomeCents = 0;
-  let expenseCents = 0;
-  const byCategory = new Map<string | null, number>();
-  for (const t of db.transactions) {
-    if (!inMonth(t.date)) continue;
-    // Transfers between own accounts are never income nor expense.
-    if (t.type === 'income') incomeCents += t.amountCents;
-    if (t.type === 'expense') {
-      expenseCents += t.amountCents;
-      byCategory.set(t.categoryId, (byCategory.get(t.categoryId) ?? 0) + t.amountCents);
-    }
-  }
-
-  const sum = (pred: (a: Account) => boolean) =>
-    accounts.filter(pred).reduce((acc, a) => acc + a.balanceCents, 0);
-
-  let openingBalanceCents = db.accounts.reduce((acc, a) => acc + a.initialBalanceCents, 0);
-  for (const t of db.transactions) {
-    if (t.date >= monthStart) continue;
-    if (t.type === 'income') openingBalanceCents += t.amountCents;
-    if (t.type === 'expense') openingBalanceCents -= t.amountCents;
-  }
-
-  const monthly = [] as FinanceOverview['monthly'];
-  const base = parseISO(`${month}-01`);
-  for (let i = 5; i >= 0; i--) {
-    const m = format(subMonths(base, i), 'yyyy-MM');
-    let inc = 0;
-    let exp = 0;
-    for (const t of db.transactions) {
-      if (!t.date.startsWith(m)) continue;
-      if (t.type === 'income') inc += t.amountCents;
-      if (t.type === 'expense') exp += t.amountCents;
-    }
-    monthly.push({ month: m, incomeCents: inc, expenseCents: exp });
-  }
-
-  const nameOf = (id: string | null) => db.categories.find((c) => c.id === id)?.name ?? 'Sem categoria';
-
-  return {
-    month,
-    openingBalanceCents,
-    incomeCents,
-    expenseCents,
-    reservedCents: sum((a) => a.isReserved),
-    availableCents: sum((a) => !a.isReserved),
-    expensesByCategory: [...byCategory.entries()]
-      .map(([categoryId, amountCents]) => ({ categoryId, name: nameOf(categoryId), amountCents }))
-      .sort((a, b) => b.amountCents - a.amountCents),
-    monthly,
-    budgets: db.budgets
-      .filter((b) => b.month === month)
-      .map((b) => ({ ...b, spentCents: byCategory.get(b.categoryId) ?? 0 })),
   };
 }
 

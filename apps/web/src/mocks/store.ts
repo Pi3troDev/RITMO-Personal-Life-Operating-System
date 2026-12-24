@@ -3,9 +3,9 @@
  * exists; every response goes through the same Zod contracts the API will use.
  * Nothing here ships to production: `main.tsx` starts it only in demo mode.
  */
+import type { AccountRecord, GoalRecord, RecurrenceRecord, TransactionRecord } from './finance';
 import {
   DEFAULT_AREAS,
-  type Account,
   type Area,
   type Board,
   type CalendarEvent,
@@ -16,7 +16,6 @@ import {
   type InboxItem,
   type Reflection,
   type Task,
-  type Transaction,
   type User,
 } from '@ritmo/shared';
 import { addDays, format, subDays, subMonths } from 'date-fns';
@@ -82,9 +81,11 @@ export interface DemoDb extends StudyDb, DreamDb, DevSpaceDb {
   habits: HabitRecord[];
   checkins: HabitCheckin[];
   goals: Goal[];
-  accounts: Account[];
+  accounts: AccountRecord[];
   categories: FinanceCategory[];
-  transactions: Transaction[];
+  transactions: TransactionRecord[];
+  recurrences: RecurrenceRecord[];
+  financeGoals: GoalRecord[];
   budgets: { categoryId: string; month: string; limitCents: number }[];
   inbox: InboxItem[];
   focus: Record<string, string[]>;
@@ -564,28 +565,40 @@ export function createDemoDb(): DemoDb {
     },
   ];
 
-  const accounts: Account[] = [
-    { id: 'acc-main', name: 'Conta principal', kind: 'checking', isReserved: false, initialBalanceCents: 120_000, balanceCents: 0, archived: false },
-    { id: 'acc-reserve', name: 'Reserva de emergência', kind: 'reserve', isReserved: true, initialBalanceCents: 0, balanceCents: 0, archived: false },
-    { id: 'acc-laptop', name: 'Notebook novo', kind: 'reserve', isReserved: true, initialBalanceCents: 0, balanceCents: 0, archived: false },
-  ];
+  const accounts: AccountRecord[] = (
+    [
+      ['acc-main', 'Conta principal', 'checking', 120_000],
+      ['acc-reserve', 'Reserva de emergência', 'reserve', 0],
+      ['acc-laptop', 'Notebook novo', 'reserve', 0],
+      ['acc-invest', 'Tesouro Selic', 'investment', 0],
+    ] as const
+  ).map(([id, name, kind, initialBalanceCents]) => ({
+    id,
+    name,
+    kind,
+    initialBalanceCents,
+    archived: false,
+    value: null,
+    valuedOn: null,
+  }));
 
   const categories: FinanceCategory[] = [
-    { id: 'cat-salary', name: 'Salário', kind: 'income', icon: 'banknote' },
-    { id: 'cat-freela', name: 'Trabalhos extras', kind: 'income', icon: 'briefcase' },
-    { id: 'cat-housing', name: 'Moradia', kind: 'expense', icon: 'house' },
-    { id: 'cat-food', name: 'Alimentação', kind: 'expense', icon: 'utensils' },
-    { id: 'cat-transport', name: 'Transporte', kind: 'expense', icon: 'bus' },
-    { id: 'cat-study', name: 'Estudos', kind: 'expense', icon: 'graduation-cap' },
-    { id: 'cat-health', name: 'Saúde', kind: 'expense', icon: 'heart-pulse' },
-    { id: 'cat-leisure', name: 'Lazer', kind: 'expense', icon: 'popcorn' },
-    { id: 'cat-other', name: 'Outros', kind: 'expense', icon: 'shapes' },
+    { id: 'cat-salary', name: 'Salário', kind: 'income' },
+    { id: 'cat-freela', name: 'Trabalhos extras', kind: 'income' },
+    { id: 'cat-yield', name: 'Rendimentos', kind: 'income' },
+    { id: 'cat-housing', name: 'Moradia', kind: 'expense' },
+    { id: 'cat-food', name: 'Alimentação', kind: 'expense' },
+    { id: 'cat-transport', name: 'Transporte', kind: 'expense' },
+    { id: 'cat-study', name: 'Estudos', kind: 'expense' },
+    { id: 'cat-health', name: 'Saúde', kind: 'expense' },
+    { id: 'cat-leisure', name: 'Lazer', kind: 'expense' },
+    { id: 'cat-other', name: 'Outros', kind: 'expense' },
   ];
 
-  const transactions: Transaction[] = [];
+  const transactions: TransactionRecord[] = [];
   let tid = 0;
-  const tx = (t: Omit<Transaction, 'id' | 'createdAt' | 'toAccountId' | 'note' | 'categoryId'> &
-    Partial<Pick<Transaction, 'toAccountId' | 'note' | 'categoryId'>>) =>
+  const tx = (t: Omit<TransactionRecord, 'id' | 'createdAt' | 'toAccountId' | 'note' | 'categoryId'> &
+    Partial<Pick<TransactionRecord, 'toAccountId' | 'note' | 'categoryId'>>) =>
     transactions.push({
       id: `tx-${++tid}`,
       createdAt: iso(now),
@@ -602,7 +615,7 @@ export function createDemoDb(): DemoDb {
     const upTo = (day: number) => !isCurrent || day <= now.getDate();
     if (upTo(5)) tx({ type: 'income', description: 'Salário', amountCents: 520_000, date: d(5), accountId: 'acc-main', categoryId: 'cat-salary' });
     if (m !== 0 && m % 2 === 1) tx({ type: 'income', description: 'Projeto de site (freela)', amountCents: 90_000, date: d(18), accountId: 'acc-main', categoryId: 'cat-freela' });
-    if (upTo(6)) tx({ type: 'expense', description: 'Aluguel', amountCents: 145_000, date: d(6), accountId: 'acc-main', categoryId: 'cat-housing' });
+    if (upTo(6)) tx({ type: 'expense', description: 'Aluguel', paid: { recurrenceId: 'rec-rent', month: d(6).slice(0, 7) }, amountCents: 145_000, date: d(6), accountId: 'acc-main', categoryId: 'cat-housing' });
     if (upTo(8)) tx({ type: 'expense', description: 'Condomínio e contas da casa', amountCents: 38_000 + Math.round(rand() * 6000), date: d(8), accountId: 'acc-main', categoryId: 'cat-housing' });
     for (const [day, v] of [[3, 24_000], [10, 31_000], [17, 27_500], [24, 29_000]] as const) {
       if (upTo(day)) tx({ type: 'expense', description: 'Mercado', amountCents: v + Math.round(rand() * 5000), date: d(day), accountId: 'acc-main', categoryId: 'cat-food' });
@@ -613,10 +626,23 @@ export function createDemoDb(): DemoDb {
     if (upTo(15)) tx({ type: 'expense', description: 'Academia', amountCents: 11_900, date: d(15), accountId: 'acc-main', categoryId: 'cat-health' });
     if (upTo(20)) tx({ type: 'expense', description: 'Cinema e jantar', amountCents: 9_000 + Math.round(rand() * 14_000), date: d(20), accountId: 'acc-main', categoryId: 'cat-leisure' });
     if (upTo(2)) tx({ type: 'transfer', description: 'Aporte na reserva', amountCents: 80_000, date: d(2), accountId: 'acc-main', toAccountId: 'acc-reserve' });
+    if (upTo(3)) tx({ type: 'transfer', description: 'Aporte no Tesouro', amountCents: 25_000, date: d(3), accountId: 'acc-main', toAccountId: 'acc-invest' });
     if (upTo(22)) tx({ type: 'transfer', description: 'Aporte no notebook', amountCents: 30_000, date: d(22), accountId: 'acc-main', toAccountId: 'acc-laptop' });
   }
 
   const thisMonth = format(now, 'yyyy-MM');
+  // O investimento já tem um valor informado, um pouco acima do aplicado.
+  Object.assign(accounts[3]!, { value: { cents: 103_450, at: iso(now) }, valuedOn: key(now) });
+  const fixed = (id: string, description: string, amountCents: number, dayOfMonth: number, categoryId: string) =>
+    ({ id, type: 'expense' as const, description, amountCents, dayOfMonth, categoryId, accountId: 'acc-main', active: true, startMonth: thisMonth });
+  const recurrences: RecurrenceRecord[] = [
+    fixed('rec-rent', 'Aluguel', 145_000, 6, 'cat-housing'),
+    fixed('rec-internet', 'Internet', 10_990, 25, 'cat-housing'),
+  ];
+  const financeGoals: GoalRecord[] = [
+    { id: 'meta-reserve', name: 'Reserva de 6 meses', targetCents: 1_800_000, targetDate: key(new Date(now.getFullYear() + 1, 11, 31)), accountId: 'acc-reserve', savedCents: 0 },
+    { id: 'meta-trip', name: 'Viagem', targetCents: 500_000, targetDate: null, accountId: null, savedCents: 120_000 },
+  ];
   const budgets = [
     { categoryId: 'cat-housing', month: thisMonth, limitCents: 190_000 },
     { categoryId: 'cat-food', month: thisMonth, limitCents: 120_000 },
@@ -651,6 +677,8 @@ export function createDemoDb(): DemoDb {
     accounts,
     categories,
     transactions,
+    recurrences,
+    financeGoals,
     budgets,
     inbox: [
       {
