@@ -19,6 +19,7 @@ export * from './schemas/report';
 export * from './schemas/notification';
 export * from './schemas/learning';
 export * from './schemas/reading';
+export * from './schemas/health';
 export * from './schemas/devspace';
 export * from './schemas/board';
 export * from './schemas/github';
