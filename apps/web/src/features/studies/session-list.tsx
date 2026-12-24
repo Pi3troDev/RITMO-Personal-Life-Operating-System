@@ -29,9 +29,9 @@ export function SessionList({
           <li
             key={session.id}
             style={paletteTone(track?.color ?? 'gray')}
-            className="flex items-center gap-3 rounded-xl border border-[color-mix(in_oklab,var(--tone)_30%,var(--border))] bg-[color-mix(in_oklab,var(--tone)_9%,transparent)] p-2.5"
+            className="flex items-center gap-3 rounded-xl border border-border bg-muted p-2.5"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] text-[var(--tone)]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-[var(--tone)]">
               <BookOpen className="size-4" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">

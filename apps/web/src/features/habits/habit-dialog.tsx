@@ -28,7 +28,7 @@ const TYPES: { value: HabitTargetType; label: string }[] = [
 ];
 
 const CHIP = 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors';
-const CHIP_ON = 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_24%,transparent)]';
+const CHIP_ON = 'border-[var(--tone)] bg-muted';
 
 /** Cria (sem `habit`) ou edita um hábito. Montado só quando aberto, então começa sempre limpo. */
 export function HabitDialog({
@@ -129,7 +129,7 @@ export function HabitDialog({
               {Object.entries(HABIT_ICONS).map(([key, { icon: Icon, label }]) => (
                 <label key={key} title={label}>
                   <input type="radio" name="habit-icon" className="peer sr-only" checked={icon === key} onChange={() => setIcon(key)} />
-                  <span className="flex aspect-square cursor-pointer items-center justify-center rounded-xl border border-border text-muted-foreground peer-checked:border-[var(--tone)] peer-checked:bg-[color-mix(in_oklab,var(--tone)_24%,transparent)] peer-checked:text-[var(--tone)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                  <span className="flex aspect-square cursor-pointer items-center justify-center rounded-xl border border-border text-muted-foreground peer-checked:border-[var(--tone)] peer-checked:bg-muted peer-checked:text-[var(--tone)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
                     <Icon className="size-4.5" aria-hidden />
                   </span>
                   <span className="sr-only">{label}</span>

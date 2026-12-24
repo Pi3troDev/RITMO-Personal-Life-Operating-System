@@ -2,16 +2,8 @@ import { MOOD_LABELS, type Performance } from '@ritmo/shared';
 import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
-  CalendarClock,
-  CalendarDays,
-  ChartColumn,
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
-  Flame,
-  Layers,
-  SmilePlus,
-  type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ErrorState, RowsSkeleton } from '@/components/shared/states';
@@ -19,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { rangeLabel, shiftAnchor, visibleDays } from '@/features/agenda/range';
 import { useSession } from '@/features/auth/api';
 import { fromDateKey, toDateKey } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import { usePerformance } from '../api';
 import { AreaEffort } from './area-effort';
 import { DoneBars } from './done-bars';
@@ -29,66 +20,28 @@ import { busiestDay, commonMood, comparison, describeDay, plural } from './summa
 
 export type Period = 'semana' | 'mes';
 
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  hint?: string;
-  tone: string;
-}) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div
-      className="tinted flex min-w-0 flex-col gap-3 p-4 transition-transform duration-300 hover:-translate-y-1"
-      style={{ '--tone': tone } as React.CSSProperties}
-    >
-      <Icon
-        className="pointer-events-none absolute -bottom-4 -right-4 -z-10 size-24 text-[var(--tone)] opacity-15"
-        aria-hidden
-      />
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--tone)] text-background shadow-[0_10px_20px_-8px_var(--tone)]">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="eyebrow">{label}</p>
-        <p className="text-3xl font-bold leading-tight tabular">{value}</p>
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
-      </div>
+    <div className="surface min-w-0 p-4">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-1 text-2xl font-semibold leading-tight tabular">{value}</p>
+      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
 
 function Panel({
   title,
-  icon: Icon,
-  tone,
   extra,
-  className,
   children,
 }: {
   title: string;
-  icon: LucideIcon;
-  tone: string;
   extra?: ReactNode;
-  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label={title}
-      className={cn('tinted flex flex-col p-4 sm:p-5', className)}
-      // Atrás de gráficos a textura fica quase imperceptível, para não disputar com os dados.
-      style={{ '--tone': tone, '--grain': '13%' } as React.CSSProperties}
-    >
+    <section aria-label={title} className="surface flex flex-col p-4 sm:p-5">
       <header className="mb-4 flex flex-wrap items-center gap-2.5">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] text-[var(--tone)]">
-          <Icon className="size-4" aria-hidden />
-        </span>
         <h2 className="text-sm font-semibold">{title}</h2>
         {extra}
       </header>
@@ -185,20 +138,15 @@ export function PerformanceView({ period }: { period: Period }) {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat
-              icon={CircleCheck}
               label="Concluídas"
               value={String(total)}
               hint={comparison(data, period)}
-              tone="var(--primary)"
             />
             <Stat
-              icon={CalendarClock}
               label="Compromissos"
               value={String(events)}
-              tone="var(--sky)"
             />
             <Stat
-              icon={Flame}
               label="Dia mais cheio"
               value={
                 busiest
@@ -212,22 +160,17 @@ export function PerformanceView({ period }: { period: Period }) {
                   ? plural(busiest.tasksDone, 'tarefa concluída', 'tarefas concluídas')
                   : 'Nada concluído ainda'
               }
-              tone="var(--amber)"
             />
             <Stat
-              icon={SmilePlus}
               label="Humor registrado"
               value={plural(moods, 'dia', 'dias')}
               hint={`de ${data.days.length}`}
-              tone="var(--violet)"
             />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <Panel
               title={period === 'semana' ? 'Tarefas concluídas por dia' : 'Os dias mais cheios'}
-              icon={period === 'semana' ? ChartColumn : CalendarDays}
-              tone="var(--primary)"
             >
               {period === 'semana' ? (
                 <DoneBars days={data.days} selected={selected} onSelect={setSelected} />
@@ -239,7 +182,7 @@ export function PerformanceView({ period }: { period: Period }) {
                   onSelect={setSelected}
                 />
               )}
-              <p role="status" className="mt-3 rounded-xl bg-muted/50 px-3 py-2 text-sm">
+              <p role="status" className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm">
                 {picked ? (
                   describeDay(picked)
                 ) : (
@@ -249,17 +192,15 @@ export function PerformanceView({ period }: { period: Period }) {
                 )}
               </p>
             </Panel>
-            <Panel title="Esforço por área" icon={Layers} tone="var(--violet)">
+            <Panel title="Esforço por área">
               <AreaEffort areas={data.areas} />
             </Panel>
           </div>
           <Panel
             title={`Humor ao longo ${period === 'semana' ? 'da semana' : 'do mês'}`}
-            icon={SmilePlus}
-            tone="var(--sky)"
             extra={
               frequent ? (
-                <span className="ml-auto rounded-full bg-foreground/10 px-2.5 py-1 text-xs font-medium">
+                <span className="ml-auto rounded-md border border-border px-2.5 py-1 text-xs font-medium">
                   Mais frequente: {MOOD_LABELS[frequent]}
                 </span>
               ) : null

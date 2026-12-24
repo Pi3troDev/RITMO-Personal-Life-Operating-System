@@ -30,7 +30,7 @@ function WeekHero({ summary }: { summary: StudySummary }) {
   return (
     <section
       aria-label="Resumo de hoje"
-      className="tinted flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6"
+      className="surface flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6"
       style={paletteTone('sky')}
     >
       <ProgressRing
@@ -59,8 +59,8 @@ function WeekHero({ summary }: { summary: StudySummary }) {
               : `${formatDuration(minutesThisWeek)} na semana: meta alcançada.`}
         </p>
       </div>
-      <p className="flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--amber)_45%,var(--border))] px-3 py-1.5 text-sm font-medium">
-        <Flame className="size-4 text-[var(--amber)]" aria-hidden />
+      <p className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium">
+        <Flame className="size-4 text-muted-foreground" aria-hidden />
         {streakDays === 0
           ? 'Comece uma sequência'
           : `${streakDays} ${streakDays === 1 ? 'dia seguido' : 'dias seguidos'}`}
@@ -86,7 +86,7 @@ function PlannedCard({
   const target = { topicId: topic.id, trackId: topic.trackId };
 
   return (
-    <li style={paletteTone(track?.color ?? 'gray')} className="tinted flex flex-col gap-3 p-4">
+    <li style={paletteTone(track?.color ?? 'gray')} className="surface flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground">{track?.name}</p>
@@ -120,6 +120,7 @@ function PlannedCard({
       <div className="mt-auto flex flex-wrap gap-2">
         <Button
           size="sm"
+          variant="outline"
           aria-label={`Iniciar o cronômetro em ${topic.title}`}
           onClick={() => actions.startTimer(target)}
         >
@@ -212,7 +213,7 @@ export function TodayView({
   return (
     <div className="space-y-5">
       {firstVisit ? (
-        <section aria-labelledby="welcome-title" className="surface-hero p-6">
+        <section aria-labelledby="welcome-title" className="surface p-6">
           <GraduationCap className="size-7 text-primary" aria-hidden />
           <h2 id="welcome-title" className="mt-3 text-lg font-semibold">
             Comece escolhendo o que estudar

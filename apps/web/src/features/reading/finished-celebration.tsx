@@ -43,7 +43,7 @@ export function FinishedCelebration({ book, onClose }: { book: Book; onClose: ()
         <div className="relative mx-auto w-32">
           <BookCover book={book} />
         </div>
-        <DialogTitle className="font-serif text-2xl">Livro terminado!</DialogTitle>
+        <DialogTitle className="text-xl font-semibold tracking-tight">Livro terminado!</DialogTitle>
         <DialogDescription>{book.title}. Que nota ele merece?</DialogDescription>
         <div className="relative mx-auto">
           <Stars

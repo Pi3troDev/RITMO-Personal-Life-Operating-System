@@ -36,7 +36,7 @@ export function Journey({ settings, today }: { settings: EnglishSettings; today:
                     'h-0.5 flex-1',
                     index === 0 && 'invisible',
                     done || current || path
-                      ? 'bg-[color-mix(in_oklab,var(--primary)_55%,transparent)]'
+                      ? 'bg-primary/60'
                       : 'bg-border',
                   )}
                 />
@@ -44,7 +44,7 @@ export function Journey({ settings, today }: { settings: EnglishSettings; today:
                   className={cn(
                     'flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
                     done && 'border-transparent bg-primary text-primary-foreground',
-                    current && 'border-primary bg-[color-mix(in_oklab,var(--primary)_22%,transparent)]',
+                    current && 'border-primary bg-primary-soft',
                     path && !step.isTarget && 'border-dashed border-primary/60',
                     step.isTarget && !current && 'border-[var(--amber)] border-2',
                     step.state === 'beyond' && 'border-dashed text-muted-foreground',
@@ -58,7 +58,7 @@ export function Journey({ settings, today }: { settings: EnglishSettings; today:
                     'h-0.5 flex-1',
                     index === steps.length - 1 && 'invisible',
                     done || (current && !reached) || (path && !step.isTarget)
-                      ? 'bg-[color-mix(in_oklab,var(--primary)_55%,transparent)]'
+                      ? 'bg-primary/60'
                       : 'bg-border',
                   )}
                 />

@@ -104,7 +104,7 @@ export function ProjectDetailPage() {
   return (
     <>
       <BackLink />
-      <header className="surface-hero p-5 sm:p-7">
+      <header className="surface p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-4">
             <ProjectLogo project={p} color={areaColorVar(area?.color)} className="size-16 rounded-2xl" />

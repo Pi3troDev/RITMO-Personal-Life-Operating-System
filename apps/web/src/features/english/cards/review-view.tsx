@@ -77,7 +77,7 @@ function NothingDue({ done }: { done?: boolean }) {
         className="py-16"
         action={
           next ? (
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--tone)_16%,transparent)] px-3 py-1 text-xs font-medium">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium">
               <CalendarClock className="size-3.5" aria-hidden />
               Próxima revisão: {dueLabel(next, today)}
             </p>
@@ -226,8 +226,7 @@ function Session({
       <div className="space-y-4" style={paletteTone('pink')}>
         <section
           aria-labelledby="review-done"
-          className="tinted space-y-4 p-6 text-center sm:p-8"
-          style={{ '--grain': '25%' } as CSSProperties}
+          className="surface space-y-4 p-6 text-center sm:p-8"
         >
           <CheckCircle2 className="mx-auto size-10 text-[var(--primary)]" aria-hidden />
           <div>
@@ -244,7 +243,7 @@ function Session({
             {REVIEW_GRADES.map((g) => (
               <div
                 key={g}
-                className="rounded-xl border bg-card/70 p-2"
+                className="rounded-xl border p-2"
                 style={{ '--tone': GRADE_STYLE[g].tone } as CSSProperties}
               >
                 <dt className="text-xs text-muted-foreground">{REVIEW_GRADE_LABELS[g]}</dt>
@@ -297,7 +296,7 @@ function Session({
         front={
           <section
             aria-label="Frente do cartão"
-            className="tinted flex min-h-60 flex-col items-center sm:min-h-72 justify-center gap-4 p-6 text-center"
+            className="surface flex min-h-60 flex-col items-center sm:min-h-72 justify-center gap-4 p-6 text-center"
           >
             <Badge variant="outline">{CARD_KIND_LABELS[card.kind]}</Badge>
             <p lang="en" className="text-3xl font-semibold break-words sm:text-4xl">
@@ -310,7 +309,7 @@ function Session({
         back={
           <section
             aria-label="Verso do cartão"
-            className="tinted flex min-h-60 flex-col justify-center sm:min-h-72 gap-3 p-6 text-center"
+            className="surface flex min-h-60 flex-col justify-center sm:min-h-72 gap-3 p-6 text-center"
           >
             <p lang="en" className="text-sm font-medium text-muted-foreground">
               {card.term}
@@ -342,7 +341,7 @@ function Session({
                 aria-label={`${REVIEW_GRADE_LABELS[g]}: volta ${preview.intervalDays === 0 ? 'hoje' : `em ${intervalLabel(preview.intervalDays)}`}`}
                 style={{ '--tone': GRADE_STYLE[g].tone } as CSSProperties}
                 className={cn(
-                  'flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-xl border border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_14%,var(--card))] px-2 py-2 text-sm font-semibold outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                  'flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg border border-border border-t-2 border-t-(--tone) bg-card hover:bg-accent px-2 py-2 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none',
                 )}
               >
                 <span aria-hidden>{REVIEW_GRADE_LABELS[g]}</span>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { EnglishSettings, EnglishSummary } from '@ritmo/shared';
 import { CalendarCheck, Flame, Layers, Languages, PenLine } from 'lucide-react';
 import { Link } from 'react-router';
@@ -60,14 +61,14 @@ function Welcome() {
     { icon: CalendarCheck, text: 'Dê “inglês” ao nome das aulas no Google Calendar para vê-las aqui.', to: '/ingles?aba=aulas', action: 'Ver aulas' },
   ];
   return (
-    <section aria-labelledby="english-welcome-title" className="surface-hero p-5 sm:p-6">
+    <section aria-labelledby="english-welcome-title" className="surface p-5 sm:p-6">
       <Languages className="size-7 text-primary" aria-hidden />
       <h2 id="english-welcome-title" className="mt-3 text-lg font-semibold">
         Por onde começar
       </h2>
       <ol className="mt-3 grid gap-3 md:grid-cols-3">
         {steps.map(({ icon: Icon, text, to, action }, index) => (
-          <li key={to} className="flex flex-col gap-2 rounded-xl border bg-card/60 p-3">
+          <li key={to} className="flex flex-col gap-2 rounded-xl border p-3">
             <p className="flex items-start gap-2 text-sm">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
                 {index + 1}
@@ -104,7 +105,7 @@ export function TodayView({
 
       <section
         aria-label="Resumo de hoje"
-        className="tinted flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6"
+        className="surface flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6"
         style={paletteTone('pink')}
       >
         <div className="min-w-[14rem] flex-1">
@@ -116,8 +117,8 @@ export function TodayView({
             {summary.today.reviews} {summary.today.reviews === 1 ? 'revisão' : 'revisões'}
           </p>
         </div>
-        <p className="flex items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--amber)_45%,var(--border))] px-3 py-1.5 text-sm font-medium">
-          <Flame className="size-4 text-[var(--amber)]" aria-hidden />
+        <p className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium">
+          <Flame className="size-4 text-muted-foreground" aria-hidden />
           {streakLabel(summary.streak, activeToday)}
         </p>
         <div className="w-full">
@@ -137,7 +138,7 @@ export function TodayView({
         <Journey settings={settings} today={summary.date} />
       </div>
 
-      <section aria-labelledby="english-map-title" className="surface p-4 sm:p-5" style={paletteTone('pink')}>
+      <section aria-labelledby="english-map-title" className="surface p-4 sm:p-5" style={{ '--tone': 'var(--primary)' } as CSSProperties}>
         <h2 id="english-map-title" className="mb-3 text-sm font-semibold">
           Seus últimos {summary.days.length} dias
         </h2>

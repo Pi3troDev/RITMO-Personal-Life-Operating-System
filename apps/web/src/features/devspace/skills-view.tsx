@@ -19,7 +19,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { paletteTone } from '@/components/shared/palette';
@@ -54,17 +54,17 @@ const AREA_ICONS: Record<SkillArea, LucideIcon> = {
 const STATUS_STYLES: Record<SkillStatus, { icon: LucideIcon; node: string; badge: string }> = {
   not_started: {
     icon: Circle,
-    node: 'border-dashed border-foreground/25 bg-card/60',
+    node: 'border-dashed border-foreground/25',
     badge: 'bg-muted text-muted-foreground',
   },
   studying: {
     icon: BookOpen,
-    node: 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_10%,var(--card))]',
-    badge: 'bg-[color-mix(in_oklab,var(--tone)_24%,transparent)] text-[var(--tone)]',
+    node: 'border-[var(--tone)] bg-muted',
+    badge: 'bg-muted text-[var(--tone)]',
   },
   known: {
     icon: Check,
-    node: 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_24%,var(--card))] font-semibold shadow-[0_8px_22px_-14px_var(--tone)]',
+    node: 'border-[var(--tone)] bg-muted font-semibold',
     badge: 'bg-[var(--tone)] text-background',
   },
 };
@@ -79,13 +79,13 @@ function Node({ node, actions }: { node: SkillNode; actions: NodeActions }) {
   const { icon: Icon, node: nodeStyle, badge } = STATUS_STYLES[node.status];
   const pending = !!node.record && isPendingId(node.record.id);
   return (
-    <li className="relative pl-4 before:absolute before:top-1/2 before:left-0 before:w-4 before:border-t-2 before:border-[color-mix(in_oklab,var(--tone)_35%,transparent)]">
+    <li className="relative pl-4 before:absolute before:top-1/2 before:left-0 before:w-4 before:border-t-2 before:border-border">
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`${node.name}: ${SKILL_STATUS_LABELS[node.status]}`}
           aria-busy={pending}
           className={cn(
-            'flex min-h-12 w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left text-sm transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50',
+            'flex min-h-12 w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left text-sm transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
             nodeStyle,
           )}
         >
@@ -144,11 +144,10 @@ function Branch({ group, actions }: { group: SkillGroup; actions: NodeActions })
   return (
     <section
       aria-label={group.name}
-      className="tinted p-4"
-      style={{ '--grain': '20%' } as CSSProperties}
+      className="surface p-4"
     >
       <h3 className="flex items-center justify-between gap-2 font-semibold">
-        <span className="rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] px-3 py-1 text-sm">
+        <span className="rounded-full bg-muted px-3 py-1 text-sm">
           {group.name}
         </span>
         <span className="text-xs font-normal text-muted-foreground tabular">
@@ -156,7 +155,7 @@ function Branch({ group, actions }: { group: SkillGroup; actions: NodeActions })
         </span>
       </h3>
       {/* A linha vertical é o galho; cada habilidade sai dele. */}
-      <ul className="mt-1 ml-3 space-y-2 border-l-2 border-[color-mix(in_oklab,var(--tone)_35%,transparent)] pt-2">
+      <ul className="mt-1 ml-3 space-y-2 border-l-2 border-border pt-2">
         {group.nodes.map((node) => (
           <Node key={node.key} node={node} actions={actions} />
         ))}
@@ -231,7 +230,7 @@ export function SkillsView() {
                 aria-pressed={a === area}
                 onClick={() => setArea(a)}
                 className={cn(
-                  'tinted flex w-full flex-col items-center gap-3 p-3 text-center transition-transform hover:-translate-y-0.5 sm:flex-row sm:text-left',
+                  'surface flex w-full flex-col items-center gap-3 p-3 text-center sm:flex-row sm:text-left',
                   a === area && 'ring-2 ring-[var(--tone)]',
                 )}
               >

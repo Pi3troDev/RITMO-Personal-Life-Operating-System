@@ -14,7 +14,7 @@ import { describeHabit, indexCheckins, markOf } from './summary';
 
 function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="tinted p-4">
+    <div className="surface p-4">
       <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Icon className="size-3.5 text-[var(--tone)]" aria-hidden />
         {label}

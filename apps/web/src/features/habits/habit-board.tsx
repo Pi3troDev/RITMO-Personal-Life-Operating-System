@@ -10,10 +10,10 @@ import { HabitIcon } from './icons';
 import { comesBack, isForDay, markOf, type Marks } from './summary';
 
 const FOOTER_BUTTON =
-  'inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-foreground/10 hover:text-foreground';
+  'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground';
 
 const STEPPER =
-  'flex size-10 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_oklab,var(--tone)_45%,transparent)] text-[var(--tone)] hover:bg-[color-mix(in_oklab,var(--tone)_18%,transparent)] disabled:opacity-35';
+  'flex size-10 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-accent disabled:opacity-35';
 
 /**
  * O cartão de um hábito, com o registro de hoje. `note` diz quando ele volta, para os que não são do
@@ -50,14 +50,13 @@ export function HabitTile({
     <li
       style={paletteTone(habit.color)}
       className={cn(
-        'tinted flex flex-col gap-3 p-4 transition-transform duration-200 hover:-translate-y-0.5',
-        done && 'border-[var(--tone)] shadow-[0_18px_40px_-22px_var(--tone)]',
+        'surface flex flex-col gap-3 p-4',
         off && 'opacity-70',
         note && !mark && 'opacity-75',
       )}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_oklab,var(--tone)_24%,transparent)] text-[var(--tone)]">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-[var(--tone)]">
           <HabitIcon name={habit.icon} className="size-5" />
         </span>
         <button
@@ -73,7 +72,7 @@ export function HabitTile({
               note
             ) : habit.stats.currentStreak > 0 ? (
               <>
-                <Flame className="size-3.5 text-[var(--amber)]" aria-hidden />
+                <Flame className="size-3.5 text-muted-foreground" aria-hidden />
                 {habit.stats.currentStreak === 1 ? '1 dia seguido' : `${habit.stats.currentStreak} dias seguidos`}
               </>
             ) : (
@@ -88,14 +87,14 @@ export function HabitTile({
             aria-label={done ? `Desmarcar ${habit.name}` : `Marcar ${habit.name} como feito`}
             onClick={() => record(done ? null : 'done')}
             className={cn(
-              'flex size-14 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90',
+              'flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors',
               done
-                ? 'border-[var(--tone)] bg-[var(--tone)] text-background shadow-[0_10px_24px_-8px_var(--tone)]'
-                : 'border-dashed border-[var(--tone)] text-[var(--tone)] hover:bg-[color-mix(in_oklab,var(--tone)_18%,transparent)]',
+                ? 'border-[var(--tone)] bg-[var(--tone)] text-background'
+                : 'border-input text-muted-foreground hover:bg-accent',
             )}
           >
             {done ? (
-              <Check className="size-7 animate-in zoom-in-50 duration-300" strokeWidth={3} aria-hidden />
+              <Check className="size-7" strokeWidth={3} aria-hidden />
             ) : (
               <Check className="size-5 opacity-40" aria-hidden />
             )}
@@ -119,7 +118,7 @@ export function HabitTile({
             aria-pressed={done}
             aria-label={done ? `Desmarcar ${habit.name}` : `Completar ${habit.name}`}
             onClick={() => record(done ? null : 'done')}
-            className="relative h-10 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/10"
+            className="relative h-10 min-w-0 flex-1 overflow-hidden rounded-lg bg-muted"
           >
             <span
               aria-hidden
@@ -198,7 +197,7 @@ export function HabitBoard({
   return (
     <div className="space-y-6">
       <section aria-labelledby="today-habits-title" className="space-y-4">
-        <div className="surface-hero flex items-center gap-5 p-5">
+        <div className="surface flex items-center gap-5 p-5">
           <ProgressRing
             value={counted.length ? done / counted.length : 0}
             size={76}

@@ -26,15 +26,13 @@ export function DreamCard({
   const progress = Math.round(dream.progress);
 
   return (
-    <li className="surface group flex flex-col overflow-hidden transition-transform hover:-translate-y-1">
+    <li className="surface group flex flex-col overflow-hidden">
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted sm:aspect-[3/4]">
         <DreamPhoto
           dream={dream}
-          className="group-hover:scale-105 motion-reduce:group-hover:scale-100"
         />
         {/* Escurece o pé da foto para o texto branco ser lido em qualquer imagem. */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-        {/* Quem posiciona é a div: o glass.css força `position: relative` em todo botão. */}
         <div className="absolute right-2 top-2">
           <Button
             type="button"
@@ -42,18 +40,18 @@ export function DreamCard({
             size="icon"
             aria-label={`Editar ${dream.title}`}
             onClick={onEdit}
-            className="size-11 rounded-full bg-black/45 text-white backdrop-blur hover:bg-black/65 hover:text-white"
+            className="size-11 rounded-full bg-black/45 text-white hover:bg-black/65 hover:text-white"
           >
             <Pencil aria-hidden />
           </Button>
         </div>
         {achieved ? (
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
             <Trophy className="size-3.5" aria-hidden /> Realizado
           </span>
         ) : null}
         <div className="absolute inset-x-0 bottom-0 space-y-2 p-4 text-white">
-          <h2 className="font-serif text-2xl leading-tight [overflow-wrap:anywhere]">
+          <h2 className="text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
             {dream.title}
           </h2>
           {date ? (
@@ -85,7 +83,7 @@ export function DreamCard({
             to={`/objetivos?objetivo=${dream.goalId}`}
             className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <Compass className="size-3.5 shrink-0 text-[var(--violet)]" aria-hidden />
+            <Compass className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             <span className="truncate">Progresso do objetivo {goalName ?? 'ligado'}</span>
           </Link>
         ) : null}

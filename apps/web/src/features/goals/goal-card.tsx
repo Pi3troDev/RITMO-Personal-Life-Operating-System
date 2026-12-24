@@ -21,7 +21,7 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
     <li
       style={paletteTone(goal.color)}
       className={cn(
-        'tinted flex flex-col gap-4 p-5 transition-transform hover:-translate-y-0.5',
+        'surface flex flex-col gap-4 p-5',
         goal.status === 'paused' && 'opacity-70',
       )}
     >
@@ -71,9 +71,9 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
               { onError: (e) => toast.error(errorMessage(e)) },
             )
           }
-          className="group mt-auto flex items-center gap-3 rounded-xl border border-[color-mix(in_oklab,var(--tone)_35%,transparent)] bg-card/60 p-2.5 text-left"
+          className="group mt-auto flex items-center gap-3 rounded-xl border border-border p-2.5 text-left"
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--tone)] text-[var(--tone)] group-hover:bg-[color-mix(in_oklab,var(--tone)_22%,transparent)]">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--tone)] text-[var(--tone)] group-hover:bg-muted">
             <Check className="size-4 opacity-0 group-hover:opacity-100" aria-hidden />
           </span>
           <span className="min-w-0">

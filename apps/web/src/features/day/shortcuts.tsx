@@ -9,7 +9,7 @@ import { ShortcutDialog } from './shortcut-dialog';
 import { ShortcutFace, TILE } from './shortcut-face';
 
 const PILL =
-  'flex h-9 items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--tone)_30%,transparent)] bg-[color-mix(in_oklab,var(--tone)_10%,transparent)] pl-3 pr-4 text-sm font-medium transition-colors hover:bg-[color-mix(in_oklab,var(--tone)_20%,transparent)]';
+  'flex h-9 items-center gap-2 rounded-lg border border-border pl-3 pr-3.5 text-sm font-medium transition-colors hover:bg-accent';
 
 const SYSTEM_LINKS = [
   { to: '/tarefas', label: 'Tarefas', icon: ListTodo, color: 'violet' },
@@ -27,7 +27,7 @@ function Tile({ shortcut, onEdit }: { shortcut: Shortcut; onEdit: () => void }) 
         target="_blank"
         rel="noopener noreferrer"
         title={shortcut.url}
-        className={cn(TILE, 'transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-16px_var(--tone)]')}
+        className={cn(TILE, 'transition-colors hover:bg-accent')}
       >
         <ShortcutFace title={shortcut.title} host={hostOf(shortcut.url)} logo={logo.data} />
       </a>
@@ -35,7 +35,7 @@ function Tile({ shortcut, onEdit }: { shortcut: Shortcut; onEdit: () => void }) 
         type="button"
         onClick={onEdit}
         aria-label={`Editar atalho ${shortcut.title}`}
-        className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-card/80 text-muted-foreground backdrop-blur transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+        className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-card text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
       >
         <Pencil className="size-3.5" aria-hidden />
       </button>
@@ -57,14 +57,14 @@ export function Shortcuts({ onNewTask }: { onNewTask: () => void }) {
         <ul className="flex flex-wrap gap-2">
           <li>
             <button type="button" onClick={onNewTask} className={PILL} style={paletteTone('jade')}>
-              <ListPlus className="size-4 text-[var(--tone)]" aria-hidden />
+              <ListPlus className="size-4 text-muted-foreground" aria-hidden />
               Nova tarefa
             </button>
           </li>
           {SYSTEM_LINKS.map(({ to, label, icon: Icon, color }) => (
             <li key={to}>
               <Link to={to} className={PILL} style={paletteTone(color)}>
-                <Icon className="size-4 text-[var(--tone)]" aria-hidden />
+                <Icon className="size-4 text-muted-foreground" aria-hidden />
                 {label}
               </Link>
             </li>
@@ -80,7 +80,7 @@ export function Shortcuts({ onNewTask }: { onNewTask: () => void }) {
           <button
             type="button"
             onClick={() => setEditing(null)}
-            className="flex h-28 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary-soft hover:text-foreground"
+            className="flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
           >
             <span className="flex size-9 items-center justify-center rounded-full bg-muted">
               <Plus className="size-4" aria-hidden />

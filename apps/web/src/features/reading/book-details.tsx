@@ -139,7 +139,7 @@ function Quotes({ book }: { book: Book }) {
       <ul className="space-y-3">
         {data?.map((quote) => (
           <li key={quote.id} className="rounded-xl border-l-4 border-primary bg-muted/60 p-3">
-            <blockquote className="whitespace-pre-wrap break-words font-serif text-base">
+            <blockquote className="whitespace-pre-wrap break-words text-base">
               {quote.text}
             </blockquote>
             {quote.comment ? (
@@ -244,7 +244,7 @@ export function BookDetails({
           <div className="min-w-0 flex-1 space-y-3">
             <div>
               {book.category ? <p className="eyebrow">{book.category}</p> : null}
-              <DialogTitle className="font-serif text-2xl leading-tight">{book.title}</DialogTitle>
+              <DialogTitle className="text-2xl font-semibold leading-tight tracking-tight">{book.title}</DialogTitle>
               <DialogDescription>{book.author || 'Autor não informado'}</DialogDescription>
             </div>
             <div className="space-y-1">

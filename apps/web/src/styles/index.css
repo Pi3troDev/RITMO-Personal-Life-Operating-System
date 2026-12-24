@@ -1,11 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/instrument-sans';
-@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/inter';
 @import './tokens.css';
-@import './glass.css';
-@import './auth.css';
+@import './surfaces.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -28,6 +26,12 @@
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* Foco visível padrão para o que não tem estilo próprio. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -81,7 +85,7 @@
     max-height: 92dvh;
     overflow-y: auto;
     translate: 0 0;
-    border-radius: 1.5rem 1.5rem 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
   }
   html,

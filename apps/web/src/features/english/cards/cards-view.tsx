@@ -73,7 +73,7 @@ function CardItem({
               {card.term}
             </h3>
             <Badge variant="outline">{CARD_KIND_LABELS[card.kind]}</Badge>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--tone)_20%,transparent)] px-2 py-0.5 text-xs font-medium">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
               <Icon className="size-3" aria-hidden />
               {CARD_STATUS_LABELS[status]}
             </span>
@@ -301,7 +301,7 @@ function StatusPill({
       className={cn(
         'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 max-lg:min-h-11',
         active
-          ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_20%,var(--card))] font-semibold'
+          ? 'border-[var(--tone)] bg-muted font-semibold'
           : 'border-border bg-card hover:border-[var(--tone)]',
       )}
     >

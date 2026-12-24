@@ -8,7 +8,7 @@ const LEVELS = Object.keys(MOODS) as Mood[];
 
 /**
  * Humor ao longo do período: uma linha por humor, um ponto no dia em que ele foi registrado. A altura
- * carrega a informação; a cor só reforça.
+ * carrega a informação.
  */
 export function MoodChart({ days }: { days: PerformanceDay[] }) {
   if (!days.some((d) => d.mood)) {
@@ -23,16 +23,16 @@ export function MoodChart({ days }: { days: PerformanceDay[] }) {
   return (
     <div>
       {LEVELS.map((mood) => {
-        const { icon: Icon, tone } = MOODS[mood];
+        const { icon: Icon } = MOODS[mood];
         return (
           <div key={mood} className="flex items-center gap-2">
             <span className="flex w-7 shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:w-28">
-              <Icon className="size-4 shrink-0" style={{ color: tone }} aria-hidden />
+              <Icon className="size-4 shrink-0" aria-hidden />
               <span className="max-sm:sr-only">{MOOD_LABELS[mood]}</span>
             </span>
             <div
-              className="my-0.5 grid h-8 flex-1 items-center rounded-lg"
-              style={{ ...columns, background: `color-mix(in oklab, ${tone} 9%, transparent)` }}
+              className="my-0.5 grid h-8 flex-1 items-center rounded-md bg-muted/50"
+              style={columns}
             >
               {days.map((day) =>
                 day.mood === mood ? (
@@ -41,10 +41,7 @@ export function MoodChart({ days }: { days: PerformanceDay[] }) {
                     label={describeDay(day)}
                     className="flex h-8 items-center justify-center"
                   >
-                    <span
-                      className="size-2.5 shrink-0 rounded-full ring-card sm:size-4 sm:ring-2"
-                      style={{ background: tone, boxShadow: `0 0 12px ${tone}` }}
-                    />
+                    <span className="size-2.5 shrink-0 rounded-full bg-primary sm:size-3" />
                   </Mark>
                 ) : (
                   <span key={day.date} />

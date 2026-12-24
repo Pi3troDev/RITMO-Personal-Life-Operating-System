@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 
 /** Cada cor é um token do tema, então o tom se ajusta sozinho ao claro e ao escuro. */
 export const PALETTE: Record<PaletteColor, { label: string; value: string }> = {
-  jade: { label: 'Jade', value: 'var(--primary)' },
+  jade: { label: 'Jade', value: 'var(--jade)' },
   violet: { label: 'Violeta', value: 'var(--violet)' },
   sky: { label: 'Azul', value: 'var(--sky)' },
   coral: { label: 'Coral', value: 'var(--coral)' },

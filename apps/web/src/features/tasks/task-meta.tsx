@@ -34,11 +34,7 @@ export function PriorityTag({ priority, muted }: { priority: TaskPriority; muted
       style={toneStyle(token)}
       className={cn(
         CHIP,
-        muted
-          ? NEUTRAL
-          : priority === 'urgent'
-            ? 'border-transparent bg-destructive text-destructive-foreground'
-            : TINTED,
+        muted ? NEUTRAL : TINTED,
       )}
     >
       <Icon className="size-3" aria-hidden />
@@ -49,7 +45,7 @@ export function PriorityTag({ priority, muted }: { priority: TaskPriority; muted
 }
 
 const DUE_STYLE: Record<DueState, { token?: string; icon: LucideIcon }> = {
-  overdue: { token: 'coral', icon: TriangleAlert },
+  overdue: { token: 'destructive', icon: TriangleAlert },
   today: { token: 'primary', icon: CalendarClock },
   upcoming: { icon: CalendarDays },
   done: { icon: CalendarDays },

@@ -34,7 +34,7 @@ export function SkillPicker({
             className={cn(
               'flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors',
               on
-                ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_20%,transparent)]'
+                ? 'border-[var(--tone)] bg-muted'
                 : 'hover:border-[var(--tone)]',
             )}
           >
@@ -60,7 +60,7 @@ export function QuickMinutes({ value, onPick }: { value: string; onPick: (minute
           className={cn(
             'min-h-9 rounded-full border px-3 py-1.5 text-xs font-medium tabular',
             value === String(minutes) &&
-              'border-[var(--tone,var(--primary))] bg-[color-mix(in_oklab,var(--tone,var(--primary))_24%,transparent)]',
+              'border-[var(--tone,var(--primary))] bg-muted',
           )}
         >
           {minutes} min

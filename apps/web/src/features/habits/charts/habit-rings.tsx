@@ -15,7 +15,7 @@ export function HabitRings({ habits, onOpen }: { habits: Habit[]; onOpen: (habit
             type="button"
             onClick={() => onOpen(habit)}
             aria-label={`Abrir ${habit.name}`}
-            className="tinted flex h-full w-full flex-col items-center gap-2 p-4 transition-transform hover:-translate-y-1"
+            className="surface flex h-full w-full flex-col items-center gap-2 p-4"
           >
             <ProgressRing
               value={habit.stats.rate30d}
@@ -31,7 +31,7 @@ export function HabitRings({ habits, onOpen }: { habits: Habit[]; onOpen: (habit
               <span className="truncate">{habit.name}</span>
             </span>
             <span className="flex items-center gap-1 text-xs text-muted-foreground tabular">
-              <Flame className="size-3.5 text-[var(--amber)]" aria-hidden />
+              <Flame className="size-3.5 text-muted-foreground" aria-hidden />
               Recorde {habit.stats.bestStreak}
             </span>
           </button>

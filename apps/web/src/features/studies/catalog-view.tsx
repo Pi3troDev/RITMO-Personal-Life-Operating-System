@@ -47,7 +47,7 @@ export function CatalogView({ tracks, topics }: { tracks: StudyTrack[]; topics: 
             className={cn(
               'min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
               option.id === areaId
-                ? 'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_24%,transparent)]'
+                ? 'border-[var(--tone)] bg-muted'
                 : 'hover:border-[var(--tone)]',
             )}
           >
@@ -61,7 +61,7 @@ export function CatalogView({ tracks, topics }: { tracks: StudyTrack[]; topics: 
           {area.topics.map((topic) => {
             const added = track ? hasTopic(topics, track.id, topic.title) : false;
             return (
-              <li key={topic.title} className="tinted flex flex-col gap-2 p-4">
+              <li key={topic.title} className="surface flex flex-col gap-2 p-4">
                 <span
                   className="self-start rounded-full border px-2 py-0.5 text-2xs font-semibold"
                   style={{ color: LEVEL_TONE[topic.level], borderColor: LEVEL_TONE[topic.level] }}
@@ -77,7 +77,7 @@ export function CatalogView({ tracks, topics }: { tracks: StudyTrack[]; topics: 
                   }
                   disabled={added || add.isPending}
                   onClick={() => include(area, topic)}
-                  className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_oklab,var(--tone)_45%,transparent)] bg-card/70 text-sm font-medium enabled:hover:bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] disabled:opacity-60"
+                  className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium enabled:hover:bg-muted disabled:opacity-60"
                 >
                   {added ? (
                     <>

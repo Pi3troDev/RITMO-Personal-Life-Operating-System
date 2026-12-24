@@ -28,7 +28,7 @@ export function ReadingCard({
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="min-w-0">
           {book.category ? <p className="eyebrow">{book.category}</p> : null}
-          <h3 className="line-clamp-2 font-serif text-xl leading-tight">{book.title}</h3>
+          <h3 className="line-clamp-2 text-xl font-semibold leading-tight tracking-tight">{book.title}</h3>
           {book.author ? <p className="truncate text-sm text-muted-foreground">{book.author}</p> : null}
         </div>
         <div className="space-y-1.5">

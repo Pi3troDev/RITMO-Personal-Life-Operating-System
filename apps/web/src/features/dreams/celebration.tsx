@@ -38,7 +38,7 @@ export function Celebration({ dream, onClose }: { dream: Dream; onClose: () => v
         <div className="relative mx-auto aspect-square w-48 overflow-hidden rounded-2xl">
           <DreamPhoto dream={dream} />
         </div>
-        <DialogTitle className="font-serif text-2xl">Você realizou um sonho!</DialogTitle>
+        <DialogTitle className="text-xl font-semibold tracking-tight">Você realizou um sonho!</DialogTitle>
         <DialogDescription>
           {dream.title}. Guarde este momento: ele agora aparece colorido no seu mural.
         </DialogDescription>

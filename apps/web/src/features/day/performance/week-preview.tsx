@@ -22,12 +22,11 @@ export function WeekPreview() {
   return (
     <section
       aria-labelledby="week-preview-title"
-      className="tinted flex flex-wrap items-center gap-x-8 gap-y-4 p-4 sm:p-5"
-      style={{ '--tone': 'var(--primary)' } as React.CSSProperties}
+      className="surface flex flex-wrap items-center gap-x-8 gap-y-4 p-4 sm:p-5"
     >
       <div className="min-w-0 flex-1 basis-56">
         <h2 id="week-preview-title" className="flex items-center gap-2 text-sm font-semibold">
-          <CalendarRange className="size-4 text-primary" aria-hidden />
+          <CalendarRange className="size-4 text-muted-foreground" aria-hidden />
           Sua semana
         </h2>
         <p className="mt-2 text-2xl font-semibold leading-tight tabular">
@@ -47,7 +46,7 @@ export function WeekPreview() {
             <span
               className={cn(
                 'w-full max-w-5 rounded-t-md',
-                day.tasksDone ? 'bg-gradient-to-t from-primary/45 to-primary' : 'bg-border',
+                day.tasksDone ? (day.date === today ? 'bg-primary' : 'bg-muted-foreground/50') : 'bg-border',
               )}
               style={{ height: day.tasksDone ? `${(day.tasksDone / max) * 70}%` : 2 }}
             />
@@ -64,13 +63,13 @@ export function WeekPreview() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button asChild>
+        <Button asChild variant="outline">
           <Link to="/meu-dia?visao=semana">
             Ver semana
             <ArrowRight aria-hidden />
           </Link>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="ghost">
           <Link to="/meu-dia?visao=mes">Ver mês</Link>
         </Button>
       </div>

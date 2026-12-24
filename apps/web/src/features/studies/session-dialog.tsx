@@ -188,7 +188,7 @@ export function SessionDialog({
             className={cn(
               'rounded-full border px-3 py-1.5 text-xs font-medium tabular',
               minutes === String(value) &&
-                'border-[var(--tone)] bg-[color-mix(in_oklab,var(--tone)_24%,transparent)]',
+                'border-[var(--tone)] bg-muted',
             )}
           >
             {value} min

@@ -48,7 +48,7 @@ export function ProjectsCard() {
     <section aria-labelledby="day-projects-title" className="surface p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="day-projects-title" className="flex items-center gap-2 text-sm font-semibold">
-          <FolderKanban className="size-4 text-[var(--coral)]" aria-hidden />
+          <FolderKanban className="size-4 text-muted-foreground" aria-hidden />
           Projetos em andamento
         </h2>
         <Link to="/projetos" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
@@ -60,7 +60,7 @@ export function ProjectsCard() {
         {active.map((project) => {
           const color = areaColorVar(project.areaId ? areas.get(project.areaId)?.color : undefined);
           return (
-            <li key={project.id} className="rounded-2xl border border-border/70 bg-card/60 p-3">
+            <li key={project.id} className="rounded-xl border border-border p-3">
               <div className="flex items-center gap-3">
                 <ProjectLogo project={project} color={color} className="size-10" />
                 <div className="min-w-0 flex-1">

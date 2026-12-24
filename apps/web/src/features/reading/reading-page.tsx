@@ -15,11 +15,11 @@ import { Shelf } from './shelf';
 
 function EmptyShelf({ onCreate }: { onCreate: () => void }) {
   return (
-    <section aria-labelledby="empty-shelf-title" className="surface-hero flex flex-col items-center px-6 py-16 text-center">
-      <span className="flex size-16 items-center justify-center rounded-3xl bg-[color-mix(in_oklab,var(--area-leitura)_22%,transparent)] text-[var(--area-leitura)]">
+    <section aria-labelledby="empty-shelf-title" className="surface flex flex-col items-center px-6 py-16 text-center">
+      <span className="flex size-16 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <BookOpen className="size-8" aria-hidden />
       </span>
-      <h2 id="empty-shelf-title" className="mt-5 font-serif text-3xl leading-tight">
+      <h2 id="empty-shelf-title" className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
         O que você está lendo?
       </h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
@@ -73,7 +73,7 @@ export function ReadingPage() {
         <div className="space-y-8">
           {summary.data ? <ReadingStats summary={summary.data} /> : null}
           <section aria-labelledby="reading-now-title" className="space-y-4">
-            <h2 id="reading-now-title" className="font-serif text-2xl">
+            <h2 id="reading-now-title" className="text-xl font-semibold tracking-tight">
               Lendo agora
             </h2>
             {reading.length === 0 ? (

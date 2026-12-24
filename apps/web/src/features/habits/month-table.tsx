@@ -75,7 +75,7 @@ export function MonthTable({
                     onClick={() => onOpen(habit)}
                     className="flex w-full max-w-44 items-center gap-2 rounded-lg pr-1 text-left hover:bg-muted/60"
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_22%,transparent)] text-[var(--tone)]">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-[var(--tone)]">
                       <HabitIcon name={habit.icon} className="size-4" />
                     </span>
                     <span className="min-w-0">
@@ -87,7 +87,7 @@ export function MonthTable({
                           <>
                             {habit.stats.currentStreak > 0 ? (
                               <>
-                                <Flame className="size-3 text-[var(--amber)]" aria-hidden />
+                                <Flame className="size-3 text-muted-foreground" aria-hidden />
                                 <span title="Sequência atual">{habit.stats.currentStreak}</span>
                                 <span aria-hidden>·</span>
                               </>
@@ -129,7 +129,7 @@ export function MonthTable({
               return (
                 <td key={date} title={rate === null ? undefined : formatPercent(rate)} className="align-bottom">
                   <div aria-hidden className="mx-auto flex h-9 w-3 items-end rounded-full bg-foreground/[0.06]">
-                    <div className="w-full rounded-full bg-primary transition-[height] duration-300" style={{ height: `${(rate ?? 0) * 100}%` }} />
+                    <div className="w-full rounded-full bg-muted-foreground transition-[height] duration-300" style={{ height: `${(rate ?? 0) * 100}%` }} />
                   </div>
                   <span className="sr-only">{rate === null ? '' : formatPercent(rate)}</span>
                 </td>

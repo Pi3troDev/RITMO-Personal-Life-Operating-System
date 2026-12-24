@@ -51,7 +51,7 @@ export function MonthCalendar({
               pressed={day.date === selected}
               onClick={() => onSelect(day.date)}
               className={cn(
-                'flex aspect-[4/5] cursor-pointer flex-col items-center justify-between rounded-xl border border-border/60 p-1 transition-transform hover:z-10 hover:scale-110 sm:aspect-[4/3]',
+                'flex aspect-[4/5] cursor-pointer flex-col items-center justify-between rounded-lg border border-border p-1 hover:border-foreground/40 sm:aspect-[4/3]',
                 day.date === today && 'border-foreground',
                 day.date > today && 'opacity-45',
                 day.date === selected && 'ring-2 ring-foreground',
@@ -73,7 +73,7 @@ export function MonthCalendar({
                   aria-hidden
                   className="flex size-4 items-center justify-center rounded-full bg-card"
                 >
-                  <mood.icon className="size-3.5" style={{ color: mood.tone }} />
+                  <mood.icon className="size-3.5 text-muted-foreground" />
                 </span>
               ) : (
                 <span aria-hidden className="size-4" />

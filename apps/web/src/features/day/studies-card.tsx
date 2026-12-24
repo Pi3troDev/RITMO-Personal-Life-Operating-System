@@ -22,7 +22,7 @@ export function StudiesCard() {
     <section aria-labelledby="day-studies-title" className="surface p-4" style={paletteTone(color)}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="day-studies-title" className="flex items-center gap-2 text-sm font-semibold">
-          <GraduationCap className="size-4 text-[var(--sky)]" aria-hidden />
+          <GraduationCap className="size-4 text-muted-foreground" aria-hidden />
           Estudo de hoje
         </h2>
         <Link
@@ -35,7 +35,7 @@ export function StudiesCard() {
       </div>
       <Link
         to="/estudos"
-        className="tinted flex flex-wrap items-center gap-x-6 gap-y-3 p-3 transition-transform hover:-translate-y-0.5"
+        className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border p-3 transition-colors hover:bg-accent"
       >
         <span className="text-2xl font-semibold tabular">{formatDuration(minutesToday)}</span>
         <span className="min-w-0 flex-1 basis-48">
@@ -57,7 +57,7 @@ export function StudiesCard() {
         </span>
         {streakDays > 0 ? (
           <span className="flex items-center gap-1 text-sm font-medium tabular">
-            <Flame className="size-4 text-[var(--amber)]" aria-hidden />
+            <Flame className="size-4 text-muted-foreground" aria-hidden />
             {streakDays} {streakDays === 1 ? 'dia' : 'dias'}
           </span>
         ) : null}

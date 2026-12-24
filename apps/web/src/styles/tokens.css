@@ -1,17 +1,14 @@
 /*
  * RITMO design tokens.
- * Source of truth: docs/DESIGN_SYSTEM.md — keep the two in sync.
- * Components must use these tokens (via Tailwind utilities), never raw colour values.
+ * Identidade "Dark Minimal + Orange". Quando usar cada token: docs/DESIGN.md (mantenha os dois em dia).
+ * Componentes usam estes tokens (via utilitários do Tailwind), nunca valores de cor soltos.
  */
 
 @theme {
   /* Famílias */
   --font-sans:
-    'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif:
-    'Newsreader Variable', 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia,
-    'Times New Roman', serif;
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --font-mono:
     ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
@@ -71,13 +68,14 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
   --shadow-sm: var(--elevation-1);
   --shadow-md: var(--elevation-2);
   --shadow-lg: var(--elevation-3);
 
   --color-canvas: var(--canvas);
+  --color-jade: var(--jade);
   --color-violet: var(--violet);
   --color-coral: var(--coral);
   --color-sky: var(--sky);
@@ -101,6 +99,9 @@
   --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-fill-hover: var(--primary-fill-hover);
+  --color-primary-fill-foreground: var(--primary-fill-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -140,186 +141,159 @@
 /* Tema claro */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  /* Fundo do app: a "moldura" em volta do painel principal */
-  --canvas: #ebe9e5;
-  /* Acentos de apoio (cor de destaque por grupo, brilhos e gradientes) */
-  --violet: #6a4cd8;
-  --coral: #d4513f;
-  --sky: #2a6fd0;
-  --amber: #a86a00;
-  --cyan: #0b8f86;
-  /* Aurora (fundo atrás do vidro) */
-  --aurora-1: #ffffff;
-  --aurora-2: #d9d6cf;
-  --aurora-3: #ffffff;
-  --aurora-4: #cfcbc3;
-  --aurora-opacity: 0.7;
-  /* Vidro */
-  --glass-bg: rgb(255 255 255 / 0.5);
-  --glass-bg-strong: rgb(255 255 255 / 0.78);
-  --glass-border: rgb(255 255 255 / 0.7);
-  --glass-edge-a: rgb(255 255 255 / 1);
-  --glass-edge-b: rgb(90 80 70 / 0.16);
-  --glass-highlight: rgb(255 255 255 / 0.95);
-  --glass-shadow: rgb(40 34 28 / 0.16);
+  --radius: 0.5rem;
+  /* Superfícies */
+  --canvas: #f6f6f5;
+  --background: #f6f6f5;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --muted: #efefed;
+  --secondary: #efefed;
+  --accent: #eaeae8;
+  /* Texto */
+  --foreground: #171717;
+  --card-foreground: #171717;
+  --popover-foreground: #171717;
+  --secondary-foreground: #171717;
+  --accent-foreground: #171717;
+  --muted-foreground: #525252;
+  --subtle-foreground: #636363;
+  /* Contornos */
+  --border: #e2e2df;
+  --input: #878787;
+  --ring: #9c480b;
+  /* Destaque. O laranja da marca não tem contraste sobre branco: texto, ícones e marcas usam um
+     tom mais escuro; o preenchimento dos botões continua claro, com texto escuro. */
+  --primary: #9c480b;
+  --primary-foreground: #ffffff;
+  --primary-fill: #f39a52;
+  --primary-fill-hover: #ffad6b;
+  --primary-fill-foreground: #1c1108;
+  /* Semânticas */
+  --destructive: #b42722;
+  --destructive-foreground: #ffffff;
+  --success: #246b3c;
+  --warning: #765600;
+  --info: #2c5f94;
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #9c480b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efefed;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e2e2df;
+  --sidebar-ring: #9c480b;
+  /* Cores que a pessoa escolhe (áreas, hábitos, objetivos): distinguíveis, mas discretas */
+  --jade: #2b705e;
+  --violet: #66599c;
+  --sky: #3d6a99;
+  --coral: #a44c48;
+  --amber: #7d5e18;
+  --cyan: #256d6f;
+  --area-trabalho: #45648f;
+  --area-estudos: #76601e;
+  --area-programacao: #66599c;
+  --area-ingles: #95506f;
+  --area-academia: #8e522b;
+  --area-espiritualidade: #2b6b7e;
+  --area-leitura: #4f6a28;
+  --area-pessoal: #7f5386;
+  --area-outros: #60646a;
+  /* Gráficos */
+  --chart-1: #b35a16;
+  --chart-2: #3d6a99;
+  --chart-3: #2b705e;
+  --chart-4: #66599c;
+  --chart-5: #7d5e18;
+  --chart-neutral: #60646a;
+  /* Tons suaves (fundo de seleção e avisos) */
+  --primary-soft: color-mix(in oklab, var(--primary-fill) 14%, var(--card));
+  --success-soft: color-mix(in oklab, var(--success) 10%, var(--card));
+  --warning-soft: color-mix(in oklab, var(--warning) 10%, var(--card));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  --info-soft: color-mix(in oklab, var(--info) 10%, var(--card));
   /* Movimento */
   --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
-  /* Superfícies */
-  --background: #f9f6f2;
-  --card: #fefdfb;
-  --popover: #fefdfb;
-  --muted: #efece8;
-  --secondary: #ece9e4;
-  --accent: #ece9e4;
-  /* Texto */
-  --foreground: #211f1b;
-  --card-foreground: #211f1b;
-  --popover-foreground: #211f1b;
-  --secondary-foreground: #211f1b;
-  --accent-foreground: #211f1b;
-  --muted-foreground: #58554f;
-  --subtle-foreground: #68645e;
-  /* Contornos */
-  --border: #dfdcd6;
-  --input: #898680;
-  --ring: #066a5b;
-  /* Acento (jade) */
-  --primary: #066a5b;
-  --primary-foreground: #f2fdfa;
-  /* Semânticas */
-  --destructive: #ba2b28;
-  --destructive-foreground: #fffbfa;
-  --success: #21763c;
-  --warning: #915c08;
-  --info: #2a669f;
-  /* Sidebar */
-  --sidebar: #f2f0eb;
-  --sidebar-foreground: #211f1b;
-  --sidebar-primary: #066a5b;
-  --sidebar-primary-foreground: #f2fdfa;
-  --sidebar-accent: #e6e3dc;
-  --sidebar-accent-foreground: #211f1b;
-  --sidebar-border: #e2dfda;
-  --sidebar-ring: #066a5b;
-  /* Áreas da vida */
-  --area-trabalho: #2e5a9a;
-  --area-estudos: #805c00;
-  --area-programacao: #5d4c95;
-  --area-ingles: #b95e84;
-  --area-academia: #8d4302;
-  --area-espiritualidade: #0084a7;
-  --area-leitura: #48660f;
-  --area-pessoal: #ab6ca9;
-  --area-outros: #5f5d5a;
-  /* Gráficos */
-  --chart-1: #008472;
-  --chart-2: #8d4302;
-  --chart-3: #2e5a9a;
-  --chart-4: #805c00;
-  --chart-5: #ab6ca9;
-  --chart-neutral: #5f5d5a;
-  /* Tons suaves (fundo de seleção, avisos, bloco ativo) */
-  --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--card));
-  --success-soft: color-mix(in oklab, var(--success) 14%, var(--card));
-  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));
-  --destructive-soft: color-mix(in oklab, var(--destructive) 14%, var(--card));
-  --info-soft: color-mix(in oklab, var(--info) 14%, var(--card));
-  /* Elevação */
-  --elevation-1: 0 1px 2px rgb(33 31 27 / 0.06);
-  --elevation-2: 0 1px 2px rgb(33 31 27 / 0.05), 0 6px 16px -4px rgb(33 31 27 / 0.1);
-  --elevation-3: 0 2px 4px rgb(33 31 27 / 0.05), 0 20px 48px -12px rgb(33 31 27 / 0.22);
-  --overlay: rgb(33 31 27 / 0.32);
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+  /* Elevação: sombra neutra e só no que flutua */
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.05);
+  --elevation-2: 0 4px 12px -4px rgb(0 0 0 / 0.1);
+  --elevation-3: 0 16px 40px -12px rgb(0 0 0 / 0.22);
+  --overlay: rgb(20 20 20 / 0.4);
 }
 
 /* Tema escuro (principal) */
 .dark {
   color-scheme: dark;
-  /* Brilho branco sobre o vidro: quase nenhum no escuro, para não clarear as superfícies. */
-  --sheen: 0.12;
-  --canvas: #000000;
-  --violet: #a78bfa;
-  --coral: #fb7185;
-  --sky: #60a5fa;
-  --amber: #fbbf24;
-  --cyan: #22d3ee;
-  --aurora-1: #9a9aa6;
-  --aurora-2: #6a6a74;
-  --aurora-3: #4a4a52;
-  --aurora-4: #8a8a96;
-  --aurora-opacity: 0.04;
-  --glass-bg: rgb(10 10 11 / 0.7);
-  --glass-bg-strong: rgb(7 7 8 / 0.94);
-  --glass-border: rgb(255 255 255 / 0.07);
-  --glass-edge-a: rgb(255 255 255 / 0.55);
-  --glass-edge-b: rgb(255 255 255 / 0.16);
-  --glass-highlight: rgb(255 255 255 / 0.2);
-  --glass-shadow: rgb(0 0 0 / 0.8);
-  /* Superfícies */
-  --background: #050505;
-  --card: #080809;
-  --popover: #0c0c0d;
-  --muted: #101012;
-  --secondary: #141416;
-  --accent: #141416;
+  /* Superfícies: fundo, superfície e superfície elevada */
+  --canvas: #111111;
+  --background: #111111;
+  --card: #1a1a1a;
+  --popover: #222222;
+  --muted: #222222;
+  --secondary: #222222;
+  --accent: #262626;
   /* Texto */
-  --foreground: #f5f5f7;
-  --card-foreground: #f3f3f5;
-  --popover-foreground: #f3f3f5;
-  --secondary-foreground: #f3f3f5;
-  --accent-foreground: #f3f3f5;
-  --muted-foreground: #adadb5;
-  --subtle-foreground: #85858e;
+  --foreground: #f5f5f5;
+  --card-foreground: #f5f5f5;
+  --popover-foreground: #f5f5f5;
+  --secondary-foreground: #f5f5f5;
+  --accent-foreground: #f5f5f5;
+  --muted-foreground: #a1a1a1;
+  --subtle-foreground: #949494;
   /* Contornos */
-  --border: #1a1a1d;
-  --input: #6a6a73;
-  --ring: #4be3c2;
-  /* Acento (jade) */
-  --primary: #4be3c2;
-  --primary-foreground: #031a15;
+  --border: #303030;
+  --input: #666666;
+  --ring: #f39a52;
+  /* Destaque */
+  --primary: #f39a52;
+  --primary-foreground: #1c1108;
+  --primary-fill: #f39a52;
+  --primary-fill-hover: #ffad6b;
+  --primary-fill-foreground: #1c1108;
   /* Semânticas */
-  --destructive: #fb7185;
-  --destructive-foreground: #200e0d;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --info: #7cc0ff;
+  --destructive: #ee8079;
+  --destructive-foreground: #1f0c0b;
+  --success: #74bd8b;
+  --warning: #d8b25a;
+  --info: #84a9d1;
   /* Sidebar */
-  --sidebar: #000000;
-  --sidebar-foreground: #f3f3f5;
-  --sidebar-primary: #4be3c2;
-  --sidebar-primary-foreground: #011b16;
-  --sidebar-accent: #101012;
-  --sidebar-accent-foreground: #f3f3f5;
-  --sidebar-border: #17171a;
-  --sidebar-ring: #4be3c2;
-  /* Áreas da vida */
-  --area-trabalho: #60a5fa;
-  --area-estudos: #fbbf24;
-  --area-programacao: #a78bfa;
-  --area-ingles: #f472b6;
-  --area-academia: #fb923c;
-  --area-espiritualidade: #22d3ee;
-  --area-leitura: #a3e635;
-  --area-pessoal: #e879f9;
-  --area-outros: #94a3b8;
+  --sidebar: #141414;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #f39a52;
+  --sidebar-primary-foreground: #1c1108;
+  --sidebar-accent: #222222;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: #262626;
+  --sidebar-ring: #f39a52;
+  /* Cores que a pessoa escolhe */
+  --jade: #7ab8a2;
+  --violet: #a79cce;
+  --sky: #86a9cd;
+  --coral: #d6928e;
+  --amber: #c9ae6e;
+  --cyan: #7bb4b4;
+  --area-trabalho: #86a3c9;
+  --area-estudos: #c9ae6e;
+  --area-programacao: #a79cce;
+  --area-ingles: #c994ac;
+  --area-academia: #c79a7c;
+  --area-espiritualidade: #7db0c0;
+  --area-leitura: #9fb77a;
+  --area-pessoal: #b699bd;
+  --area-outros: #9a9fa5;
   /* Gráficos */
-  --chart-1: #2dd4bf;
-  --chart-2: #fb923c;
-  --chart-3: #60a5fa;
-  --chart-4: #fbbf24;
-  --chart-5: #e879f9;
-  --chart-neutral: #94a3b8;
-  /* Tons suaves (fundo de seleção, avisos, bloco ativo) */
-  --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--card));
-  --success-soft: color-mix(in oklab, var(--success) 14%, var(--card));
-  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));
-  --destructive-soft: color-mix(in oklab, var(--destructive) 14%, var(--card));
-  --info-soft: color-mix(in oklab, var(--info) 14%, var(--card));
+  --chart-1: #f39a52;
+  --chart-2: #86a9cd;
+  --chart-3: #7ab8a2;
+  --chart-4: #a79cce;
+  --chart-5: #c9ae6e;
+  --chart-neutral: #9a9fa5;
   /* Elevação */
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.5);
-  --elevation-3: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 56px -12px rgb(0 0 0 / 0.65);
-  --overlay: rgb(0 0 0 / 0.56);
+  --elevation-1: none;
+  --elevation-2: 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  --elevation-3: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --overlay: rgb(0 0 0 / 0.64);
 }

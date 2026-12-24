@@ -97,8 +97,8 @@ export function BugDialog({
       onClose={onClose}
       onSubmit={submit}
     >
-      <p className="flex items-start gap-2 rounded-lg border border-[var(--amber)] p-3 text-sm">
-        <ShieldAlert className="size-4 shrink-0 text-[var(--amber)]" aria-hidden />
+      <p className="flex items-start gap-2 rounded-lg border border-warning/50 p-3 text-sm">
+        <ShieldAlert className="size-4 shrink-0 text-warning" aria-hidden />
         Não cole senhas, chaves de acesso ou tokens, nem dentro do código ou do log.
       </p>
       <Field label="Título" htmlFor="bug-title">

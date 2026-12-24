@@ -55,7 +55,7 @@ export function PageUpdater({ book, onFinished }: { book: Book; onFinished: (boo
           onChange={(e) => setPage(e.target.value)}
         />
       </label>
-      <Button type="submit" disabled={save.isPending}>
+      <Button type="submit" variant="outline" disabled={save.isPending}>
         {save.isPending ? 'Salvando…' : 'Salvar'}
       </Button>
       <Button

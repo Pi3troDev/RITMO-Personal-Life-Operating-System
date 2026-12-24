@@ -24,7 +24,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Habilidades',
     hint: 'Seu mapa',
     icon: Sparkles,
-    tone: 'var(--primary)',
     to: '/dev',
   },
   {
@@ -32,7 +31,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Bugs',
     hint: 'O diário',
     icon: Bug,
-    tone: 'var(--coral)',
     to: '/dev?aba=bugs',
   },
   {
@@ -40,7 +38,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Quadros',
     hint: 'Fluxos e telas',
     icon: Network,
-    tone: 'var(--sky)',
     to: '/dev?aba=quadros',
   },
   {
@@ -48,7 +45,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Ideias',
     hint: 'O que construir',
     icon: Lightbulb,
-    tone: 'var(--amber)',
     to: '/dev?aba=ideias',
   },
   {
@@ -56,7 +52,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Vagas',
     hint: 'Candidaturas',
     icon: Briefcase,
-    tone: 'var(--violet)',
     to: '/dev?aba=vagas',
   },
   {
@@ -64,7 +59,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'GitHub',
     hint: 'Seus repositórios',
     icon: GitBranch,
-    tone: 'var(--primary)',
     to: '/dev?aba=github',
   },
   {
@@ -72,7 +66,6 @@ const VIEWS: ViewTab<View>[] = [
     label: 'Portfólio',
     hint: 'Sua página',
     icon: Globe,
-    tone: 'var(--sky)',
     to: '/dev?aba=portfolio',
   },
 ];

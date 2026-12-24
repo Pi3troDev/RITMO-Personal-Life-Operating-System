@@ -97,7 +97,7 @@ export function BulkDialog({
                 {l.status === 'ok' ? (
                   <Check className="mt-0.5 size-4 shrink-0 text-[var(--primary)]" aria-hidden />
                 ) : l.status === 'duplicate' ? (
-                  <Copy className="mt-0.5 size-4 shrink-0 text-[var(--amber)]" aria-hidden />
+                  <Copy className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
                 ) : (
                   <Ban className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
                 )}

@@ -19,7 +19,7 @@ export function DreamOfDayCard() {
     <section aria-labelledby="day-dream-title" className="surface p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="day-dream-title" className="flex items-center gap-2 text-sm font-semibold">
-          <Sparkles className="size-4 text-[var(--violet)]" aria-hidden />
+          <Sparkles className="size-4 text-muted-foreground" aria-hidden />
           Sonho do dia
         </h2>
         <Link
@@ -35,7 +35,7 @@ export function DreamOfDayCard() {
           <DreamPhoto dream={dream} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-serif text-2xl leading-tight [overflow-wrap:anywhere]">
+          <p className="text-lg font-semibold leading-snug [overflow-wrap:anywhere]">
             {dream.title}
           </p>
           {dream.why ? (
@@ -44,7 +44,6 @@ export function DreamOfDayCard() {
           <div className="mt-2 flex items-center gap-2">
             <ProgressBar
               value={progress}
-              color="var(--violet)"
               label={`Progresso de ${dream.title}`}
             />
             <span className="text-sm font-semibold tabular">{progress}%</span>

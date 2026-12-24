@@ -108,7 +108,7 @@ export function BugsView() {
                     type="button"
                     aria-label={`Abrir ${bug.title}`}
                     onClick={() => open(bug.id)}
-                    className="surface flex h-full w-full flex-col gap-2 p-4 text-left transition-transform hover:-translate-y-0.5"
+                    className="surface flex h-full w-full flex-col gap-2 p-4 text-left"
                   >
                     <span className="flex items-start gap-2">
                       {bug.solvedOn ? (

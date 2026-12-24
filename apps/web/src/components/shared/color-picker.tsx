@@ -29,11 +29,11 @@ export function ColorPicker({
           />
           <span
             className={cn(
-              'flex cursor-pointer items-center justify-center rounded-full bg-[var(--tone)] ring-offset-2 ring-offset-popover transition-transform hover:scale-110 peer-checked:ring-2 peer-checked:ring-[var(--tone)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
+              'flex cursor-pointer items-center justify-center rounded-full bg-[var(--tone)] ring-offset-2 ring-offset-popover peer-checked:ring-2 peer-checked:ring-[var(--tone)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
               small ? 'size-5' : 'size-8',
             )}
           >
-            {value === option ? <Check className={cn('text-white', small ? 'size-3' : 'size-4')} aria-hidden /> : null}
+            {value === option ? <Check className={cn('text-background', small ? 'size-3' : 'size-4')} aria-hidden /> : null}
           </span>
           <span className="sr-only">{PALETTE[option].label}</span>
         </label>

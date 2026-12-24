@@ -127,7 +127,7 @@ function History({
   return (
     <ul className="space-y-2">
       {entries.map((entry) => (
-        <li key={entry.id} className="rounded-xl border bg-card/60 p-3">
+        <li key={entry.id} className="rounded-xl border p-3">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted-foreground tabular">
@@ -174,7 +174,7 @@ function Writer({
   const target = editing ?? todays;
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-[color-mix(in_oklab,var(--amber)_45%,var(--border))] bg-[color-mix(in_oklab,var(--amber)_9%,transparent)] p-3">
+      <div className="rounded-xl border border-border bg-muted p-3">
         <p className="eyebrow">
           {editing
             ? `Editando o texto de ${formatRelativeDay(fromDateKey(editing.date))}`
@@ -205,7 +205,7 @@ export function Diary({ today }: { today: string }) {
     <section aria-labelledby="diary-title" className="surface space-y-4 p-4 sm:p-5">
       <div>
         <h2 id="diary-title" className="flex items-center gap-2 text-sm font-semibold">
-          <NotebookPen className="size-4 text-[var(--amber)]" aria-hidden /> Diário de escrita
+          <NotebookPen className="size-4 text-muted-foreground" aria-hidden /> Diário de escrita
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Um assunto novo por dia. Escreva em inglês, do seu jeito; o que conta é praticar.

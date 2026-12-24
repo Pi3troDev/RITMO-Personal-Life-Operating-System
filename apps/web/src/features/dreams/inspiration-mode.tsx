@@ -24,7 +24,7 @@ function useReducedMotion() {
 }
 
 const CONTROL =
-  'flex size-12 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white';
+  'flex size-12 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white';
 
 /**
  * Tela cheia, um sonho por vez, passando sozinho. Quem prefere menos movimento começa com a
@@ -96,7 +96,7 @@ export function InspirationMode({ dreams, onClose }: { dreams: Dream[]; onClose:
               ) : null}
               <DreamPhoto dream={dream} fit="contain" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent px-6 pb-4 pt-24 text-center">
-                <p className="mx-auto max-w-3xl font-serif text-3xl leading-tight [overflow-wrap:anywhere] sm:text-5xl">
+                <p className="mx-auto max-w-3xl text-3xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
                   {dream.title}
                 </p>
                 {dream.why ? (
