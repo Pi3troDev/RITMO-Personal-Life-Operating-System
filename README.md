@@ -11,8 +11,9 @@ Este repositório é um monorepo com:
 | [`docs`](docs) | Briefing, modelo de dados e design system | Markdown |
 
 > **Estado atual:** a API Spring já entrega **autenticação, perfil, áreas, Meu Dia, tarefas (Kanban), agenda e
-> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos**, o **Dev Space**, o **Inglês** e a **Leitura**. Os demais módulos (Finanças, Saúde…) têm tela pronta,
-> mas ainda sem backend: fora do modo demonstração aparecem como **"em breve"**.
+> projetos** (com Google Calendar e GitHub opcionais), **Hábitos**, **Objetivos**, **Estudos**, o **Mural dos Sonhos**, o **Dev Space**, o **Inglês**, a **Leitura**, as **Finanças**, a
+> **Saúde** e a **Espiritualidade**. Os demais módulos ainda não têm backend: fora do modo demonstração
+> aparecem como **"em breve"**.
 > Veja [Limitações conhecidas](#limitações-conhecidas).
 
 ## Sumário
@@ -38,6 +39,9 @@ Este repositório é um monorepo com:
 | **Estudos** | O que foi estudado hoje, cronômetro de foco, trilhas e tópicos, evolução e sugestões de assuntos |
 | **Inglês** | Cartões com revisão espaçada, aulas de conversação lidas do Google Calendar, registro de prática, diário de escrita e ditado |
 | **Leitura** | Estante com capas, página em que parou, ritmo e previsão de término, páginas por dia, citações e nota |
+| **Finanças** | Contas e saldo, entradas, saídas e transferências, categorias, planejado x realizado, contas fixas, investimentos informados à mão e metas |
+| **Saúde** | Plano de treino da semana, treinos e caminhadas com meta semanal, água, sono e refeições. Sem calorias, peso ou nota |
+| **Espiritualidade** | Capítulos lidos e meta de leitura, pedidos e momentos de oração, registro de jejum, devocional, versículos e gratidão |
 | **Dev Space** | Mapa de habilidades, diário de bugs, quadro de fluxos e telas, ideias de projetos, vagas, painel do GitHub e portfólio público (opcional) |
 
 O layout funciona no computador e no celular, com tema escuro e claro.
@@ -142,6 +146,9 @@ br.com.pietroalves.dev.ritmo
 ├─ dream/     mural dos sonhos e tratamento das fotos
 ├─ english/   cartões, prática, diário, aulas e resumo do Inglês
 ├─ reading/   estante, avanço da leitura, capas e citações
+├─ finance/   contas, lançamentos, orçamento, contas fixas e metas
+├─ health/    treinos, água, sono e refeições
+├─ spiritual/ leitura bíblica, oração, jejum, devocional e gratidão
 ├─ devspace/  habilidades, bugs, ideias, vagas e quadros de fluxos
 ├─ project/   projetos, links, logo e progresso pelas tarefas
 ├─ agenda/    eventos, repetição e a agenda de um período
@@ -322,6 +329,11 @@ O contrato em JSON fica em `/v3/api-docs`. Tudo sob `/api/v1`; rotas protegidas 
 | GET / DELETE | `/books/{id}/logs` | Histórico de leitura, um registro por dia |
 | GET / POST / DELETE | `/books/{id}/quotes` | Citações guardadas do livro |
 | GET | `/books/summary` | Páginas hoje e na semana, dias seguidos, lidos no ano e últimos 14 dias |
+| GET / POST / PUT / DELETE | `/finance/{accounts,categories,transactions,goals,recurrences}` | Contas, categorias, lançamentos, metas e contas fixas |
+| GET / PUT / DELETE | `/finance/budgets`, `/finance/overview` | Planejado por categoria e visão geral do mês |
+| GET / POST / PUT / DELETE | `/health/{today,history,plan,workouts,water,sleep,meals,goals}` | Registros de saúde, só do dono |
+| GET / PUT / DELETE | `/spiritual/bible/**` | Capítulos lidos e meta de leitura |
+| GET / POST / PUT / DELETE | `/spiritual/{prayer-requests,prayer-logs,fasts,devotionals,verses,journal}` | Registros pessoais, só do dono |
 | GET / POST | `/areas` | Listar / criar áreas |
 | GET / PUT / DELETE | `/areas/{id}` | Ver, editar, remover uma área |
 | GET | `/boards/default` | Quadro padrão com suas colunas |
@@ -396,7 +408,9 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 
 ## Limitações conhecidas
 
-- **Módulos sem backend:** Finanças, Saúde, Espiritualidade, etc. Só Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Inglês, Leitura, Projetos e Configurações usam a API Spring.
+- **Finanças:** tudo é digitado (sem banco, cotação ou recomendação); sem cartão de crédito e parcelas.
+- **Espiritualidade:** não traz o texto da Bíblia; a leitura abre um site externo quando você clica.
+- **Módulos sem backend:** Revisões, Insights e Notificações. Só Finanças, Saúde, Espiritualidade, Meu Dia, Tarefas, Agenda, Objetivos, Hábitos, Sonhos, Estudos, Dev Space, Inglês, Leitura, Projetos e Configurações usam a API Spring.
 - **Leitura:** o sistema não hospeda nem distribui livros; cada um cadastra os seus, com um link opcional. Não há leitor de PDF, e a sequência conta dias em que a página avançou.
 - **Mural dos Sonhos:** as fotos ficam no banco (depois vão para o S3) e não há como compartilhar o mural.
 - **Estudos:** o cronômetro fica no navegador (sobrevive a recarregar a página, não passa de um aparelho para outro). Não há módulos, aulas nem materiais, e as sugestões são uma lista fixa. A tela edita as sessões dos últimos 30 dias.
@@ -426,7 +440,7 @@ estão em [`docs/INFRA.md`](docs/INFRA.md).
 - [`docs/INFRA.md`](docs/INFRA.md) — infraestrutura planejada na AWS
 - [`docs/GOOGLE_CALENDAR.md`](docs/GOOGLE_CALENDAR.md) — como conectar o Google Calendar (passo a passo)
 - [`docs/GITHUB.md`](docs/GITHUB.md) — como criar o GitHub App (passo a passo)
-- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN.md) — design system
+- [`docs/DESIGN.md`](docs/DESIGN.md) — guia visual
 - [`Api-Ritmo/README.md`](Api-Ritmo/README.md) — guia da API
 
 ---
