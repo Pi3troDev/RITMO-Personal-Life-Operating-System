@@ -10,7 +10,6 @@ import {
   type CalendarEvent,
   type PostIt,
   type Shortcut,
-  createTransactionInputSchema,
   loginInputSchema,
   registerInputSchema,
   setFocusInputSchema,
@@ -26,7 +25,6 @@ import {
   type Goal,
   type GoalInput,
   upsertReflectionInputSchema,
-  upsertBudgetInputSchema,
   studySessionInputSchema,
   studyTopicInputSchema,
   studyTrackInputSchema,
@@ -46,10 +44,8 @@ import { eachDayOfInterval, format } from 'date-fns';
 import { fromDateKey, toDateKey } from '@/lib/dates';
 import { http, HttpResponse, delay } from 'msw';
 import {
-  accountBalances,
   agendaItems,
   dayOverview,
-  financeOverview,
   goalView,
   habitView,
   projectView,
@@ -57,6 +53,7 @@ import {
 import { boardHandlers } from './boards';
 import { portfolioHandlers } from './portfolio';
 import { dreamOfDay, dreamView, type DreamRecord } from './dreams';
+import { financeHandlers } from './finance';
 import { englishAgendaItems, englishHandlers, resetEnglish } from './english';
 import { cardHandlers, resetCardsDemo } from './english-cards';
 import { readingHandlers, resetReading } from './reading';
@@ -293,6 +290,7 @@ export const handlers = [
   ...englishHandlers,
   ...cardHandlers,
   ...readingHandlers,
+  ...financeHandlers(() => db),
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
@@ -969,64 +967,6 @@ export const handlers = [
       if (!db.studySessions.some((s) => s.id === params.id)) return notFound();
       db.studySessions = db.studySessions.filter((s) => s.id !== params.id);
       return new HttpResponse(null, { status: 204 });
-    }),
-  ),
-
-  // ---- finance ------------------------------------------------------------------------------
-  http.get(
-    `${API}/finance/overview`,
-    guarded(({ request }: { request: Request }) => {
-      const month = new URL(request.url).searchParams.get('month') ?? format(new Date(), 'yyyy-MM');
-      return HttpResponse.json(financeOverview(db, month));
-    }),
-  ),
-  http.get(`${API}/finance/accounts`, guarded(() => HttpResponse.json(accountBalances(db)))),
-  http.get(`${API}/finance/categories`, guarded(() => HttpResponse.json(db.categories))),
-  http.get(
-    `${API}/finance/transactions`,
-    guarded(({ request }: { request: Request }) => {
-      const month = new URL(request.url).searchParams.get('month');
-      const list = db.transactions
-        .filter((t) => !month || t.date.startsWith(month))
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-      return HttpResponse.json(list);
-    }),
-  ),
-  http.post(
-    `${API}/finance/transactions`,
-    guarded(async ({ request }: { request: Request }) => {
-      const parsed = createTransactionInputSchema.safeParse(await request.json());
-      if (!parsed.success) return invalid(parsed.error.issues);
-      const input = parsed.data;
-      const accountIds = new Set(db.accounts.map((a) => a.id));
-      if (!accountIds.has(input.accountId) || (input.toAccountId && !accountIds.has(input.toAccountId)))
-        return error(400, 'VALIDATION', 'Conta inválida.');
-      const created = {
-        id: newId('tx'),
-        type: input.type,
-        description: input.description,
-        amountCents: input.amountCents,
-        date: input.date,
-        categoryId: input.type === 'transfer' ? null : (input.categoryId ?? null),
-        accountId: input.accountId,
-        toAccountId: input.type === 'transfer' ? (input.toAccountId ?? null) : null,
-        note: input.note ?? null,
-        createdAt: new Date().toISOString(),
-      };
-      db.transactions.push(created);
-      return HttpResponse.json(created, { status: 201 });
-    }),
-  ),
-  http.put(
-    `${API}/finance/budgets`,
-    guarded(async ({ request }: { request: Request }) => {
-      const parsed = upsertBudgetInputSchema.safeParse(await request.json());
-      if (!parsed.success) return invalid(parsed.error.issues);
-      db.budgets = db.budgets.filter(
-        (b) => !(b.categoryId === parsed.data.categoryId && b.month === parsed.data.month),
-      );
-      db.budgets.push(parsed.data);
-      return HttpResponse.json(financeOverview(db, parsed.data.month));
     }),
   ),
 

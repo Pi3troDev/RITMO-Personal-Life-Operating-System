@@ -69,7 +69,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/saude', label: 'Saúde', icon: Dumbbell, phase: 3, ready: false, description: 'Treinos, caminhadas e frequência semanal.' },
       { path: '/espiritualidade', label: 'Espiritualidade', icon: BookHeart, phase: 3, ready: false, description: 'Devocional, leituras, reflexões e orações.' },
-      { path: '/financas', label: 'Finanças', icon: Wallet, phase: 4, ready: true, description: 'Contas, reservas, orçamento e objetivos financeiros.' },
+      { path: '/financas', label: 'Finanças', icon: Wallet, phase: 4, ready: true, description: 'Saldo, lançamentos, planejamento, investimentos e metas.' },
     ],
   },
   {
@@ -96,6 +96,7 @@ const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
   '/agenda',
   '/habitos',
   '/objetivos',
+  '/financas',
   '/sonhos',
   '/estudos',
   '/dev',
