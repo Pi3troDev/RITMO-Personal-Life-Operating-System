@@ -17,6 +17,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/ritmo}
     username: ${DB_USER:ritmo}
     password: ${DB_PASSWORD:ritmo_dev}
+    hikari:
+      data-source-properties:
+        # O driver do PostgreSQL deixa de repetir os valores da linha nas mensagens de erro.
+        # Sem isto, um e-mail ou um dado de saúde poderia ir parar no log.
+        logServerErrorDetail: false
 
   jpa:
     hibernate:
