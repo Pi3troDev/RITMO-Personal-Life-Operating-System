@@ -32,14 +32,27 @@ export interface NavItem {
   ready: boolean;
 }
 
+export type Tone = 'primary' | 'violet' | 'sky' | 'coral' | 'amber';
+
+/** Cor de cada grupo do menu (tokens de tokens.css), usada só no quadrado do ícone. */
+export const TONE_VAR: Record<Tone, string> = {
+  primary: 'var(--primary)',
+  violet: 'var(--violet)',
+  sky: 'var(--sky)',
+  coral: 'var(--coral)',
+  amber: 'var(--amber)',
+};
+
 export interface NavGroup {
   label: string;
+  tone: Tone;
   items: NavItem[];
 }
 
 const RAW_NAV_GROUPS: NavGroup[] = [
   {
     label: 'Execução',
+    tone: 'primary',
     items: [
       { path: '/meu-dia', label: 'Meu Dia', icon: Sun, phase: 2, ready: true, description: 'O painel de execução do seu dia.' },
       { path: '/agenda', label: 'Agenda', icon: CalendarDays, phase: 2, ready: true, description: 'Dia, semana e mês, com compromissos, recorrência e detecção de conflitos.' },
@@ -49,6 +62,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Direção',
+    tone: 'violet',
     items: [
       { path: '/objetivos', label: 'Objetivos', icon: Compass, phase: 3, ready: true, description: 'Transforme o que você quer construir em marcos e hábitos.' },
       { path: '/habitos', label: 'Hábitos', icon: Repeat, phase: 3, ready: true, description: 'Consistência sustentável, sem punição.' },
@@ -57,6 +71,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Desenvolvimento',
+    tone: 'sky',
     items: [
       { path: '/estudos', label: 'Estudos', icon: GraduationCap, phase: 3, ready: true, description: 'O que estudar, sessões com cronômetro e metas semanais.' },
       { path: '/dev', label: 'Dev Space', icon: Code, phase: 3, ready: true, description: 'Habilidades, diário de bugs, quadros, ideias e vagas.' },
@@ -66,6 +81,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Vida',
+    tone: 'coral',
     items: [
       { path: '/saude', label: 'Saúde', icon: Dumbbell, phase: 3, ready: true, description: 'Treinos, caminhadas, água, sono e refeições.' },
       { path: '/espiritualidade', label: 'Espiritualidade', icon: BookHeart, phase: 3, ready: true, description: 'Devocional, leituras, reflexões e orações.' },
@@ -74,6 +90,7 @@ const RAW_NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Reflexão',
+    tone: 'amber',
     items: [
       { path: '/revisoes', label: 'Revisões', icon: NotebookPen, phase: 5, ready: false, description: 'Revisão semanal e mensal com os números da sua vida.' },
       { path: '/insights', label: 'Insights', icon: ChartNoAxesColumn, phase: 5, ready: false, description: 'Padrões calculados a partir dos seus próprios dados.' },
