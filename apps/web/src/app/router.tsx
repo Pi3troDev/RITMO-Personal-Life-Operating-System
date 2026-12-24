@@ -18,6 +18,8 @@ const pages = {
   '/ingles': () => import('@/features/english/english-page').then((m) => ({ Component: m.EnglishPage })),
   '/leitura': () => import('@/features/reading/reading-page').then((m) => ({ Component: m.ReadingPage })),
   '/saude': () => import('@/features/health/health-page').then((m) => ({ Component: m.HealthPage })),
+  '/espiritualidade': () =>
+    import('@/features/spiritual/spiritual-page').then((m) => ({ Component: m.SpiritualPage })),
   '/configuracoes': () => import('@/features/profile/profile-page').then((m) => ({ Component: m.ProfilePage })),
   '/financas': () => import('@/features/finance/finance-page').then((m) => ({ Component: m.FinancePage })),
 } as const;

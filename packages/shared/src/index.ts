@@ -26,3 +26,4 @@ export * from './schemas/github';
 export * from './schemas/performance';
 export * from './schemas/english';
 export * from './schemas/english-cards';
+export * from './schemas/spiritual';
