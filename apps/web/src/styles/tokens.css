@@ -228,13 +228,13 @@
 .dark {
   color-scheme: dark;
   /* Superfícies: fundo, superfície e superfície elevada */
-  --canvas: #111111;
-  --background: #111111;
-  --card: #1a1a1a;
-  --popover: #222222;
-  --muted: #222222;
-  --secondary: #222222;
-  --accent: #262626;
+  --canvas: #050505;
+  --background: #050505;
+  --card: #0c0c0d;
+  --popover: #111113;
+  --muted: #151517;
+  --secondary: #151517;
+  --accent: #1a1a1d;
   /* Texto */
   --foreground: #f5f5f5;
   --card-foreground: #f5f5f5;
@@ -244,8 +244,8 @@
   --muted-foreground: #a1a1a1;
   --subtle-foreground: #949494;
   /* Contornos */
-  --border: #303030;
-  --input: #666666;
+  --border: #202024;
+  --input: #5f5f66;
   --ring: #f39a52;
   /* Destaque */
   --primary: #f39a52;
@@ -260,13 +260,13 @@
   --warning: #d8b25a;
   --info: #84a9d1;
   /* Sidebar */
-  --sidebar: #141414;
+  --sidebar: #08080a;
   --sidebar-foreground: #f5f5f5;
   --sidebar-primary: #f39a52;
   --sidebar-primary-foreground: #1c1108;
-  --sidebar-accent: #222222;
+  --sidebar-accent: #151517;
   --sidebar-accent-foreground: #f5f5f5;
-  --sidebar-border: #262626;
+  --sidebar-border: #1a1a1d;
   --sidebar-ring: #f39a52;
   /* Cores que a pessoa escolhe */
   --jade: #7ab8a2;
@@ -291,6 +291,7 @@
   --chart-4: #a79cce;
   --chart-5: #c9ae6e;
   --chart-neutral: #9a9fa5;
+  --primary-soft: var(--accent);
   /* Elevação */
   --elevation-1: none;
   --elevation-2: 0 4px 12px -4px rgb(0 0 0 / 0.4);

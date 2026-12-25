@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { sessionKey, useLogout, useSession } from '@/features/auth/api';
-import { formatDuration, formatPercent } from '@/lib/format';
+import { formatDuration } from '@/lib/format';
 import { api, errorMessage } from '@/lib/http';
 
 function initialsOf(name: string) {
@@ -69,31 +69,17 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function WeekSummary() {
   const { data } = useQuery({
-    queryKey: ['reviews', 'weekly', 'current'],
-    queryFn: () => api.get('/reviews/weekly/current', { schema: reviewOverviewSchema }),
+    queryKey: ['reviews', 'period', 'weekly', 'current'],
+    queryFn: () => api.get('/reviews/weekly', { schema: reviewOverviewSchema }),
+    staleTime: 0,
   });
-  const m = data?.metrics;
+  const week = data?.snapshot.current;
   return (
-    <section
-      aria-label="Sua semana (segunda a domingo)"
-      className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-    >
-      <Stat
-        label="Tarefas feitas"
-        value={m ? String(m.tasksCompleted) : '—'}
-      />
-      <Stat
-        label="Tempo"
-        value={m ? formatDuration(m.trackedMinutes) : '—'}
-      />
-      <Stat
-        label="Hábitos"
-        value={m?.habits.rate != null ? formatPercent(m.habits.rate) : '—'}
-      />
-      <Stat
-        label="Objetivos"
-        value={m ? String(m.goals.length) : '—'}
-      />
+    <section aria-label="Sua semana" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stat label="Tarefas feitas" value={week ? String(week.tasks?.completed ?? 0) : '—'} />
+      <Stat label="Tempo de estudo" value={week ? formatDuration(week.study?.minutes ?? 0) : '—'} />
+      <Stat label="Hábitos feitos" value={week ? String(week.habits?.done ?? 0) : '—'} />
+      <Stat label="Objetivos com registro" value={week ? String(week.goals?.moved.length ?? 0) : '—'} />
     </section>
   );
 }

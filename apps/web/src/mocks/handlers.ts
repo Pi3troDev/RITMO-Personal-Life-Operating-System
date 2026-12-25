@@ -57,8 +57,11 @@ import { financeHandlers } from './finance';
 import { englishAgendaItems, englishHandlers, resetEnglish } from './english';
 import { cardHandlers, resetCardsDemo } from './english-cards';
 import { healthHandlers, resetHealth } from './health';
+import { insightsHandlers } from './insights';
 import { readingHandlers, resetReading } from './reading';
+import { notificationHandlers, resetNotifications } from './notifications';
 import { resetSpiritual, spiritualHandlers } from './spiritual';
+import { resetReviews, reviewHandlers } from './reviews';
 import { createDemoDb, type DemoDb, type ProjectRecord } from './store';
 import {
   studySessionsBetween,
@@ -292,9 +295,12 @@ export const handlers = [
   ...englishHandlers,
   ...cardHandlers,
   ...readingHandlers,
+  ...notificationHandlers(() => db),
   ...financeHandlers(() => db),
   ...healthHandlers,
   ...spiritualHandlers,
+  ...reviewHandlers(() => db),
+  ...insightsHandlers,
   // ---- auth ---------------------------------------------------------------------------------
   http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(300);
@@ -311,8 +317,10 @@ export const handlers = [
     resetEnglish();
     resetCardsDemo();
     resetReading();
+    resetNotifications();
     resetHealth();
     resetSpiritual();
+    resetReviews();
     db.user = { ...db.user, name: parsed.data.name, email: parsed.data.email };
     setSession(true);
     return HttpResponse.json({ accessToken: 'demo-token', user: db.user }, { status: 201 });

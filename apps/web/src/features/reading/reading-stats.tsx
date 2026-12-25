@@ -25,7 +25,7 @@ function PagesChart({ days }: { days: ReadingSummary['days'] }) {
         <span className="text-xs text-muted-foreground">últimos 14 dias</span>
       </div>
       <ul className="mt-3 flex h-28 items-end gap-1">
-        {days.map((day, i) => {
+        {days.map((day) => {
           const date = fromDateKey(day.date);
           const text = `${formatShortDate(date)}: ${day.pages} ${day.pages === 1 ? 'página' : 'páginas'}`;
           return (
@@ -43,7 +43,6 @@ function PagesChart({ days }: { days: ReadingSummary['days'] }) {
                 className={cn(
                   'w-full max-w-6 rounded-t-[4px]',
                   day.pages === 0 ? 'bg-foreground/10' : 'bg-primary',
-                  i < days.length - 1 && day.pages > 0 && 'opacity-70 group-hover:opacity-100',
                 )}
                 style={{ height: day.pages === 0 ? 3 : `${Math.max(6, (day.pages / max) * 72)}%` }}
               />
