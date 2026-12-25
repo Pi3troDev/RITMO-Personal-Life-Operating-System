@@ -42,9 +42,12 @@ afterAll(() => {
   localStorage.clear();
 });
 
-// Relógio fixo pela manhã de uma quarta: os compromissos do dia ainda não passaram.
+// Os dados de exemplo são montados a partir do dia real; o relógio só fixa a hora, pela manhã,
+// para os compromissos do dia ainda não terem passado.
+const morning = new Date();
+morning.setHours(8, 0, 0, 0);
 vi.useFakeTimers({ toFake: ['Date'] });
-vi.setSystemTime(new Date(2026, 11, 16, 8, 0, 0));
+vi.setSystemTime(morning);
 
 const fetchList = () => api.get('/notifications', { schema: notificationListSchema });
 
@@ -92,17 +95,18 @@ describe('caixinha de notificações', () => {
 
   it('deixa de mostrar o tipo que a pessoa desliga', async () => {
     const user = await openBox();
-    const habit = (await fetchList()).items.find((item) => item.type === 'habit')!;
-    expect(await screen.findByRole('button', { name: `Dispensar: ${habit.title}` })).toBeInTheDocument();
+    // Sempre há tarefa que vence hoje nos dados de exemplo; hábitos dependem do dia da semana.
+    const task = (await fetchList()).items.find((item) => item.type === 'task')!;
+    expect(await screen.findByRole('button', { name: `Dispensar: ${task.title}` })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Preferências de notificações' }));
-    const toggle = await screen.findByRole('switch', { name: /Hábitos/ });
+    const toggle = await screen.findByRole('switch', { name: /^Tarefas/ });
     await user.click(toggle);
     await waitFor(() => expect(toggle).not.toBeChecked());
     await user.click(screen.getByRole('button', { name: 'Voltar aos avisos' }));
 
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: `Dispensar: ${habit.title}` })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('button', { name: `Dispensar: ${task.title}` })).not.toBeInTheDocument(),
     );
   });
 
