@@ -20,7 +20,7 @@ const SYSTEM_LINKS = [
 function Tile({ shortcut, onEdit }: { shortcut: Shortcut; onEdit: () => void }) {
   const logo = useShortcutLogo(shortcut.id, shortcut.logoUpdatedAt);
   return (
-    <li className="group relative" style={paletteTone(shortcut.color)}>
+    <li className="group relative w-30" style={paletteTone(shortcut.color)}>
       <a
         // Só endereços web viram link; o servidor já recusa o resto.
         href={/^https?:\/\//i.test(shortcut.url) ? shortcut.url : undefined}
@@ -49,12 +49,12 @@ export function Shortcuts({ onNewTask }: { onNewTask: () => void }) {
   const [editing, setEditing] = useState<Shortcut | null | undefined>(undefined);
 
   return (
-    <section aria-labelledby="shortcuts-title" className="surface space-y-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="shortcuts-title" className="surface space-y-4 p-4">
+      <div className="flex flex-col items-center gap-3">
         <h2 id="shortcuts-title" className="text-sm font-semibold">
           Atalhos
         </h2>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap justify-center gap-2">
           <li>
             <button type="button" onClick={onNewTask} className={PILL} style={paletteTone('jade')}>
               <ListPlus className="size-4 text-muted-foreground" aria-hidden />
@@ -72,11 +72,11 @@ export function Shortcuts({ onNewTask }: { onNewTask: () => void }) {
         </ul>
       </div>
 
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2.5">
+      <ul className="flex flex-wrap justify-center gap-2.5">
         {(shortcuts ?? []).map((shortcut) => (
           <Tile key={shortcut.id} shortcut={shortcut} onEdit={() => setEditing(shortcut)} />
         ))}
-        <li>
+        <li className="w-30">
           <button
             type="button"
             onClick={() => setEditing(null)}
