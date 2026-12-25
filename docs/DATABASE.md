@@ -438,19 +438,17 @@ erDiagram
 
 | Entidade | Para que serve | Campos-chave | Relações |
 |---|---|---|---|
-| `Review` | Revisão semanal ou mensal | `type`, `periodStart`, `periodEnd`, `status`, `metrics` (JSON congelado), `summary` | — |
-| `ReviewAnswer` | Resposta a cada pergunta | `questionKey`, `answer` | `Review` |
+| `reviews` | Revisão semanal ou mensal (uma por período) | `type`, `period_start`, `period_end`, `went_well`, `improve`, `next_focus`, `metrics` (JSON congelado), `completed_at` | — |
 | `Notification` | Central de notificações | `type`, `title`, `scheduledFor`, `deliveredAt`, `readAt`, `dedupeKey` | `Task`, `Event`, `Habit`, `Goal`, `Review` (opcionais) |
 | `NotificationPreference` | O que o usuário quer receber | `type`, `inApp`, `push` | — |
 | `PushSubscription` | Inscrição de web push | `endpoint`, `endpointHash`, `p256dh`, `auth` | — |
 
-Enquanto a revisão está em rascunho, as métricas são calculadas ao vivo. Ao concluir, o resultado é gravado em `metrics` e não muda mais, mesmo que o usuário edite dados antigos. As perguntas são identificadas por chave (`biggest_win`, `next_priority_1`…), então revisão semanal e mensal podem ter perguntas diferentes sem migração. `Review.metrics` é o único campo JSON do schema.
+Enquanto a revisão está em rascunho (`completed_at` nulo), os números são calculados na hora. Ao concluir, o retrato é gravado em `metrics` e não muda mais, mesmo que a pessoa edite dados antigos; reabrir apaga o retrato. São três textos fixos, por isso ficam em colunas. O retrato resume saúde, fé e dinheiro: é dado sensível, filtrado pelo dono e apagado junto com a conta. A tabela do item 5.2 é o plano inicial; o que vale é o código em `review/repository/ReviewNumbersStore`.
 
 Um job cria as notificações com antecedência; `dedupeKey` único por usuário permite rodar o job quantas vezes for preciso sem duplicar. Preferência ausente significa "ligada".
 
 ```mermaid
 erDiagram
-    Review ||--o{ ReviewAnswer : "respostas"
     Review |o--o{ Notification : "lembrete de revisao"
     Task |o--o{ Notification : "prazo / lembrete"
     Event |o--o{ Notification : "lembrete"

@@ -4,6 +4,7 @@ import { Outlet } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useSessionExpiry } from '@/features/auth/api';
 import { QuickCapture } from '@/features/capture/quick-capture';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { DEMO_MODE } from '@/lib/env';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from './command-palette';
@@ -122,6 +123,7 @@ export function AppShell() {
                 A
               </kbd>
             </Button>
+            <NotificationBell />
             <ThemeToggle />
             <UserMenu />
           </div>
