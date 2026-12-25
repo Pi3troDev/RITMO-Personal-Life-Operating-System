@@ -19,11 +19,11 @@ Use sempre o utilitário do Tailwind (`bg-card`, `text-muted-foreground`, `borde
 
 | Token | Escuro | Claro | Quando usar |
 |---|---|---|---|
-| `background` | `#111111` | `#f6f6f5` | fundo da página e dos campos |
-| `card` | `#1a1a1a` | `#ffffff` | cartões e painéis |
-| `popover`, `muted` | `#222222` | `#ffffff`, `#efefed` | menus, diálogos, blocos internos |
+| `background` | `#050505` | `#f6f6f5` | fundo da página e dos campos |
+| `card` | `#0c0c0d` | `#ffffff` | cartões e painéis |
+| `popover`, `muted` | `#111113` | `#ffffff`, `#efefed` | menus, diálogos, blocos internos |
 | `accent` | `#262626` | `#eaeae8` | hover e item selecionado |
-| `border` | `#303030` | `#e2e2df` | contorno de cartões e divisórias |
+| `border` | `#202024` | `#e2e2df` | contorno de cartões e divisórias |
 | `input` | `#666666` | `#878787` | contorno de campos (precisa ser mais forte) |
 | `foreground` | `#f5f5f5` | `#171717` | texto principal |
 | `muted-foreground` | `#a1a1a1` | `#525252` | texto secundário |
@@ -109,3 +109,11 @@ Números que mudam levam `tabular`.
 - [ ] Sem ícone em cada número ou título.
 - [ ] Testada no escuro, no claro e em 390px.
 - [ ] Textos longos truncam ou quebram (`min-w-0`, `truncate`).
+
+## Tela de entrada
+
+Login e cadastro são a exceção: têm anéis, aurora, vidro e cores vivas próprias (`styles/auth.css`, tudo dentro de `.auth-stage`). Nada disso deve vazar para o resto do sistema.
+
+## Logo
+
+As barras do símbolo são verdes (`components/brand/ritmo-logo.tsx` e `public/favicon.svg`), mesmo com o destaque laranja da interface.
