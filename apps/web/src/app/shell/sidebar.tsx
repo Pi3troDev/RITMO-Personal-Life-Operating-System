@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useSession } from '@/features/auth/api';
 import { ProfileAvatar } from '@/features/profile/profile-page';
 import { cn } from '@/lib/utils';
-import { NAV_GROUPS, SYSTEM_ITEMS, type NavItem } from '../navigation';
+import { NAV_GROUPS, SYSTEM_ITEMS, TONE_VAR, type NavItem, type Tone } from '../navigation';
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -24,10 +24,12 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 
 export function NavEntry({
   item,
+  tone = 'primary',
   onNavigate,
   collapsed = false,
 }: {
   item: NavItem;
+  tone?: Tone;
   onNavigate?: () => void;
   collapsed?: boolean;
 }) {
@@ -37,6 +39,7 @@ export function NavEntry({
       to={item.path}
       onClick={onNavigate}
       aria-label={collapsed ? item.label : undefined}
+      style={{ '--tone': TONE_VAR[tone] } as React.CSSProperties}
       className={({ isActive }) =>
         cn(
           'group relative flex h-9 items-center rounded-lg text-[13.5px] transition-colors',
@@ -49,10 +52,16 @@ export function NavEntry({
     >
       {({ isActive }) => (
         <>
-          <Icon
-            className={cn('size-4 shrink-0', isActive && 'text-primary')}
-            aria-hidden
-          />
+          <span
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--tone)] transition-colors',
+              isActive
+                ? 'bg-[color-mix(in_oklab,var(--tone)_26%,transparent)]'
+                : 'bg-[color-mix(in_oklab,var(--tone)_13%,transparent)]',
+            )}
+          >
+            <Icon className="size-[15px]" aria-hidden />
+          </span>
           {collapsed ? null : <span className="truncate">{item.label}</span>}
           {!collapsed && !item.ready ? (
             <span className="ml-auto rounded-md border border-border px-1.5 py-px text-[10px] text-subtle-foreground">
@@ -116,6 +125,7 @@ export function Sidebar({ onNavigate, collapsed = false, onToggleCollapsed }: Si
                 <NavEntry
                   key={item.path}
                   item={item}
+                  tone={group.tone}
                   onNavigate={onNavigate}
                   collapsed={collapsed}
                 />

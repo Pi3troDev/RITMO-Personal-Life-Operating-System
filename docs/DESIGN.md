@@ -8,6 +8,7 @@ Este é o guia visual em vigor. Os valores moram em `apps/web/src/styles/tokens.
 2. **Laranja é destaque, não decoração.** Serve para a ação principal da tela, o que está selecionado, o foco do teclado, o "agora" e o progresso. Se tudo é laranja, nada é.
 3. **Cor precisa significar algo.** Estado (erro, atraso, aviso) ou uma escolha da pessoa (área, hábito, objetivo). O resto é neutro.
 4. **Hierarquia por tipografia e espaço**, não por ícones e caixas. Um rótulo, um número e uma frase bastam.
+   A exceção é o menu lateral: cada ícone fica num quadrado com a cor suave do seu grupo, sem brilho.
 5. **Nunca depender só de cor:** junte texto, ícone ou forma.
 
 ## 2. Cores
