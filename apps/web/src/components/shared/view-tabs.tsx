@@ -21,7 +21,7 @@ export function ViewTabs<T extends string>({
   current: T;
 }) {
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+    <nav aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border">
       {views.map(({ value, label: name, hint, icon: Icon, to }) => {
         const active = value === current;
         return (

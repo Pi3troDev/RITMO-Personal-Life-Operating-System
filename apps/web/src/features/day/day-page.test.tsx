@@ -227,11 +227,10 @@ describe('DayPage', () => {
 });
 
 describe('Hábitos no Meu Dia', () => {
-  it('aparecem em um cartão próprio, fora da linha do tempo, e entram no anel', () => {
+  it('ficam fora da tela, mas continuam contando no anel do dia', () => {
     renderPage([item('Ler', { id: 'habit:h1', kind: 'habit', status: 'done' }), item('Relatório')]);
 
-    expect(screen.getByRole('button', { name: 'Ler', pressed: true })).toBeInTheDocument();
-    expect(screen.getAllByText('Ler')).toHaveLength(1);
+    expect(screen.queryByText('Ler')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: '1 de 2 itens do dia concluídas' })).toBeInTheDocument();
   });
 });

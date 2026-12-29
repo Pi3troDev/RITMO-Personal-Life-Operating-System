@@ -1,7 +1,6 @@
 import { DEMO_MODE } from '@/lib/env';
 import {
   BookOpen,
-  Bell,
   CalendarDays,
   ChartNoAxesColumn,
   Code,
@@ -92,14 +91,13 @@ const RAW_NAV_GROUPS: NavGroup[] = [
     label: 'Reflexão',
     tone: 'amber',
     items: [
-      { path: '/revisoes', label: 'Revisões', icon: NotebookPen, phase: 5, ready: false, description: 'Revisão semanal e mensal com os números da sua vida.' },
-      { path: '/insights', label: 'Insights', icon: ChartNoAxesColumn, phase: 5, ready: false, description: 'Padrões calculados a partir dos seus próprios dados.' },
+      { path: '/revisoes', label: 'Revisões', icon: NotebookPen, phase: 5, ready: true, description: 'Revisão semanal e mensal com os números da sua vida.' },
+      { path: '/insights', label: 'Insights', icon: ChartNoAxesColumn, phase: 5, ready: true, description: 'Padrões calculados a partir dos seus próprios dados.' },
     ],
   },
 ];
 
 const RAW_SYSTEM_ITEMS: NavItem[] = [
-  { path: '/notificacoes', label: 'Notificações', icon: Bell, phase: 6, ready: false, description: 'Lembretes, prazos e alertas que você escolhe receber.' },
   { path: '/configuracoes', label: 'Perfil', icon: UserRound, phase: 1, ready: true, description: 'Seus dados, sua semana, tema e senha.' },
 ];
 
@@ -123,6 +121,8 @@ const BACKEND_READY_PATHS: ReadonlySet<string> = new Set([
   '/espiritualidade',
   '/projetos',
   '/configuracoes',
+  '/revisoes',
+  '/insights',
 ]);
 
 const availability = (item: NavItem): NavItem => ({

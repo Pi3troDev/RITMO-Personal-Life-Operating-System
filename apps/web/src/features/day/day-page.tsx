@@ -17,18 +17,14 @@ import { cn } from '@/lib/utils';
 import { useDay, useToggleDayItem } from './api';
 import { DreamOfDayCard } from './dream-card';
 import { FocusCard } from './focus-card';
-import { GoalsCard } from './goals-card';
-import { HabitsCard } from './habits-card';
 import { OverdueCard } from './overdue-card';
 import { PerformanceView } from './performance/performance-view';
-import { WeekPreview } from './performance/week-preview';
 import { PostItWall } from './post-it-wall';
 import { ProjectsCard } from './projects-card';
 import { QuickAdd } from './quick-add';
 import { quoteOfTheDay } from './quotes';
 import { ReflectionCard } from './reflection-card';
 import { Shortcuts } from './shortcuts';
-import { StudiesCard } from './studies-card';
 import { Timeline } from './timeline';
 import { ViewSwitcher } from './view-switcher';
 
@@ -185,19 +181,7 @@ function TodayView() {
             <Hero overview={data} firstName={user?.name.split(' ')[0]} />
           </div>
           <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
-            <HabitsCard items={data.items} onToggle={onToggle} />
-          </div>
-          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
-            <GoalsCard />
-          </div>
-          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
-            <StudiesCard />
-          </div>
-          <div className="rise empty:hidden" style={{ '--i': 1 } as React.CSSProperties}>
             <DreamOfDayCard />
-          </div>
-          <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
-            <WeekPreview />
           </div>
           <div className="rise" style={{ '--i': 1 } as React.CSSProperties}>
             <Shortcuts onNewTask={() => quickAdd.current?.focus()} />

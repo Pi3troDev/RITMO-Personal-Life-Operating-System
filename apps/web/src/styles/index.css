@@ -4,6 +4,7 @@
 @import '@fontsource-variable/inter';
 @import './tokens.css';
 @import './surfaces.css';
+@import './auth.css';
 
 @custom-variant dark (&:is(.dark *));
 

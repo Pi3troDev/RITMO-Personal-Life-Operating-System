@@ -6,6 +6,7 @@ import { ComingSoonPage } from './coming-soon';
 import { RouteError } from './route-error';
 
 const pages = {
+  '/insights': () => import('@/features/insights/insights-page').then((m) => ({ Component: m.InsightsPage })),
   '/agenda': () => import('@/features/agenda/agenda-page').then((m) => ({ Component: m.AgendaPage })),
   '/projetos': () => import('@/features/projects/projects-page').then((m) => ({ Component: m.ProjectsPage })),
   '/meu-dia': () => import('@/features/day/day-page').then((m) => ({ Component: m.DayPage })),
@@ -22,6 +23,7 @@ const pages = {
     import('@/features/spiritual/spiritual-page').then((m) => ({ Component: m.SpiritualPage })),
   '/configuracoes': () => import('@/features/profile/profile-page').then((m) => ({ Component: m.ProfilePage })),
   '/financas': () => import('@/features/finance/finance-page').then((m) => ({ Component: m.FinancePage })),
+  '/revisoes': () => import('@/features/reviews/reviews-page').then((m) => ({ Component: m.ReviewsPage })),
 } as const;
 
 const moduleRoutes = ALL_NAV_ITEMS.map((item) => {

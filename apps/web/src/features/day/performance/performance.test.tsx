@@ -4,11 +4,9 @@ import type { Performance } from '@ritmo/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter } from 'react-router';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PerformanceView } from './performance-view';
 import { busiestDay, commonMood, comparison, heatLevel } from './summary';
-import { WeekPreview } from './week-preview';
 
 const mocks = vi.hoisted(() => ({ usePerformance: vi.fn() }));
 
@@ -152,26 +150,5 @@ describe('PerformanceView', () => {
 
     expect(screen.getByText('Nenhum humor registrado neste período.')).toBeInTheDocument();
     expect(screen.getByText('Nenhuma tarefa concluída neste período.')).toBeInTheDocument();
-  });
-});
-
-describe('WeekPreview', () => {
-  it('summarizes the running week and leads to the week and the month', () => {
-    render(
-      <MemoryRouter>
-        <WeekPreview />
-      </MemoryRouter>,
-    );
-
-    expect(mocks.usePerformance).toHaveBeenLastCalledWith('2026-12-07', '2026-12-13');
-    expect(screen.getByText('4 tarefas concluídas')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver semana' })).toHaveAttribute(
-      'href',
-      '/meu-dia?visao=semana',
-    );
-    expect(screen.getByRole('link', { name: 'Ver mês' })).toHaveAttribute(
-      'href',
-      '/meu-dia?visao=mes',
-    );
   });
 });
